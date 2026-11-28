@@ -57,4 +57,4 @@ Load an image, mark a rectangle by hand, solid-box cover, export PNG.
 | SM-043 | Landing, and the link from Blur My Image's "Blur is not redaction" section, only once there is a public URL (D-008) | marketing | Blocked (needs public URL) | SM-003 |
 | SM-044 | MCP for rules and text only, never images (D-006) | server | Idea | Layers 1 to 3 working end to end |
 | SM-045 | Analytics only on the hosted site, with true text | server + ui | Idea | SM-003 |
-| SM-046 | Dockerfile and portable Node entry. Proposed, not approved by the maintainer (Q-011); stays out of v1 until he says yes | server | Idea | SM-003 |
+| SM-046 | Dockerfile and portable Node entry. Proposed, not approved by the maintainer (Q-011); stays out of v1 until the maintainer says yes | server | Idea | SM-003 |

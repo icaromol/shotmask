@@ -20,6 +20,9 @@ Recommendation: leave it out of v1; the web app is the product, and a portable i
 
 ## Decided
 
+### D-009 — Agent files live in the repository
+Decided by the maintainer, 2026-11-28. The agent configuration files (instructions and skills for coding agents) are committed to this repository, as in Blur My Image. They are added in a separate task from the product docs.
+
 ### D-008 — Link from Blur My Image waits for a public URL
 Direct from the maintainer, 2026-11-28. The "Blur is not redaction" section of Blur My Image links to shotmask only when shotmask has a public URL. Affects SM-043.
 

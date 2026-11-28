@@ -4,7 +4,7 @@ Updated: 2026-11-28
 
 ## Milestone: v1 (everything in the README)
 
-0 of 28 items done; the backlog was written today. The repo is public under MIT with `LICENSE`. These docs and the README are the first content.
+0 of 27 items done, plus SM-046 (proposed, not approved); the backlog was written today. The repo is public under MIT with `LICENSE`. These docs and the README are the first content.
 
 ## Now
 
