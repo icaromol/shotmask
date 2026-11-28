@@ -1,0 +1,71 @@
+# shotmask
+
+Hide secrets in screenshots. Load an image, let shotmask find the passwords, keys and text you want hidden, cover them, download the result. Free, no account, no watermark. Your image stays on your device, except when you load it by URL (see Privacy).
+
+> **Status: spec, nothing built yet.** This README is the spec for v1. Every feature below is planned; none is implemented. The plan is in [docs/product/backlog.md](docs/product/backlog.md), the decisions in [docs/product/decisions.md](docs/product/decisions.md).
+
+shotmask is a sister project of [Blur My Image](https://github.com/icaromol/blur-my-image-online-and-free). Blurring is not redaction: blurred or pixelated text can often be recovered. shotmask exists to do the job properly, with covers that remove the original pixels.
+
+## What it does
+
+One job, four steps.
+
+**1. Load an image**, the same four ways as Blur My Image: file picker, drag and drop, paste (`Ctrl/Cmd+V`) and URL. Accepted formats are whatever your browser can decode: PNG, JPEG, WebP, GIF (first frame), AVIF and BMP.
+
+**2. Find what to hide.** The app reads the text in the image (OCR) and marks:
+
+- **Passwords and secrets**: API keys and tokens with known prefixes, high-entropy strings, `password=` / `senha:` lines, JWTs, private keys, connection strings, card numbers (checked with Luhn).
+- **Text you want hidden**: type or paste words, phrases or patterns (regex); the app finds every occurrence in the image.
+- **Other common personal data**: e-mail addresses, phone numbers, CPF/CNPJ (check digits validated), IBAN, IP addresses. Each category switches on and off.
+- **Manual marks**: draw a rectangle where the OCR missed something, or remove a mark that should not be there. You review and confirm every box before export.
+
+**3. Add the cover.** Each marked region gets a cover, chosen per region or for all of them.
+
+| Cover | What it is | Note |
+| --- | --- | --- |
+| **Solid box** (black, white or a colour) | Opaque rectangle on top | Default. Real redaction: the original pixels are gone |
+| **Label bar** | Solid box with a label ("REDACTED", "PASSWORD", free text) | |
+| **Replacement text** | Erases and writes fake text of the same size (`••••••••`, `hunter2`) | |
+| **Stripes / hatch** | Opaque pattern | Cosmetic only, as safe as the box |
+| **Pixelate / blur** | The Blur My Image effects | **Not redaction**: the app warns, and it is never the default |
+
+More cover types become new backlog items; none of the five above is dropped.
+
+**4. Export** at the original resolution as PNG, JPG/JPEG or WebP, named `<name>-redacted.<ext>`. The cover is written **into the pixels** (the region is overwritten before encoding), never kept as a layer. No EXIF.
+
+## Privacy
+
+- **Everything runs in your browser.** OCR and the detection rules will run on your device (WebAssembly). Once an image is loaded from a file, drag and drop or paste, it will not be uploaded and nothing will be stored on a server.
+- **Loading by URL is the one exception.** The image has to be fetched from its address, and that fetch may pass through a stateless proxy; the app will say so next to the field. How URL loading works is still open (see decisions).
+- No analytics cookies. If visits are counted on the hosted site, the text will say exactly what is counted; the image and what you did with it will not be part of it.
+- **Honest claims.** The app will only state what is tested. A network check (no request carries the image, outside URL loading) will be an end-to-end test.
+- **Detection is not a guarantee.** OCR makes mistakes. The app shows every box for review, tells you to check the result before sharing, and never says "100% safe".
+
+## How it works
+
+```
+image ──► ImageBitmap ──► OCR (WASM, in a worker) ──► text boxes
+                                  │
+                       rules + your list ──► marked regions ──► manual review
+                                                                      │
+                      cover drawn on canvas (pixels overwritten) ◄────┘ ──► encoder ──► download
+```
+
+- Same model as Blur My Image: the original image plus a list of operations (region + cover), rendered once at export.
+- **OCR will be loaded on demand**, only when you ask for detection, with a progress bar, outside the initial bundle and the initial JS budget. The model will be downloaded from the same domain as the app, not from a third-party CDN. The first model is a light one; accuracy is measured before deciding whether to move to a larger one.
+- **OCR languages:** English and Portuguese in the first version. More languages are new backlog items.
+- Detection rules live in a pure, tested module (regex, entropy, Luhn, CPF/CNPJ check digits), informed by mature secret scanners (gitleaks, detect-secrets) instead of rewriting what a library already has.
+- Large images follow the same canvas and `MAX_TEXTURE_SIZE` limit rule, with a warning.
+- Interface languages: English and Brazilian Portuguese from the start.
+
+## Out of scope
+
+shotmask deals only with protecting confidential information in images. It is not a general image editor, and it does not edit or upload to anything.
+
+## Planned after the web app works end to end
+
+- **MCP server** for the text and rules logic only. It never receives an image.
+
+## License
+
+[MIT](LICENSE).
