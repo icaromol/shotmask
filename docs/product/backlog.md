@@ -8,9 +8,9 @@ Last synced: 2026-11-28.
 
 | ID | Item | Lane | Status | Depends on |
 | --- | --- | --- | --- | --- |
-| SM-001 | Repo (done) and LICENSE (done); CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, issue and PR templates, Conventional Commits check, release-please, Dependabot, ruleset (the ruleset only with the maintainer's yes) | git + quality | In progress | |
+| SM-001 | Repo (done) and LICENSE (done); CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, issue and PR templates, Conventional Commits check, release-please, Dependabot (the open source files are being written); ruleset on `main` (waits on the maintainer's yes) | git + quality | In progress | |
 | SM-002 | Skeleton: Vite + Vue + TS strict + Biome + pnpm (clean frozen install) + `size-limit` + CI | quality | Ready | SM-001 |
-| SM-003 | Vercel project in the Blur My Image team: Git integration, Ignored Build Step, fork protection, headers and CSP. No domain purchase | server + maintainer | Blocked (the maintainer creates the project) | SM-002 |
+| SM-003 | Vercel project in the Blur My Image team: Git integration, Ignored Build Step, fork protection, headers and CSP. No domain purchase. Project `shotmask` exists (`shotmask.vercel.app`, Git integration on `main`, Ignored Build Step `test ! -f package.json`, fork protection on, no domain). Remaining: headers and CSP | server | In progress (project done; headers and CSP wait on SM-002) | SM-002 |
 | SM-004 | i18n en and pt-BR from the start | ui | Ready | SM-002 |
 
 ## Layer 1: minimal end to end (no OCR)

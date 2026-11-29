@@ -8,7 +8,7 @@ Updated: 2026-11-28
 
 ## Now
 
-Layer 0. SM-002 (skeleton) and SM-004 (i18n) are `Ready`. SM-003 waits on the maintainer creating the Vercel project. SM-043 waits on a public URL.
+Layer 0. SM-002 (skeleton) and SM-004 (i18n) are `Ready`. The Vercel project for SM-003 exists; its headers and CSP wait on SM-002. SM-001 open source files are in progress; the `main` ruleset waits on the maintainer's yes. SM-043 waits on a public URL.
 
 Open questions: Q-009 (how URL loading works) and Q-011 (Dockerfile and Node entry, not approved). See [decisions.md](decisions.md).
 
