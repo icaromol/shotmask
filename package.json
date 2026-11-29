@@ -1,0 +1,48 @@
+{
+  "name": "shotmask",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "check": "biome check --error-on-warnings . && vue-tsc --build",
+    "test": "vitest run --passWithNoTests",
+    "test:e2e": "playwright test --project=chromium",
+    "build": "vite build",
+    "preview": "vite preview",
+    "size": "size-limit"
+  },
+  "dependencies": {
+    "vue": "^3.5.46"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "@playwright/test": "^1.65.1",
+    "@size-limit/file": "^14.3.0",
+    "@types/node": "^26.6.6",
+    "@vitejs/plugin-vue": "^6.0.11",
+    "@vue/tsconfig": "^0.9.1",
+    "size-limit": "^14.3.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.1",
+    "vue-tsc": "^3.3.14"
+  },
+  "size-limit": [
+    {
+      "name": "Initial JS",
+      "path": "dist/assets/index-*.js",
+      "limit": "45 kB"
+    },
+    {
+      "name": "All JS",
+      "path": "dist/assets/*.js",
+      "limit": "195 kB"
+    }
+  ]
+}
