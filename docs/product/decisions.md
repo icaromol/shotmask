@@ -20,6 +20,15 @@ Recommendation: leave it out of v1; the web app is the product, and a portable i
 
 ## Decided
 
+### D-012 — Export with zero regions needs no confirmation
+Direct from the maintainer, 2026-11-29. With zero regions the export runs without a confirmation step; the notice says nothing was covered. There is nothing to confirm when there are no boxes. Affects SM-013.
+
+### D-011 — Manual language switch saved in `localStorage`
+Default chosen, 2026-11-29 (the maintainer can change it): when the user switches language by hand, the choice is saved in `localStorage` and restored on the next visit. The Reviewer noted this in SM-004; it is not new scope. Affects SM-004.
+
+### D-010 — JPEG and WebP quality 0.92
+Default chosen, 2026-11-29 (the maintainer can change it): JPEG and WebP export at quality 0.92; PNG stays lossless. The Reviewer noted this in SM-013; it is not new scope. Affects SM-013.
+
 ### D-009 — Agent files live in the repository
 Decided by the maintainer, 2026-11-28. The agent configuration files (instructions and skills for coding agents) are committed to this repository, as in Blur My Image. They are added in a separate task from the product docs.
 
