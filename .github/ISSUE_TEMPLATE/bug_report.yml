@@ -1,0 +1,75 @@
+name: Bug report
+description: Something does not work as the README says it should.
+title: "bug: "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. **Never attach a screenshot that shows real passwords, keys, tokens or personal data.** Reproduce the problem with a synthetic image with fake secrets, or describe the image (format, dimensions, what the text looks like). Images attached to a public issue are public.
+
+        Security problems (an image leaving the browser, XSS) go through the [private advisory form](https://github.com/icaromol/shotmask/security/advisories/new), not here.
+  - type: dropdown
+    id: step
+    attributes:
+      label: Which step is affected?
+      options:
+        - "Load an image"
+        - "Find what to hide (detection)"
+        - "Add the cover"
+        - "Export it"
+        - "Language or interface"
+        - "None of these"
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did and what you saw, in one or two sentences.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: input
+    id: image
+    attributes:
+      label: The image
+      description: Format, pixel dimensions, file size, and how you loaded it (file, drop, paste, URL). For a detection bug, describe the text that was missed or wrongly marked, with the secret replaced by a fake one.
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system and device
+    validations:
+      required: true
+  - type: textarea
+    id: console
+    attributes:
+      label: Console errors
+      description: Open the browser developer tools, reproduce the bug, and paste any red errors. Remove anything private.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: I did not attach private images or real secrets.
+          required: true

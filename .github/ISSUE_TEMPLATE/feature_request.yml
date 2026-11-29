@@ -1,0 +1,53 @@
+name: Feature request
+description: Suggest a change. It must help hide confidential information in an image.
+title: "feat: "
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        shotmask does one job: load an image, find what to hide, cover it, export it. It is not a general image editor. See the [README](https://github.com/icaromol/shotmask#readme) and the [backlog](https://github.com/icaromol/shotmask/blob/main/docs/product/backlog.md), since many ideas are already listed.
+
+        Please open this issue before writing code. A pull request for a feature without an accepted issue is likely to be closed.
+  - type: dropdown
+    id: step
+    attributes:
+      label: Which step does this serve?
+      options:
+        - "Load an image"
+        - "Find what to hide (detection)"
+        - "Add the cover"
+        - "Export it"
+        - "None of these"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do that you can't do now? Describe the situation, not the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: What should the app do? For a new kind of secret or personal data, give the format and a fake example.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: Other tools or workarounds you use today, and what they do better.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: This helps hide confidential information in an image. It is not general image editing.
+          required: true
+        - label: It needs no analytics, no account and no image upload to a server.
+          required: true
+        - label: I searched existing issues and the backlog.
+          required: true
