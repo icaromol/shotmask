@@ -19,8 +19,8 @@ Load an image, mark a rectangle by hand, solid-box cover, export PNG.
 
 | ID | Item | Lane | Status | Depends on |
 | --- | --- | --- | --- | --- |
-| SM-010 | Input: file, drag and drop, paste | ui | Ready | SM-002, SM-004 |
-| SM-011 | Operations list (region + cover), undo/redo | ui | Ready | SM-010 |
+| SM-010 | Input: file, drag and drop, paste. Committed on `feat/image-input` (`0c7e75c`), PR #4 open against `main`, not merged | ui | Review | SM-002, SM-004 |
+| SM-011 | Operations list (region + cover), undo/redo. Starts after the SM-021 commit lands so files do not mix | ui | Ready | SM-010 (branch) |
 | SM-012 | Solid-box cover written into the pixels | ui | Ready | SM-011 |
 | SM-013 | Export PNG/JPG/WebP, no EXIF | ui | Ready | SM-012 |
 | SM-014 | e2e, a11y and network test (nothing leaves the browser) | quality | Ready | SM-013 |
@@ -30,7 +30,7 @@ Load an image, mark a rectangle by hand, solid-box cover, export PNG.
 | ID | Item | Lane | Status | Depends on |
 | --- | --- | --- | --- | --- |
 | SM-020 | OCR in a worker, loaded on demand, outside the initial budget; light model first (D-001, D-002). The model file is served from the app's own domain, no third-party CDN | ui | Idea | Layer 1 |
-| SM-021 | Pure rules module: secrets, tokens, keys, Luhn, entropy, `password=` / `senha:` | ui | Ready | SM-002 |
+| SM-021 | Pure rules module: secrets, tokens, keys, Luhn, entropy, `password=` / `senha:`. Built in `src/detect/` (6 files, untracked) and with the Reviewer; not committed yet | ui | In progress | SM-002 |
 | SM-022 | User-typed text to hide (words, phrases, regex) | ui | Idea | SM-020 |
 | SM-023 | Personal data (e-mail, phone, CPF/CNPJ, IBAN, IP), toggle per category | ui | Idea | SM-021 |
 | SM-024 | Review: show boxes, accept, remove, add by hand | ui | Idea | SM-020 |
@@ -59,7 +59,7 @@ Load an image, mark a rectangle by hand, solid-box cover, export PNG.
 | SM-045 | Analytics only on the hosted site, with true text | server + ui | Idea | SM-003 |
 | SM-046 | Dockerfile and portable Node entry. Proposed, not approved by the maintainer (Q-011); stays out of v1 until the maintainer says yes | server | Idea | SM-003 |
 
-## Acceptance criteria (Ready items)
+## Acceptance criteria (Ready and Review items)
 
 Source: README. Each item also meets the Definition of Done (`pnpm check` and `pnpm test` pass, strings in `en` and `pt-BR`, `status.md` entry).
 
