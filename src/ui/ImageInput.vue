@@ -1,0 +1,124 @@
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from "vue";
+import { useTranslation } from "../i18n";
+import {
+  firstFile,
+  firstImageFile,
+  ImageLoadError,
+  type LoadedImage,
+  loadImage,
+} from "../input/load-image";
+
+const emit = defineEmits<{ load: [image: LoadedImage] }>();
+const { t } = useTranslation();
+
+const picker = ref<HTMLInputElement | null>(null);
+const failed = ref(false);
+const warning = ref<{ width: number; height: number; max: number } | null>(null);
+const dragging = ref(false);
+let dragDepth = 0;
+
+function openPicker() {
+  picker.value?.click();
+}
+
+async function loadFile(file: File) {
+  failed.value = false;
+  warning.value = null;
+  try {
+    const image = await loadImage(file, file.name);
+    warning.value = image.tooLarge
+      ? {
+          width: image.bitmap.width,
+          height: image.bitmap.height,
+          max: image.maxTextureSize,
+        }
+      : null;
+    emit("load", image);
+  } catch (cause) {
+    if (!(cause instanceof ImageLoadError)) throw cause;
+    failed.value = true;
+  }
+}
+
+function onChange(event: Event) {
+  const target = event.target as HTMLInputElement;
+  const file = target.files?.[0];
+  target.value = "";
+  if (file) void loadFile(file);
+}
+
+function onPaste(event: ClipboardEvent) {
+  const file = firstImageFile(event.clipboardData);
+  if (!file) return;
+  event.preventDefault();
+  void loadFile(file);
+}
+
+function onDragEnter() {
+  dragDepth += 1;
+  dragging.value = true;
+}
+
+function onDragLeave() {
+  dragDepth -= 1;
+  if (dragDepth <= 0) {
+    dragDepth = 0;
+    dragging.value = false;
+  }
+}
+
+function onDragOver(event: DragEvent) {
+  if (event.dataTransfer) event.preventDefault();
+}
+
+function onDrop(event: DragEvent) {
+  event.preventDefault();
+  dragDepth = 0;
+  dragging.value = false;
+  const file = firstFile(event.dataTransfer);
+  if (file) void loadFile(file);
+}
+
+onMounted(() => {
+  window.addEventListener("paste", onPaste);
+  window.addEventListener("dragenter", onDragEnter);
+  window.addEventListener("dragleave", onDragLeave);
+  window.addEventListener("dragover", onDragOver);
+  window.addEventListener("drop", onDrop);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener("paste", onPaste);
+  window.removeEventListener("dragenter", onDragEnter);
+  window.removeEventListener("dragleave", onDragLeave);
+  window.removeEventListener("dragover", onDragOver);
+  window.removeEventListener("drop", onDrop);
+});
+</script>
+
+<template>
+  <section class="input" :class="{ dragging }">
+    <button type="button" class="drop-zone" @click="openPicker">
+      {{ t("input.dropZone") }}
+    </button>
+    <p class="hint">{{ t("input.pasteHint") }}</p>
+    <input
+      ref="picker"
+      type="file"
+      accept="image/*"
+      hidden
+      @change="onChange"
+    />
+    <p v-if="failed" class="error" role="alert">{{ t("input.error") }}</p>
+    <p v-if="warning" class="warning" role="status">
+      {{
+        t("input.tooLarge", {
+          width: warning.width,
+          height: warning.height,
+          max: warning.max,
+        })
+      }}
+    </p>
+  </section>
+</template>
