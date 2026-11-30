@@ -1,21 +1,275 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from "vue";
+import { computed, ref, watchEffect } from "vue";
+import { useTranslation } from "../i18n";
+import {
+  type Bounds,
+  containsPoint,
+  type Handle,
+  hitTestHandle,
+  moveRegionBy,
+  type Operation,
+  type Point,
+  type Region,
+  regionFromPoints,
+  resizeRegionFromHandle,
+} from "./operations";
 
-const props = defineProps<{ bitmap: ImageBitmap }>();
+const props = defineProps<{
+  bitmap: ImageBitmap;
+  operations: Operation[];
+  selectedId: number | null;
+}>();
+
+const emit = defineEmits<{
+  add: [region: Region];
+  select: [id: number | null];
+  move: [id: number, dx: number, dy: number];
+  resize: [id: number, handle: Handle, point: Point];
+}>();
+
+const { t } = useTranslation();
 const canvas = ref<HTMLCanvasElement | null>(null);
+
+type Gesture =
+  | { kind: "draw"; start: Point; current: Point }
+  | { kind: "move"; id: number; start: Point; current: Point; origin: Region }
+  | {
+      kind: "resize";
+      id: number;
+      handle: Handle;
+      current: Point;
+      origin: Region;
+    };
+
+interface Preview {
+  id: number | null;
+  region: Region;
+}
+
+const MIN_REGION_SIZE = 2;
+const HANDLE_TOLERANCE = 8;
+
+const gesture = ref<Gesture | null>(null);
+
+const bounds = computed<Bounds>(() => ({
+  width: props.bitmap.width,
+  height: props.bitmap.height,
+}));
+
+const preview = computed<Preview | null>(() => {
+  const active = gesture.value;
+  if (!active) return null;
+  if (active.kind === "draw") {
+    return {
+      id: null,
+      region: regionFromPoints(active.start, active.current, bounds.value),
+    };
+  }
+  if (active.kind === "move") {
+    return {
+      id: active.id,
+      region: moveRegionBy(
+        active.origin,
+        active.current.x - active.start.x,
+        active.current.y - active.start.y,
+        bounds.value,
+      ),
+    };
+  }
+  return {
+    id: active.id,
+    region: resizeRegionFromHandle(
+      active.origin,
+      active.handle,
+      active.current,
+      bounds.value,
+    ),
+  };
+});
+
+function toImage(event: PointerEvent): Point {
+  const element = canvas.value;
+  if (!element) return { x: 0, y: 0 };
+  const rect = element.getBoundingClientRect();
+  return {
+    x: ((event.clientX - rect.left) * element.width) / rect.width,
+    y: ((event.clientY - rect.top) * element.height) / rect.height,
+  };
+}
+
+function toleranceInImage(): number {
+  const element = canvas.value;
+  if (!element) return HANDLE_TOLERANCE;
+  const rect = element.getBoundingClientRect();
+  if (rect.width === 0) return HANDLE_TOLERANCE;
+  return (HANDLE_TOLERANCE * element.width) / rect.width;
+}
+
+function onPointerDown(event: PointerEvent) {
+  const element = canvas.value;
+  if (!element) return;
+  event.preventDefault();
+  const point = toImage(event);
+
+  const selected = props.operations.find(
+    (operation) => operation.id === props.selectedId,
+  );
+  if (selected) {
+    const handle = hitTestHandle(
+      selected.region,
+      point,
+      toleranceInImage(),
+    );
+    if (handle) {
+      element.setPointerCapture(event.pointerId);
+      gesture.value = {
+        kind: "resize",
+        id: selected.id,
+        handle,
+        current: point,
+        origin: selected.region,
+      };
+      return;
+    }
+  }
+
+  const hit = [...props.operations]
+    .reverse()
+    .find((operation) => containsPoint(operation.region, point));
+  if (hit) {
+    emit("select", hit.id);
+    element.setPointerCapture(event.pointerId);
+    gesture.value = {
+      kind: "move",
+      id: hit.id,
+      start: point,
+      current: point,
+      origin: hit.region,
+    };
+    return;
+  }
+
+  emit("select", null);
+  element.setPointerCapture(event.pointerId);
+  gesture.value = { kind: "draw", start: point, current: point };
+}
+
+function onPointerMove(event: PointerEvent) {
+  const active = gesture.value;
+  if (!active) return;
+  gesture.value = { ...active, current: toImage(event) };
+}
+
+function onPointerUp(event: PointerEvent) {
+  const active = gesture.value;
+  if (!active) return;
+  const point = toImage(event);
+  gesture.value = null;
+  const element = canvas.value;
+  if (element?.hasPointerCapture(event.pointerId)) {
+    element.releasePointerCapture(event.pointerId);
+  }
+
+  if (active.kind === "draw") {
+    const drawn = regionFromPoints(active.start, point, bounds.value);
+    if (
+      drawn.width >= MIN_REGION_SIZE &&
+      drawn.height >= MIN_REGION_SIZE
+    ) {
+      emit("add", drawn);
+    }
+    return;
+  }
+  if (active.kind === "move") {
+    emit("move", active.id, point.x - active.start.x, point.y - active.start.y);
+    return;
+  }
+  emit("resize", active.id, active.handle, point);
+}
+
+function drawRegion(
+  context: CanvasRenderingContext2D,
+  region: Region,
+  selected: boolean,
+  width: number,
+) {
+  const lineWidth = Math.max(1, Math.round(width / 300));
+  const handleSize = Math.max(4, Math.round(width / 150));
+
+  context.fillStyle = selected
+    ? "rgba(255, 45, 85, 0.18)"
+    : "rgba(0, 0, 0, 0.28)";
+  context.fillRect(region.x, region.y, region.width, region.height);
+
+  context.lineWidth = lineWidth;
+  context.strokeStyle = selected ? "#ff2d55" : "#00e5ff";
+  context.setLineDash(selected ? [] : [6, 4]);
+  context.strokeRect(region.x, region.y, region.width, region.height);
+  context.setLineDash([]);
+
+  if (!selected) return;
+  context.fillStyle = "#ffffff";
+  context.strokeStyle = "#000000";
+  const corners: Point[] = [
+    { x: region.x, y: region.y },
+    { x: region.x + region.width, y: region.y },
+    { x: region.x, y: region.y + region.height },
+    { x: region.x + region.width, y: region.y + region.height },
+  ];
+  for (const corner of corners) {
+    context.fillRect(
+      corner.x - handleSize / 2,
+      corner.y - handleSize / 2,
+      handleSize,
+      handleSize,
+    );
+    context.strokeRect(
+      corner.x - handleSize / 2,
+      corner.y - handleSize / 2,
+      handleSize,
+      handleSize,
+    );
+  }
+}
 
 function draw() {
   const element = canvas.value;
   if (!element) return;
   element.width = props.bitmap.width;
   element.height = props.bitmap.height;
-  element.getContext("2d")?.drawImage(props.bitmap, 0, 0);
+  const context = element.getContext("2d");
+  if (!context) return;
+
+  context.clearRect(0, 0, element.width, element.height);
+  context.drawImage(props.bitmap, 0, 0);
+
+  const active = preview.value;
+  for (const operation of props.operations) {
+    const region =
+      active?.id === operation.id ? active.region : operation.region;
+    drawRegion(
+      context,
+      region,
+      operation.id === props.selectedId,
+      element.width,
+    );
+  }
+  if (active?.id === null) {
+    drawRegion(context, active.region, true, element.width);
+  }
 }
 
-onMounted(draw);
-watch(() => props.bitmap, draw);
+watchEffect(draw);
 </script>
 
 <template>
-  <canvas ref="canvas" class="preview"></canvas>
+  <canvas
+    ref="canvas"
+    class="preview"
+    :aria-label="t('operations.canvas')"
+    @pointerdown="onPointerDown"
+    @pointermove="onPointerMove"
+    @pointerup="onPointerUp"
+    @pointercancel="onPointerUp"
+  />
 </template>

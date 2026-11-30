@@ -10,5 +10,13 @@
     "pasteHint": "Você também pode colar com Ctrl/Cmd+V.",
     "error": "Este arquivo não é uma imagem que o seu navegador consegue abrir. Tente um arquivo PNG, JPEG, WebP, GIF, AVIF ou BMP.",
     "tooLarge": "Esta imagem tem {width}×{height} pixels, acima do limite de {max} px do seu navegador. Ela pode não aparecer ou exportar corretamente."
+  },
+  "operations": {
+    "canvas": "Imagem para marcar regiões",
+    "hint": "Arraste sobre a imagem para marcar uma região. Selecione uma região para mover ou redimensionar.",
+    "undo": "Desfazer",
+    "redo": "Refazer",
+    "delete": "Apagar região",
+    "count": "Regiões: {count}"
   }
 }
