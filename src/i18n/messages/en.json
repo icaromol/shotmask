@@ -4,5 +4,11 @@
   },
   "language": {
     "label": "Language"
+  },
+  "input": {
+    "dropZone": "Drop an image or choose a file",
+    "pasteHint": "You can also paste with Ctrl/Cmd+V.",
+    "error": "This file is not an image your browser can open. Try a PNG, JPEG, WebP, GIF, AVIF or BMP file.",
+    "tooLarge": "This image is {width}×{height} pixels, over the {max} px limit your browser can handle. It may not display or export correctly."
   }
 }

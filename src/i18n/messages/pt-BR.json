@@ -4,5 +4,11 @@
   },
   "language": {
     "label": "Idioma"
+  },
+  "input": {
+    "dropZone": "Solte uma imagem ou escolha um arquivo",
+    "pasteHint": "Você também pode colar com Ctrl/Cmd+V.",
+    "error": "Este arquivo não é uma imagem que o seu navegador consegue abrir. Tente um arquivo PNG, JPEG, WebP, GIF, AVIF ou BMP.",
+    "tooLarge": "Esta imagem tem {width}×{height} pixels, acima do limite de {max} px do seu navegador. Ela pode não aparecer ou exportar corretamente."
   }
 }
