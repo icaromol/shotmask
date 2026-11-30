@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/icaromol/shotmask/compare/v0.2.0...v0.3.0) (2026-11-30)
+
+
+### Features
+
+* **ui:** add the operations list with undo and redo ([#7](https://github.com/icaromol/shotmask/issues/7)) ([55c9016](https://github.com/icaromol/shotmask/commit/55c9016bca223d257c6a5b31ff4cc09a0f202ec4))
+
 ## [0.2.0](https://github.com/icaromol/shotmask/compare/v0.1.0...v0.2.0) (2026-11-30)
 
 
