@@ -1,0 +1,137 @@
+import { shannonEntropy } from "./entropy";
+import { isLuhnValid } from "./luhn";
+
+export type SecretCategory =
+  | "api-key"
+  | "high-entropy"
+  | "password"
+  | "jwt"
+  | "private-key"
+  | "connection-string"
+  | "card";
+
+export interface SecretMatch {
+  offset: number;
+  length: number;
+  category: SecretCategory;
+  ruleId: string;
+}
+
+interface Rule {
+  id: string;
+  category: SecretCategory;
+  pattern: RegExp;
+  // Rules with a capture group mark only that group (needs the `d` flag).
+  validate?: (value: string) => boolean;
+}
+
+const BASE64_ENTROPY = 4.5; // detect-secrets Base64HighEntropyString default limit
+const HEX_ENTROPY = 3.0; // detect-secrets HexHighEntropyString default limit
+
+const prefixed = (id: string, pattern: RegExp): Rule => ({
+  id,
+  category: "api-key",
+  pattern,
+});
+
+// Order matters: when two matches overlap, the earlier rule wins.
+export const rules: readonly Rule[] = [
+  {
+    // gitleaks: private-key
+    id: "private-key",
+    category: "private-key",
+    pattern:
+      /-----BEGIN (?:[A-Z]+ )*PRIVATE KEY(?: BLOCK)?-----(?:[\s\S]*?-----END (?:[A-Z]+ )*PRIVATE KEY(?: BLOCK)?-----|(?:\r?\n[ \t]*[A-Za-z0-9+/]{1,76}={0,2}[ \t]*(?=\r?\n|$))*)/g,
+  },
+  {
+    // gitleaks: jwt
+    id: "jwt",
+    category: "jwt",
+    pattern:
+      /\bey[a-zA-Z0-9]{17,}\.ey[a-zA-Z0-9/\\_-]{17,}\.(?:[a-zA-Z0-9/\\_-]{10,}={0,2})?/g,
+  },
+  {
+    // detect-secrets: BasicAuthDetector, extended to common database schemes
+    id: "connection-string",
+    category: "connection-string",
+    pattern:
+      /\b(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|redis|rediss|amqps?|mssql):\/\/[^\s:/@]+:[^\s@]+@[^\s]+/gi,
+  },
+  // gitleaks: aws-access-token
+  prefixed("aws-access-key", /\b(?:AKIA|ASIA|ABIA|ACCA)[A-Z2-7]{16}\b/g),
+  // gitleaks: github-pat, github-oauth, github-app-token, github-fine-grained-pat
+  prefixed("github-token", /\bgh[pousr]_[A-Za-z0-9]{36,}\b/g),
+  prefixed("github-fine-grained-pat", /\bgithub_pat_\w{22,}/g),
+  // gitleaks: gitlab-pat
+  prefixed("gitlab-pat", /\bglpat-[\w-]{20}\b/g),
+  // gitleaks: slack-bot-token, slack-user-token; detect-secrets: SlackDetector
+  prefixed("slack-token", /\bxox[abeoprs]-[0-9a-zA-Z-]{10,}/g),
+  // gitleaks: stripe-access-token; detect-secrets: StripeDetector
+  prefixed("stripe-key", /\b[rs]k_(?:live|test)_[0-9a-zA-Z]{24,}/g),
+  // gitleaks: gcp-api-key
+  prefixed("google-api-key", /\bAIza[\w-]{35}/g),
+  // gitleaks: sendgrid-api-token; detect-secrets: SendGridDetector
+  prefixed("sendgrid-key", /\bSG\.[\w-]{22}\.[\w-]{43}/g),
+  // gitleaks: npm-access-token; detect-secrets: NpmDetector
+  prefixed("npm-token", /\bnpm_[A-Za-z0-9]{36}\b/g),
+  // gitleaks: twilio-api-key; detect-secrets: TwilioKeyDetector
+  prefixed("twilio-key", /\bSK[0-9a-f]{32}\b/g),
+  // gitleaks: anthropic-api-key, openai-api-key
+  prefixed("anthropic-key", /\bsk-ant-[\w-]{20,}/g),
+  prefixed("openai-key", /\bsk-(?:proj-)?[A-Za-z0-9_-]{32,}/g),
+  {
+    // detect-secrets: KeywordDetector (password), extended with `senha`
+    id: "password-line",
+    category: "password",
+    pattern:
+      /\b(?:password|passwd|passphrase|pwd|senha)\s*[:=]\s*(?:"([^"\n]+)"|'([^'\n]+)'|([^\s"']+))/dgi,
+    validate: (value) => !/^[*•x]+$/i.test(value),
+  },
+  {
+    id: "card-number",
+    category: "card",
+    pattern: /\b\d(?:[ -]?\d){12,18}\b/g,
+    validate: (value) => isLuhnValid(value.replace(/[ -]/g, "")),
+  },
+  {
+    // detect-secrets: Base64HighEntropyString / HexHighEntropyString
+    id: "high-entropy",
+    category: "high-entropy",
+    pattern: /[A-Za-z0-9+/_-]{20,}={0,2}/g,
+    validate: highEntropy,
+  },
+];
+
+function highEntropy(token: string): boolean {
+  if (!/[a-zA-Z]/.test(token) || !/\d/.test(token)) return false;
+  if (/^[0-9a-fA-F]+$/.test(token)) {
+    return token.length >= 32 && shannonEntropy(token) >= HEX_ENTROPY;
+  }
+  return shannonEntropy(token) >= BASE64_ENTROPY;
+}
+
+function overlaps(a: SecretMatch, b: SecretMatch): boolean {
+  return a.offset < b.offset + b.length && b.offset < a.offset + a.length;
+}
+
+export function detectSecrets(text: string): SecretMatch[] {
+  const found: SecretMatch[] = [];
+  for (const rule of rules) {
+    for (const m of text.matchAll(rule.pattern)) {
+      const range = m.indices?.slice(1).find((r) => r !== undefined) ?? [
+        m.index,
+        m.index + m[0].length,
+      ];
+      const [start, end] = range as [number, number];
+      if (rule.validate && !rule.validate(text.slice(start, end))) continue;
+      const match: SecretMatch = {
+        offset: start,
+        length: end - start,
+        category: rule.category,
+        ruleId: rule.id,
+      };
+      if (!found.some((f) => overlaps(f, match))) found.push(match);
+    }
+  }
+  return found.sort((a, b) => a.offset - b.offset);
+}
