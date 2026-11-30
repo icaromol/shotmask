@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.0](https://github.com/icaromol/shotmask/compare/v0.1.0...v0.2.0) (2026-11-30)
+
+
+### Features
+
+* **detect:** add pure secret-detection rules module ([#6](https://github.com/icaromol/shotmask/issues/6)) ([2d0002b](https://github.com/icaromol/shotmask/commit/2d0002be463d130675df0fdf55f0fcc0e15530ec))
+* **input:** load images by file picker, drop and paste ([#4](https://github.com/icaromol/shotmask/issues/4)) ([dee0c8b](https://github.com/icaromol/shotmask/commit/dee0c8b5d76820a6f9c7425902395072b70e7116))
+
 ## 0.1.0 (2026-11-29)
 
 
