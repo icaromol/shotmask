@@ -72,6 +72,42 @@ figure {
   max-width: min(100%, 80vw);
   height: auto;
   border: 1px solid;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.operations {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: center;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+}
+
+.toolbar button {
+  border: 1px solid;
+  border-radius: 0.4rem;
+  padding: 0.4rem 0.8rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.toolbar button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.count {
+  font-size: 0.9rem;
+  opacity: 0.8;
 }
 
 figcaption {
