@@ -20,6 +20,15 @@ Recommendation: leave it out of v1; the web app is the product, and a portable i
 
 ## Decided
 
+### D-015 — Logo placement and the reserved app icon
+Direct from the maintainer, 2026-12-02. The horizontal logo goes in the topbar; the vertical logo goes at the closing of the landing; `shotmask_logo_icon_white.png` is reserved for the PWA/app icon. Affects SM-047, SM-048 and SM-049.
+
+### D-014 — Landing is client-rendered Vue with en + pt-BR i18n
+Direct from the maintainer, 2026-12-02. The landing is rendered by Vue components with i18n in en and pt-BR, client-rendered. SEO and prerender stay as a follow-up; they do not cut the request. Affects SM-049.
+
+### D-013 — Build the landing now, at the root of `shotmask.vercel.app`
+Direct from the maintainer, 2026-12-02. The landing is built now, at the root of `shotmask.vercel.app`, using the Blur My Image landing page as the template. The public URL already exists, so SM-043 no longer waits for it; what remains of SM-043 is the link from Blur My Image (another repo, needs the maintainer). Affects SM-043 and SM-049.
+
 ### D-012 — Export with zero regions needs no confirmation
 Direct from the maintainer, 2026-11-29. With zero regions the export runs without a confirmation step; the notice says nothing was covered. There is nothing to confirm when there are no boxes. Affects SM-013.
 
