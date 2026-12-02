@@ -1,9 +1,16 @@
 {
   "app": {
-    "title": "shotmask"
+    "title": "shotmask",
+    "github": "View the source on GitHub"
   },
   "language": {
     "label": "Language"
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
   },
   "input": {
     "dropZone": "Drop an image or choose a file",
@@ -18,5 +25,141 @@
     "redo": "Redo",
     "delete": "Delete region",
     "count": "Regions: {count}"
+  },
+  "landing": {
+    "hero": {
+      "title": "Hide secrets in screenshots, on your device",
+      "lede": "Load an image and mark the passwords, keys and personal data that must disappear. shotmask is being built to find them, cover them and export a clean file. Free, no account, no watermark.",
+      "status": "In development: loading an image and marking regions work today. Detection, covers and export come next."
+    },
+    "glance": {
+      "title": "At a glance",
+      "private": {
+        "title": "Private by design",
+        "body": "Files you open, drop or paste never leave your device. Your browser decodes and displays them; nothing is uploaded."
+      },
+      "browser": {
+        "title": "Runs in your browser",
+        "body": "No install and no account. Open the page and start."
+      },
+      "formats": {
+        "title": "Works with any image",
+        "body": "Whatever your browser can decode: PNG, JPEG, WebP, AVIF, BMP and the first frame of a GIF."
+      },
+      "free": {
+        "title": "Free and open source",
+        "body": "No account, no watermark, no paid version. The code is public under the MIT license.",
+        "link": "View on GitHub"
+      }
+    },
+    "how": {
+      "title": "How it works",
+      "intro": "One job, four steps. Anything that is not on the main branch yet carries an \"In development\" label.",
+      "more": "Read more",
+      "readMore": "Read more about {step}",
+      "available": "Available",
+      "development": "In development",
+      "load": {
+        "title": "Load",
+        "summary": "Choose a file, drop it anywhere or paste with Ctrl/Cmd+V.",
+        "detail": "Whatever your browser can decode opens: PNG, JPEG, WebP, GIF (first frame), AVIF and BMP. If the image is larger than your graphics card can handle, the app warns you before you start."
+      },
+      "find": {
+        "title": "Find",
+        "summary": "shotmask will read the text and mark secrets and personal data. Manual marks work today.",
+        "detail": "The rules for API keys, tokens, high-entropy strings, password lines, JWTs, private keys, card numbers (Luhn) and CPF/CNPJ are written and tested. OCR and the review screen that turns those rules into marks are in development. Manual marks work today: drag on the image to draw a region."
+      },
+      "cover": {
+        "title": "Cover",
+        "summary": "A solid box is the default. The other covers are planned.",
+        "detail": "Each marked region will get a cover. The solid box is the default because it removes the original pixels. The other covers are planned, and none is written into the image yet."
+      },
+      "export": {
+        "title": "Export",
+        "summary": "PNG, JPG or WebP at the original resolution, without EXIF.",
+        "detail": "Export will write the cover into the pixels and save the file at the original resolution, named name-redacted.ext, without EXIF metadata. It is not available yet."
+      }
+    },
+    "covers": {
+      "title": "Covers",
+      "intro": "Each marked region gets a cover. A cover is only real redaction when it removes the original pixels.",
+      "status": "In development",
+      "solid": {
+        "title": "Solid box",
+        "body": "An opaque rectangle in black, white or a colour. The default, and the only cover that removes the original pixels."
+      },
+      "label": {
+        "title": "Label bar",
+        "body": "A solid box with a label such as \"REDACTED\" or \"PASSWORD\"."
+      },
+      "replacement": {
+        "title": "Replacement text",
+        "body": "Erase the region and write fake text of the same size."
+      },
+      "stripes": {
+        "title": "Stripes or hatch",
+        "body": "An opaque pattern. Cosmetic only; as safe as the solid box."
+      },
+      "blur": {
+        "title": "Pixelate or blur",
+        "body": "The Blur My Image effects. Not redaction: the original pixels stay recoverable. Never the default."
+      }
+    },
+    "privacy": {
+      "title": "What stays on your device",
+      "body": "Files you open, drop or paste never leave your device. Your browser decodes, edits and exports them. There is no upload step and no server-side storage.",
+      "urlTitle": "URL loading is not available yet",
+      "urlBody": "When it arrives, a link will be the one exception: the image has to be fetched from its address. The app will say so next to the field.",
+      "checkTitle": "Check it yourself",
+      "check1": "In a private window, open your browser's developer tools and select the Network tab.",
+      "check2": "Clear the list, then load an image from a file.",
+      "check3": "Read the requests. None should carry your image. Look for requests that are not GET and for requests to other websites.",
+      "checkNote": "A clean Network tab covers only what you did in that session. The source is public on GitHub if you want to read how files are loaded."
+    },
+    "band": {
+      "title": "Blur is not redaction",
+      "p1": "Blurred and pixelated text can sometimes be recovered. A 2016 study recovered pixelated and blurred text across typefaces, font sizes, grid sizes and noise levels; its authors concluded that pixelation and blur are not viable ways to redact text. Tools such as Unredacter rebuild pixelated text by rendering guesses in the same font and comparing them.",
+      "p2": "For a password, a document number or anything that must stay secret, cover it with a solid box. shotmask exists to do that properly: the cover removes the original pixels instead of smudging them.",
+      "studyLink": "2016 study",
+      "toolLink": "Unredacter"
+    },
+    "faq": {
+      "title": "Questions",
+      "upload": {
+        "q": "Does it upload my image?",
+        "a": "Not a file you open, drop or paste. Those never leave your browser. Loading by URL is not available yet."
+      },
+      "ready": {
+        "q": "Is it ready?",
+        "a": "Not yet. Loading an image and marking regions work today. Detection, covers and export are in development."
+      },
+      "recover": {
+        "q": "Can blurred or pixelated text be read again?",
+        "a": "Sometimes. A 2016 study recovered pixelated and blurred text, and tools such as Unredacter rebuild pixelated text. That is why shotmask uses solid covers."
+      },
+      "formats": {
+        "q": "Which formats can I open?",
+        "a": "Whatever your browser can decode: PNG, JPEG, WebP, AVIF, BMP and the first frame of a GIF."
+      },
+      "open": {
+        "q": "Is it open source?",
+        "a": "Yes. The code is public on GitHub under the MIT license, and issues and pull requests are welcome."
+      },
+      "cost": {
+        "q": "What does it cost?",
+        "a": "Nothing. There is no paid version, no account and no watermark."
+      },
+      "load": {
+        "q": "How do I load an image?",
+        "a": "Choose a file, drop it anywhere on the page, or copy an image and press Ctrl+V (Cmd+V on a Mac)."
+      }
+    },
+    "closing": {
+      "text": "To start, drop an image anywhere on this page or press Ctrl+V (Cmd+V on a Mac)."
+    },
+    "footer": {
+      "github": "shotmask on GitHub",
+      "sister": "Blur My Image, the sister project"
+    }
   }
 }
