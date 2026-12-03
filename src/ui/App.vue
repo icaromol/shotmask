@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useTranslation } from "../i18n";
 import type { LoadedImage } from "../input/load-image";
+import ExportPanel from "./ExportPanel.vue";
 import ImageInput from "./ImageInput.vue";
 import ImagePreview from "./ImagePreview.vue";
 import LanguageSelect from "./LanguageSelect.vue";
@@ -160,5 +161,11 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
       />
       <figcaption>{{ image.name }}</figcaption>
     </figure>
+    <ExportPanel
+      v-if="image"
+      :bitmap="image.bitmap"
+      :name="image.name"
+      :operations="operations.operations"
+    />
   </main>
 </template>
