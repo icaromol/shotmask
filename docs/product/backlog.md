@@ -2,7 +2,7 @@
 
 Single source of truth for work items. Layers set the **build order, not scope**: everything in the README enters v1. Statuses: `Idea`, `Ready`, `In progress`, `Review` (committed on a branch), `Done` (merged to `main`), `Blocked`. Decisions in [decisions.md](decisions.md), state in [status.md](status.md).
 
-Last synced: 2026-11-29.
+Last synced: 2026-12-02.
 
 ## Layer 0: repo and foundation
 
@@ -19,9 +19,9 @@ Load an image, mark a rectangle by hand, solid-box cover, export PNG.
 
 | ID | Item | Lane | Status | Depends on |
 | --- | --- | --- | --- | --- |
-| SM-010 | Input: file, drag and drop, paste. Committed on `feat/image-input` (`0c7e75c`), PR #4 open against `main`, not merged | ui | Review | SM-002, SM-004 |
-| SM-011 | Operations list (region + cover), undo/redo. Starts after the SM-021 commit lands so files do not mix | ui | Ready | SM-010 (branch) |
-| SM-012 | Solid-box cover written into the pixels | ui | Ready | SM-011 |
+| SM-010 | Input: file, drag and drop, paste. Merged to `main` (`dee0c8b`), PR #4 merged | ui | Done | SM-002, SM-004 |
+| SM-011 | Operations list (region + cover), undo/redo. Merged to `main` (`55c9016`, PR #7), released in `v0.3.0` (`4da8fa5`) | ui | Done | SM-010 |
+| SM-012 | Solid-box cover written into the pixels. Committed on `feat/sm-012-solid-cover` (`f3ac4ad`), pushed to `origin`, no PR yet | ui | Review | SM-011 |
 | SM-013 | Export PNG/JPG/WebP, no EXIF | ui | Ready | SM-012 |
 | SM-014 | e2e, a11y and network test (nothing leaves the browser) | quality | Ready | SM-013 |
 
@@ -30,7 +30,7 @@ Load an image, mark a rectangle by hand, solid-box cover, export PNG.
 | ID | Item | Lane | Status | Depends on |
 | --- | --- | --- | --- | --- |
 | SM-020 | OCR in a worker, loaded on demand, outside the initial budget; light model first (D-001, D-002). The model file is served from the app's own domain, no third-party CDN | ui | Idea | Layer 1 |
-| SM-021 | Pure rules module: secrets, tokens, keys, Luhn, entropy, `password=` / `senha:`. Built in `src/detect/` (6 files, untracked) and with the Reviewer; not committed yet | ui | In progress | SM-002 |
+| SM-021 | Pure rules module: secrets, tokens, keys, Luhn, entropy, `password=` / `senha:`. Merged to `main` (`2d0002b`, PR #6), released in `v0.2.0` (`c8a9b59`); the Reviewer approved it in BLU-350 | ui | Done | SM-002 |
 | SM-022 | User-typed text to hide (words, phrases, regex) | ui | Idea | SM-020 |
 | SM-023 | Personal data (e-mail, phone, CPF/CNPJ, IBAN, IP), toggle per category | ui | Idea | SM-021 |
 | SM-024 | Review: show boxes, accept, remove, add by hand | ui | Idea | SM-020 |
@@ -54,10 +54,13 @@ Load an image, mark a rectangle by hand, solid-box cover, export PNG.
 | SM-040 | URL input (how it works is open, Q-009); apply SSRF protections if a proxy is chosen | server | Idea | Layer 1 |
 | SM-041 | "Review before sharing" notice and tested privacy text | ui + marketing | Idea | SM-024 |
 | SM-042 | Light/dark theme, keyboard shortcuts with focus, final JS budget | ui | Idea | Layer 3 |
-| SM-043 | Landing, and the link from Blur My Image's "Blur is not redaction" section, only once there is a public URL (D-008) | marketing | Blocked (needs public URL) | SM-003 |
+| SM-043 | Link from Blur My Image's "Blur is not redaction" section to shotmask. The public URL now exists (`shotmask.vercel.app`); the landing itself is SM-049. What remains is the link in the other repo (Blur My Image), which needs the maintainer. Not `Done` without that link (D-008, D-013) | marketing | Blocked (needs the maintainer's link in the Blur My Image repo) | SM-003, SM-049 |
 | SM-044 | MCP for rules and text only, never images (D-006) | server | Idea | Layers 1 to 3 working end to end |
 | SM-045 | Analytics only on the hosted site, with true text | server + ui | Idea | SM-003 |
 | SM-046 | Dockerfile and portable Node entry. Proposed, not approved by the maintainer (Q-011); stays out of v1 until the maintainer says yes | server | Idea | SM-003 |
+| SM-047 | Favicon set: copy the 7 files from `smask_logos/favicon/` into `public/` and declare the 6 head elements once in `index.html` (D-013) | ui | Ready | SM-002 |
+| SM-048 | Brand system and app topbar: palette tokens from the kit, `system-ui`/`ui-monospace` fonts, spacing, light/dark theme (`theme-init.js` + persisted `ThemeSelect`), light/dark horizontal logo in the topbar with accessible name "shotmask", GitHub link (D-013, D-015) | ui | Ready | SM-002 |
+| SM-049 | Landing page at the root of `shotmask.vercel.app`, built from the Blur My Image LP as a template: the app embedded in the hero, the LP sections adapted to shotmask (at a glance, how it works, covers, privacy, "Blur is not redaction", FAQ, closing, footer), vertical logo at the closing, copy in en and pt-BR (D-013, D-014, D-015) | ui + marketing | Ready | SM-047, SM-048, SM-010 |
 
 ## Acceptance criteria (Ready and Review items)
 
@@ -112,9 +115,46 @@ As a user I want secrets recognised in OCR text so that they are marked for me.
 - [ ] Table-driven tests with fake secrets, true positives and look-alike negatives per rule; Luhn and entropy tested on edge cases.
 - [ ] Personal-data rules (SM-023) are not part of this item.
 
+### SM-047 Favicon set (S)
+As a user I want the shotmask icon in the browser tab and on my home screen so that the app looks finished and identifiable.
+- [ ] The 7 files from `smask_logos/favicon/` are in `public/`: `favicon.ico`, `favicon.svg`, `favicon-96x96.png`, `apple-touch-icon.png`, `web-app-manifest-192x192.png`, `web-app-manifest-512x512.png`, `site.webmanifest`.
+- [ ] The 6 head elements are declared exactly once in `index.html`: the 4 icon links (svg, ico, apple-touch, 96x96), the apple title meta and the manifest link.
+- [ ] `pnpm build` produces `dist/` with the 7 files at the root.
+- [ ] `pnpm preview` serves `/favicon.svg`, `/favicon.ico` and `/site.webmanifest` with HTTP 200.
+- [ ] No `Zone.Identifier` file appears in `git status`.
+
+### SM-048 Brand system and app topbar (M)
+As a user I want a consistent shotmask look in light and dark so that the app feels like the brand and stays readable.
+- [ ] Palette tokens from the kit ported from the Blur My Image LP; fonts `system-ui` and `ui-monospace`; the same spacing scale.
+- [ ] Light/dark theme with `theme-init.js` (applied before first paint) and a `ThemeSelect` whose choice persists across visits.
+- [ ] Horizontal logo, light and dark variants, in the topbar, with the accessible name "shotmask"; a GitHub link next to it.
+- [ ] `e2e/shell.spec.ts` passes.
+- [ ] Logo assets are optimized and content-hashed.
+- [ ] `pnpm check`, `pnpm test`, `pnpm build` and `pnpm test:e2e` green.
+
+### SM-049 Landing page at the root (M)
+As a visitor I want to understand shotmask and try it on the landing page so that I can see what it does before I use it.
+- [ ] `/` renders in en and pt-BR.
+- [ ] The topbar shows the logo.
+- [ ] The app works in the hero: file, drop and paste plus preview.
+- [ ] No unimplemented feature is announced as ready; it carries an "In development" / "Em desenvolvimento" label.
+- [ ] An e2e test covers the landing.
+- [ ] `pnpm check`, `pnpm test`, `pnpm build` and `pnpm test:e2e` green.
+
+## Release note
+
+- PR #8 `release 0.3.0` is merged to `main` in `4da8fa5`. The release covers SM-011 (`55c9016`, PR #7); SM-011 moves to `Done`.
+- PR #5 `release 0.2.0` is merged to `main` in `c8a9b59`, and the tag `v0.2.0` was created on it. The release covers SM-010 (`dee0c8b`) and SM-021 (`2d0002b`, PR #6). No item changes beyond SM-021 to `Done`.
+
 ## Notes from review (no new scope)
 
 From the reviewer. These are observations to settle in the items named, not new items.
+
+- SM-011 (Reviewer in BLU-357, non-blocking, for the next pass on the item):
+  - A region can shrink to 0×0 on resize and become unreachable; add a minimum size (`MIN_REGION_SIZE`) or a clamp.
+  - The handle hit tolerance scales with the display and `hitTestHandle` returns `nw` first on a large image.
+  - A click on a handle without dragging records a micro-resize in the history.
+  - `@pointercancel` commits the cancelled gesture.
 
 - `size-limit` budgets of 45 kB and 195 kB are provisional, not decided. The final JS budget is set in SM-042; revisit when SM-013 lands.
 - `engines.node` is `>=24` while CI runs Node 26. Align them when the Node version is next touched.

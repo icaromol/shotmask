@@ -2,10 +2,11 @@
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useTranslation } from "../i18n";
 import type { LoadedImage } from "../input/load-image";
+import EditorHeader from "./EditorHeader.vue";
 import ExportPanel from "./ExportPanel.vue";
 import ImageInput from "./ImageInput.vue";
 import ImagePreview from "./ImagePreview.vue";
-import LanguageSelect from "./LanguageSelect.vue";
+import LandingPage from "./landing/LandingPage.vue";
 import {
   addOperation,
   canRedo,
@@ -122,50 +123,50 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
 </script>
 
 <template>
-  <header class="topbar">
-    <h1>{{ t("app.title") }}</h1>
-    <LanguageSelect />
-  </header>
-  <main>
-    <ImageInput @load="onLoad" />
-    <section v-if="image" class="operations">
-      <div class="toolbar">
-        <button type="button" :disabled="!canUndoState" @click="doUndo">
-          {{ t("operations.undo") }}
-        </button>
-        <button type="button" :disabled="!canRedoState" @click="doRedo">
-          {{ t("operations.redo") }}
-        </button>
-        <button
-          type="button"
-          :disabled="selectedId === null"
-          @click="deleteSelected"
-        >
-          {{ t("operations.delete") }}
-        </button>
-        <span class="count">
-          {{ t("operations.count", { count: operations.operations.length }) }}
-        </span>
-      </div>
-      <p class="hint">{{ t("operations.hint") }}</p>
-    </section>
-    <figure v-if="image">
-      <ImagePreview
+  <div class="page">
+    <EditorHeader class="wrap" />
+    <LandingPage v-if="!image" @load="onLoad" />
+    <main v-else class="editor wrap">
+      <ImageInput @load="onLoad" />
+      <section class="operations">
+        <div class="toolbar">
+          <button type="button" :disabled="!canUndoState" @click="doUndo">
+            {{ t("operations.undo") }}
+          </button>
+          <button type="button" :disabled="!canRedoState" @click="doRedo">
+            {{ t("operations.redo") }}
+          </button>
+          <button
+            type="button"
+            :disabled="selectedId === null"
+            @click="deleteSelected"
+          >
+            {{ t("operations.delete") }}
+          </button>
+          <span class="count">
+            {{ t("operations.count", { count: operations.operations.length }) }}
+          </span>
+        </div>
+        <p class="hint">{{ t("operations.hint") }}</p>
+      </section>
+      <figure>
+        <ImagePreview
+          :bitmap="image.bitmap"
+          :operations="operations.operations"
+          :selected-id="selectedId"
+          @add="onAdd"
+          @select="selectedId = $event"
+          @move="onMove"
+          @resize="onResize"
+        />
+        <figcaption>{{ image.name }}</figcaption>
+      </figure>
+      <ExportPanel
+        v-if="image"
         :bitmap="image.bitmap"
+        :name="image.name"
         :operations="operations.operations"
-        :selected-id="selectedId"
-        @add="onAdd"
-        @select="selectedId = $event"
-        @move="onMove"
-        @resize="onResize"
       />
-      <figcaption>{{ image.name }}</figcaption>
-    </figure>
-    <ExportPanel
-      v-if="image"
-      :bitmap="image.bitmap"
-      :name="image.name"
-      :operations="operations.operations"
-    />
-  </main>
+    </main>
+  </div>
 </template>

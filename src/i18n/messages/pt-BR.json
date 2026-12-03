@@ -1,9 +1,16 @@
 {
   "app": {
-    "title": "shotmask"
+    "title": "shotmask",
+    "github": "Ver o código no GitHub"
   },
   "language": {
     "label": "Idioma"
+  },
+  "theme": {
+    "label": "Tema",
+    "light": "Claro",
+    "dark": "Escuro",
+    "system": "Sistema"
   },
   "input": {
     "dropZone": "Solte uma imagem ou escolha um arquivo",
@@ -32,5 +39,141 @@
     "working": "Preparando o download…",
     "nothingCovered": "Nenhuma região está marcada, então nada foi coberto nesta imagem.",
     "error": "Não foi possível exportar a imagem. Tente outro formato."
+  },
+  "landing": {
+    "hero": {
+      "title": "Esconda segredos em capturas de tela, no seu dispositivo",
+      "lede": "Carregue uma imagem e marque as senhas, chaves e dados pessoais que precisam sumir. O shotmask está sendo construído para encontrá-los, cobri-los e exportar um arquivo limpo. Grátis, sem conta, sem marca d'água.",
+      "status": "Em desenvolvimento: carregar uma imagem e marcar regiões funcionam hoje. Detecção, coberturas e exportação vêm depois."
+    },
+    "glance": {
+      "title": "Em resumo",
+      "private": {
+        "title": "Privado por design",
+        "body": "Arquivos que você abre, solta ou cola nunca saem do seu dispositivo. O seu navegador decodifica e exibe; nada é enviado."
+      },
+      "browser": {
+        "title": "Roda no seu navegador",
+        "body": "Sem instalação e sem conta. Abra a página e comece."
+      },
+      "formats": {
+        "title": "Funciona com qualquer imagem",
+        "body": "O que o seu navegador conseguir decodificar: PNG, JPEG, WebP, AVIF, BMP e o primeiro quadro de um GIF."
+      },
+      "free": {
+        "title": "Grátis e open source",
+        "body": "Sem conta, sem marca d'água e sem versão paga. O código é público sob a licença MIT.",
+        "link": "Ver no GitHub"
+      }
+    },
+    "how": {
+      "title": "Como funciona",
+      "intro": "Um trabalho, quatro passos. O que ainda não está no branch main leva o rótulo \"Em desenvolvimento\".",
+      "more": "Ler mais",
+      "readMore": "Ler mais sobre {step}",
+      "available": "Disponível",
+      "development": "Em desenvolvimento",
+      "load": {
+        "title": "Carregar",
+        "summary": "Escolha um arquivo, solte em qualquer lugar ou cole com Ctrl/Cmd+V.",
+        "detail": "Abre o que o seu navegador conseguir decodificar: PNG, JPEG, WebP, GIF (primeiro quadro), AVIF e BMP. Se a imagem for maior do que a sua placa de vídeo aguenta, o app avisa antes de começar."
+      },
+      "find": {
+        "title": "Encontrar",
+        "summary": "O shotmask vai ler o texto e marcar segredos e dados pessoais. Marcações manuais funcionam hoje.",
+        "detail": "As regras para chaves de API, tokens, strings de alta entropia, linhas de senha, JWTs, chaves privadas, números de cartão (Luhn) e CPF/CNPJ estão escritas e testadas. O OCR e a tela de revisão que transforma essas regras em marcações estão em desenvolvimento. Marcações manuais funcionam hoje: arraste sobre a imagem para desenhar uma região."
+      },
+      "cover": {
+        "title": "Cobrir",
+        "summary": "Uma caixa sólida é o padrão. As outras coberturas estão planejadas.",
+        "detail": "Cada região marcada vai receber uma cobertura. A caixa sólida é o padrão porque remove os pixels originais. As outras coberturas estão planejadas, e nenhuma é escrita na imagem ainda."
+      },
+      "export": {
+        "title": "Exportar",
+        "summary": "PNG, JPG ou WebP na resolução original, sem EXIF.",
+        "detail": "A exportação vai escrever a cobertura nos pixels e salvar o arquivo na resolução original, com o nome name-redacted.ext, sem metadados EXIF. Ainda não está disponível."
+      }
+    },
+    "covers": {
+      "title": "Coberturas",
+      "intro": "Cada região marcada recebe uma cobertura. Uma cobertura só é redação de verdade quando remove os pixels originais.",
+      "status": "Em desenvolvimento",
+      "solid": {
+        "title": "Caixa sólida",
+        "body": "Um retângulo opaco em preto, branco ou uma cor. O padrão, e a única cobertura que remove os pixels originais."
+      },
+      "label": {
+        "title": "Barra de rótulo",
+        "body": "Uma caixa sólida com um rótulo como \"REDACTED\" ou \"PASSWORD\"."
+      },
+      "replacement": {
+        "title": "Texto de substituição",
+        "body": "Apaga a região e escreve um texto falso do mesmo tamanho."
+      },
+      "stripes": {
+        "title": "Listras ou hachura",
+        "body": "Um padrão opaco. Só cosmético; tão seguro quanto a caixa sólida."
+      },
+      "blur": {
+        "title": "Pixelate ou desfoque",
+        "body": "Os efeitos do Blur My Image. Não é redação: os pixels originais continuam recuperáveis. Nunca o padrão."
+      }
+    },
+    "privacy": {
+      "title": "O que fica no seu dispositivo",
+      "body": "Arquivos que você abre, solta ou cola nunca saem do seu dispositivo. O seu navegador decodifica, edita e exporta. Não existe etapa de upload nem armazenamento no servidor.",
+      "urlTitle": "Carregar por URL ainda não está disponível",
+      "urlBody": "Quando chegar, um link será a única exceção: a imagem precisa ser buscada no endereço dela. O app vai dizer isso ao lado do campo.",
+      "checkTitle": "Confira você mesmo",
+      "check1": "Numa janela privada, abra as ferramentas de desenvolvedor do navegador e selecione a aba Network.",
+      "check2": "Limpe a lista e carregue uma imagem de um arquivo.",
+      "check3": "Leia as requisições. Nenhuma deve carregar a sua imagem. Procure requisições que não sejam GET e requisições para outros sites.",
+      "checkNote": "Uma aba Network limpa cobre só o que você fez naquela sessão. O código é público no GitHub se você quiser ler como os arquivos são carregados."
+    },
+    "band": {
+      "title": "Desfoque não é redação",
+      "p1": "Texto desfocado ou pixelado às vezes pode ser recuperado. Um estudo de 2016 recuperou texto pixelado e desfocado em várias fontes, tamanhos, grades e níveis de ruído; os autores concluíram que pixelização e desfoque não são formas viáveis de redigir texto. Ferramentas como o Unredacter reconstroem texto pixelado renderizando palpites na mesma fonte e comparando.",
+      "p2": "Para uma senha, um número de documento ou qualquer coisa que precise continuar secreta, cubra com uma caixa sólida. O shotmask existe para fazer isso direito: a cobertura remove os pixels originais em vez de borrá-los.",
+      "studyLink": "estudo de 2016",
+      "toolLink": "Unredacter"
+    },
+    "faq": {
+      "title": "Perguntas",
+      "upload": {
+        "q": "Ele envia a minha imagem?",
+        "a": "Não para um arquivo que você abre, solta ou cola. Esses nunca saem do seu navegador. Carregar por URL ainda não está disponível."
+      },
+      "ready": {
+        "q": "Ele está pronto?",
+        "a": "Ainda não. Carregar uma imagem e marcar regiões funcionam hoje. Detecção, coberturas e exportação estão em desenvolvimento."
+      },
+      "recover": {
+        "q": "Texto desfocado ou pixelado pode ser lido de novo?",
+        "a": "Às vezes. Um estudo de 2016 recuperou texto pixelado e desfocado, e ferramentas como o Unredacter reconstroem texto pixelado. É por isso que o shotmask usa coberturas sólidas."
+      },
+      "formats": {
+        "q": "Quais formatos posso abrir?",
+        "a": "O que o seu navegador conseguir decodificar: PNG, JPEG, WebP, AVIF, BMP e o primeiro quadro de um GIF."
+      },
+      "open": {
+        "q": "É open source?",
+        "a": "Sim. O código é público no GitHub sob a licença MIT, e issues e pull requests são bem-vindos."
+      },
+      "cost": {
+        "q": "Quanto custa?",
+        "a": "Nada. Não existe versão paga, conta nem marca d'água."
+      },
+      "load": {
+        "q": "Como carrego uma imagem?",
+        "a": "Escolha um arquivo, solte em qualquer lugar da página ou copie uma imagem e pressione Ctrl+V (Cmd+V no Mac)."
+      }
+    },
+    "closing": {
+      "text": "Para começar, solte uma imagem em qualquer lugar desta página ou pressione Ctrl+V (Cmd+V no Mac)."
+    },
+    "footer": {
+      "github": "shotmask no GitHub",
+      "sister": "Blur My Image, o projeto irmão"
+    }
   }
 }
