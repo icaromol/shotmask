@@ -18,5 +18,19 @@
     "redo": "Redo",
     "delete": "Delete region",
     "count": "Regions: {count}"
+  },
+  "export": {
+    "title": "Export",
+    "format": "Format",
+    "formats": {
+      "png": "PNG",
+      "jpeg": "JPG",
+      "webp": "WebP"
+    },
+    "confirm": "I reviewed every marked region",
+    "button": "Download image",
+    "working": "Preparing the download…",
+    "nothingCovered": "No regions are marked, so nothing was covered in this image.",
+    "error": "The image could not be exported. Try another format."
   }
 }
