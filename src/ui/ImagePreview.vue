@@ -239,9 +239,17 @@ function drawRegion(
 function draw() {
   const element = canvas.value;
   if (!element) return;
-  const context = renderToCanvas(element, props.bitmap, props.operations);
-
   const active = preview.value;
+  const operations =
+    active && active.id !== null
+      ? props.operations.map((operation) =>
+          operation.id === active.id
+            ? { ...operation, region: active.region }
+            : operation,
+        )
+      : props.operations;
+  const context = renderToCanvas(element, props.bitmap, operations);
+
   for (const operation of props.operations) {
     const region =
       active?.id === operation.id ? active.region : operation.region;
