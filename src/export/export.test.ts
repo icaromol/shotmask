@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { hasMetadata } from "../testing/metadata-inspector";
 import {
   type Encode,
   EXPORT_FORMATS,
   encodeCanvas,
   exportFileName,
-  hasMetadata,
+  stripMetadata,
 } from "./export";
 
 const PNG_SIGNATURE = [137, 80, 78, 71, 13, 10, 26, 10];
@@ -25,7 +26,7 @@ function pngChunk(type: string, data: number[] = []): number[] {
   ];
 }
 
-function png(...chunks: number[][]): Uint8Array {
+function png(...chunks: number[][]): Uint8Array<ArrayBuffer> {
   return new Uint8Array([...PNG_SIGNATURE, ...chunks.flat()]);
 }
 
@@ -34,7 +35,7 @@ function jpegSegment(marker: number, data: number[] = []): number[] {
   return [0xff, marker, (length >>> 8) & 0xff, length & 0xff, ...data];
 }
 
-function jpeg(...segments: number[][]): Uint8Array {
+function jpeg(...segments: number[][]): Uint8Array<ArrayBuffer> {
   return new Uint8Array([
     0xff,
     0xd8,
@@ -58,7 +59,7 @@ function webpChunk(type: string, data: number[] = []): number[] {
   ];
 }
 
-function webp(...chunks: number[][]): Uint8Array {
+function webp(...chunks: number[][]): Uint8Array<ArrayBuffer> {
   const body = chunks.flat();
   const size = 4 + body.length;
   return new Uint8Array([
@@ -148,22 +149,62 @@ describe("hasMetadata", () => {
     );
   });
 
-  it("finds EXIF, XMP and comment segments in JPEG", () => {
+  it("finds EXIF, ICC, XMP and comment segments in JPEG", () => {
     expect(hasMetadata(jpeg(jpegSegment(0xe1, [0x45, 0x78, 0x69, 0x66])))).toBe(
       true,
     );
+    expect(hasMetadata(jpeg(jpegSegment(0xe2)))).toBe(true);
     expect(hasMetadata(jpeg(jpegSegment(0xed)))).toBe(true);
     expect(hasMetadata(jpeg(jpegSegment(0xfe)))).toBe(true);
   });
 
-  it("finds EXIF and XMP chunks in WebP", () => {
+  it("finds EXIF, XMP and ICC chunks in WebP", () => {
     expect(hasMetadata(webp(webpChunk("VP8X"), webpChunk("EXIF", [1])))).toBe(
       true,
     );
     expect(hasMetadata(webp(webpChunk("XMP ", [1, 2])))).toBe(true);
+    expect(hasMetadata(webp(webpChunk("VP8X"), webpChunk("ICCP", [1])))).toBe(
+      true,
+    );
   });
 
   it("ignores data that is not an image", () => {
     expect(hasMetadata(new Uint8Array([1, 2, 3, 4]))).toBe(false);
+  });
+});
+
+describe("stripMetadata", () => {
+  it("removes JPEG APP2 and comment segments and keeps APP0", async () => {
+    const input = jpeg(
+      jpegSegment(0xe0, [0x4a, 0x46, 0x49, 0x46]),
+      jpegSegment(0xe2, [0x49, 0x43, 0x43]),
+      jpegSegment(0xfe, [1, 2, 3]),
+    );
+    const output = new Uint8Array(
+      await (await stripMetadata(new Blob([input]), "jpeg")).arrayBuffer(),
+    );
+    expect(hasMetadata(output)).toBe(false);
+    expect(Array.from(output.slice(0, 4))).toEqual([0xff, 0xd8, 0xff, 0xe0]);
+  });
+
+  it("removes the WebP ICCP chunk and clears the VP8X ICC flag", async () => {
+    const input = webp(
+      webpChunk("VP8X", [0x2c, 0, 0, 0]),
+      webpChunk("ICCP", [1, 2]),
+      webpChunk("VP8 "),
+    );
+    const output = new Uint8Array(
+      await (await stripMetadata(new Blob([input]), "webp")).arrayBuffer(),
+    );
+    expect(hasMetadata(output)).toBe(false);
+    expect(String.fromCharCode(...output.slice(0, 4))).toBe("RIFF");
+    expect(output[20]).toBe(0);
+  });
+
+  it("returns PNG blobs unchanged", async () => {
+    const input = new Blob([
+      png(pngChunk("IHDR"), pngChunk("IDAT"), pngChunk("IEND")),
+    ]);
+    await expect(stripMetadata(input, "png")).resolves.toBe(input);
   });
 });

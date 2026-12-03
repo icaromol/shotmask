@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, type Page, test } from "@playwright/test";
-import { hasMetadata } from "../src/export/export";
+import { hasMetadata } from "../src/testing/metadata-inspector";
 
 const png = readFileSync(
   fileURLToPath(new URL("./fixtures/sample.png", import.meta.url)),
@@ -80,5 +80,18 @@ test("exports without confirmation when nothing is marked", async ({
   expect(result.name).toBe("sample-redacted.webp");
   expect(String.fromCharCode(...result.bytes.slice(0, 4))).toBe("RIFF");
   expect(String.fromCharCode(...result.bytes.slice(8, 12))).toBe("WEBP");
+  expect(hasMetadata(result.bytes)).toBe(false);
+});
+
+test("downloads a redacted JPEG without metadata", async ({ page }) => {
+  await loadImage(page);
+
+  await page.getByLabel("Format").selectOption("jpeg");
+  const download = page.getByRole("button", { name: "Download image" });
+  await expect(download).toBeEnabled();
+
+  const result = await downloadBytes(page, () => download.click());
+  expect(result.name).toBe("sample-redacted.jpg");
+  expect(Array.from(result.bytes.slice(0, 3))).toEqual([0xff, 0xd8, 0xff]);
   expect(hasMetadata(result.bytes)).toBe(false);
 });
