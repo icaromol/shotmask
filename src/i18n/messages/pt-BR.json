@@ -43,18 +43,18 @@
   "landing": {
     "hero": {
       "title": "Esconda segredos em capturas de tela, no seu dispositivo",
-      "lede": "Carregue uma imagem e marque as senhas, chaves e dados pessoais que precisam sumir. O shotmask está sendo construído para encontrá-los, cobri-los e exportar um arquivo limpo. Grátis, sem conta, sem marca d'água.",
-      "status": "Em desenvolvimento: carregar uma imagem e marcar regiões funcionam hoje. Detecção, coberturas e exportação vêm depois."
+      "lede": "Carregue uma captura de tela, marque as senhas, chaves e dados pessoais que precisam sumir, cubra cada um com uma caixa sólida e exporte uma imagem limpa no tamanho original.",
+      "status": "Em desenvolvimento: a detecção automática ainda não está pronta. Carregar, marcar, cobrir com caixa sólida e exportar funcionam hoje."
     },
     "glance": {
       "title": "Em resumo",
       "private": {
         "title": "Privado por design",
-        "body": "Arquivos que você abre, solta ou cola nunca saem do seu dispositivo. O seu navegador decodifica e exibe; nada é enviado."
+        "body": "Arquivos que você abre, solta ou cola são decodificados no seu navegador. Nada é enviado."
       },
       "browser": {
         "title": "Roda no seu navegador",
-        "body": "Sem instalação e sem conta. Abra a página e comece."
+        "body": "Sem instalação. O editor roda na aba que você já tem aberta."
       },
       "formats": {
         "title": "Funciona com qualquer imagem",
@@ -62,13 +62,34 @@
       },
       "free": {
         "title": "Grátis e open source",
-        "body": "Sem conta, sem marca d'água e sem versão paga. O código é público sob a licença MIT.",
+        "body": "Sem conta e sem marca d'água.",
         "link": "Ver no GitHub"
+      }
+    },
+    "useCases": {
+      "title": "O que as pessoas escondem",
+      "intro": "As partes de uma captura de tela que nunca deveriam sair da sua equipe:",
+      "manualNote": "Cada região abaixo é marcada à mão hoje.",
+      "token": {
+        "title": "Uma chave de API num relatório de bug",
+        "body": "Um stack trace ou um log de requisição com um token válido. Marque o valor e cubra antes de anexar o relatório ao sistema."
+      },
+      "password": {
+        "title": "Uma senha num ticket de suporte",
+        "body": "Uma tela de login ou de configurações. Cubra o campo de senha com uma caixa sólida."
+      },
+      "personal": {
+        "title": "Dados de cliente num painel",
+        "body": "Um e-mail, um telefone ou um CPF. Cubra cada campo que você não pode compartilhar."
+      },
+      "env": {
+        "title": "Um bloco .env numa captura de código",
+        "body": "Chaves e segredos num terminal ou editor. Cubra os valores, não só os rótulos."
       }
     },
     "how": {
       "title": "Como funciona",
-      "intro": "Um trabalho, quatro passos. O que ainda não está no branch main leva o rótulo \"Em desenvolvimento\".",
+      "intro": "Da captura de tela que você tem ao arquivo limpo que você pode compartilhar.",
       "more": "Ler mais",
       "readMore": "Ler mais sobre {step}",
       "available": "Disponível",
@@ -76,31 +97,32 @@
       "load": {
         "title": "Carregar",
         "summary": "Escolha um arquivo, solte em qualquer lugar ou cole com Ctrl/Cmd+V.",
-        "detail": "Abre o que o seu navegador conseguir decodificar: PNG, JPEG, WebP, GIF (primeiro quadro), AVIF e BMP. Se a imagem for maior do que a sua placa de vídeo aguenta, o app avisa antes de começar."
+        "detail": "A imagem abre no editor e nunca sai do navegador. Se for maior do que a sua placa de vídeo aguenta, o app avisa antes de começar."
       },
       "find": {
         "title": "Encontrar",
-        "summary": "O shotmask vai ler o texto e marcar segredos e dados pessoais. Marcações manuais funcionam hoje.",
-        "detail": "As regras para chaves de API, tokens, strings de alta entropia, linhas de senha, JWTs, chaves privadas, números de cartão (Luhn) e CPF/CNPJ estão escritas e testadas. O OCR e a tela de revisão que transforma essas regras em marcações estão em desenvolvimento. Marcações manuais funcionam hoje: arraste sobre a imagem para desenhar uma região."
+        "summary": "Você marca cada região à mão hoje; a detecção automática ainda não está pronta.",
+        "detail": "Arraste sobre a imagem para desenhar uma região, depois mova ou redimensione. As regras para chaves de API, tokens, strings de alta entropia, linhas de senha, JWTs, chaves privadas, connection strings e números de cartão (Luhn) estão escritas e testadas, mas o OCR e a tela de revisão que transformariam essas regras em marcações ainda não existem."
       },
       "cover": {
         "title": "Cobrir",
-        "summary": "Uma caixa sólida é o padrão. As outras coberturas estão planejadas.",
-        "detail": "Cada região marcada vai receber uma cobertura. A caixa sólida é o padrão porque remove os pixels originais. As outras coberturas estão planejadas, e nenhuma é escrita na imagem ainda."
+        "summary": "Uma caixa sólida substitui os pixels originais.",
+        "detail": "Cada região marcada recebe uma caixa opaca que sobrescreve os pixels embaixo dela. A caixa sólida é a única cobertura hoje."
       },
       "export": {
         "title": "Exportar",
-        "summary": "PNG, JPG ou WebP na resolução original, sem EXIF.",
-        "detail": "A exportação vai escrever a cobertura nos pixels e salvar o arquivo na resolução original, com o nome name-redacted.ext, sem metadados EXIF. Ainda não está disponível."
+        "summary": "Salve um PNG, JPG ou WebP limpo no tamanho original.",
+        "detail": "A exportação escreve as caixas sólidas nos pixels e salva o arquivo na resolução original, com o nome name-redacted.ext. Os metadados da imagem original não são levados."
       }
     },
     "covers": {
       "title": "Coberturas",
-      "intro": "Cada região marcada recebe uma cobertura. Uma cobertura só é redação de verdade quando remove os pixels originais.",
-      "status": "Em desenvolvimento",
+      "intro": "Uma cobertura só é redação de verdade quando remove os pixels originais.",
+      "available": "Disponível",
+      "planned": "Planejado",
       "solid": {
         "title": "Caixa sólida",
-        "body": "Um retângulo opaco em preto, branco ou uma cor. O padrão, e a única cobertura que remove os pixels originais."
+        "body": "Um retângulo opaco em preto, branco ou uma cor. Ele sobrescreve os pixels embaixo e é o padrão."
       },
       "label": {
         "title": "Barra de rótulo",
@@ -122,8 +144,6 @@
     "privacy": {
       "title": "O que fica no seu dispositivo",
       "body": "Arquivos que você abre, solta ou cola nunca saem do seu dispositivo. O seu navegador decodifica, edita e exporta. Não existe etapa de upload nem armazenamento no servidor.",
-      "urlTitle": "Carregar por URL ainda não está disponível",
-      "urlBody": "Quando chegar, um link será a única exceção: a imagem precisa ser buscada no endereço dela. O app vai dizer isso ao lado do campo.",
       "checkTitle": "Confira você mesmo",
       "check1": "Numa janela privada, abra as ferramentas de desenvolvedor do navegador e selecione a aba Network.",
       "check2": "Limpe a lista e carregue uma imagem de um arquivo.",
@@ -141,19 +161,15 @@
       "title": "Perguntas",
       "upload": {
         "q": "Ele envia a minha imagem?",
-        "a": "Não para um arquivo que você abre, solta ou cola. Esses nunca saem do seu navegador. Carregar por URL ainda não está disponível."
+        "a": "Não para um arquivo que você abre, solta ou cola. Ele fica no seu navegador."
       },
       "ready": {
         "q": "Ele está pronto?",
-        "a": "Ainda não. Carregar uma imagem e marcar regiões funcionam hoje. Detecção, coberturas e exportação estão em desenvolvimento."
+        "a": "Não por completo: a redação manual funciona de ponta a ponta hoje. A detecção automática ainda está em andamento."
       },
       "recover": {
-        "q": "Texto desfocado ou pixelado pode ser lido de novo?",
-        "a": "Às vezes. Um estudo de 2016 recuperou texto pixelado e desfocado, e ferramentas como o Unredacter reconstroem texto pixelado. É por isso que o shotmask usa coberturas sólidas."
-      },
-      "formats": {
-        "q": "Quais formatos posso abrir?",
-        "a": "O que o seu navegador conseguir decodificar: PNG, JPEG, WebP, AVIF, BMP e o primeiro quadro de um GIF."
+        "q": "Desfoque é o mesmo que redação?",
+        "a": "Não. Desfoque e pixelização às vezes podem ser revertidos; uma caixa sólida remove os pixels. O shotmask só oferece a caixa sólida."
       },
       "open": {
         "q": "É open source?",
@@ -161,11 +177,7 @@
       },
       "cost": {
         "q": "Quanto custa?",
-        "a": "Nada. Não existe versão paga, conta nem marca d'água."
-      },
-      "load": {
-        "q": "Como carrego uma imagem?",
-        "a": "Escolha um arquivo, solte em qualquer lugar da página ou copie uma imagem e pressione Ctrl+V (Cmd+V no Mac)."
+        "a": "Nada. Não existe versão paga."
       }
     },
     "closing": {

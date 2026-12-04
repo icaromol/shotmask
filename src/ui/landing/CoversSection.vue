@@ -4,11 +4,11 @@ import { useTranslation } from "../../i18n";
 const { t } = useTranslation();
 
 const covers = [
-  "solid",
-  "label",
-  "replacement",
-  "stripes",
-  "blur",
+  { key: "solid", available: true },
+  { key: "label", available: false },
+  { key: "replacement", available: false },
+  { key: "stripes", available: false },
+  { key: "blur", available: false },
 ] as const;
 </script>
 
@@ -19,10 +19,16 @@ const covers = [
       <p>{{ t("landing.covers.intro") }}</p>
     </div>
     <ul class="covers">
-      <li v-for="cover in covers" :key="cover">
-        <h3>{{ t(`landing.covers.${cover}.title`) }}</h3>
-        <p>{{ t(`landing.covers.${cover}.body`) }}</p>
-        <span class="badge">{{ t("landing.covers.status") }}</span>
+      <li v-for="cover in covers" :key="cover.key">
+        <h3>{{ t(`landing.covers.${cover.key}.title`) }}</h3>
+        <p>{{ t(`landing.covers.${cover.key}.body`) }}</p>
+        <span class="badge" :class="{ available: cover.available }">
+          {{
+            cover.available
+              ? t("landing.covers.available")
+              : t("landing.covers.planned")
+          }}
+        </span>
       </li>
     </ul>
   </section>

@@ -10,6 +10,7 @@ import HowItWorks from "./HowItWorks.vue";
 import PrivacySection from "./PrivacySection.vue";
 import RedactionBand from "./RedactionBand.vue";
 import SiteFooter from "./SiteFooter.vue";
+import UseCases from "./UseCases.vue";
 
 defineEmits<{ load: [image: LoadedImage] }>();
 
@@ -32,6 +33,7 @@ const { t } = useTranslation();
     <div class="copy wrap">
       <AtGlance />
       <HowItWorks />
+      <UseCases />
       <CoversSection />
       <PrivacySection />
       <RedactionBand />

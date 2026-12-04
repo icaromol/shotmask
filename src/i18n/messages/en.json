@@ -43,18 +43,18 @@
   "landing": {
     "hero": {
       "title": "Hide secrets in screenshots, on your device",
-      "lede": "Load an image and mark the passwords, keys and personal data that must disappear. shotmask is being built to find them, cover them and export a clean file. Free, no account, no watermark.",
-      "status": "In development: loading an image and marking regions work today. Detection, covers and export come next."
+      "lede": "Load a screenshot, mark the passwords, keys and personal details that must disappear, cover each one with a solid box and export a clean image at its original size.",
+      "status": "In development: automatic detection is not ready. Loading, marking, solid covers and export work today."
     },
     "glance": {
       "title": "At a glance",
       "private": {
         "title": "Private by design",
-        "body": "Files you open, drop or paste never leave your device. Your browser decodes and displays them; nothing is uploaded."
+        "body": "Files you open, drop or paste are decoded in your browser. Nothing is uploaded."
       },
       "browser": {
         "title": "Runs in your browser",
-        "body": "No install and no account. Open the page and start."
+        "body": "No install. The editor runs in the tab you already have."
       },
       "formats": {
         "title": "Works with any image",
@@ -62,13 +62,34 @@
       },
       "free": {
         "title": "Free and open source",
-        "body": "No account, no watermark, no paid version. The code is public under the MIT license.",
+        "body": "No account, no watermark.",
         "link": "View on GitHub"
+      }
+    },
+    "useCases": {
+      "title": "What people hide",
+      "intro": "The parts of a screenshot that should never leave your team:",
+      "manualNote": "Every region below is marked by hand today.",
+      "token": {
+        "title": "An API key in a bug report",
+        "body": "A stack trace or a request log with a live token. Mark the value and cover it before the report goes into the tracker."
+      },
+      "password": {
+        "title": "A password in a support ticket",
+        "body": "A login screen or a settings page. Cover the password field with a solid box."
+      },
+      "personal": {
+        "title": "Customer data in a dashboard",
+        "body": "An email address, a phone number or an ID. Cover each field you must not share."
+      },
+      "env": {
+        "title": "A .env block in a code screenshot",
+        "body": "Keys and secrets in a terminal or editor. Cover the values, not just the labels."
       }
     },
     "how": {
       "title": "How it works",
-      "intro": "One job, four steps. Anything that is not on the main branch yet carries an \"In development\" label.",
+      "intro": "From the screenshot you have to a clean file you can share.",
       "more": "Read more",
       "readMore": "Read more about {step}",
       "available": "Available",
@@ -76,31 +97,32 @@
       "load": {
         "title": "Load",
         "summary": "Choose a file, drop it anywhere or paste with Ctrl/Cmd+V.",
-        "detail": "Whatever your browser can decode opens: PNG, JPEG, WebP, GIF (first frame), AVIF and BMP. If the image is larger than your graphics card can handle, the app warns you before you start."
+        "detail": "The image opens in the editor and never leaves the browser. If it is larger than your graphics card can handle, the app warns you before you start."
       },
       "find": {
         "title": "Find",
-        "summary": "shotmask will read the text and mark secrets and personal data. Manual marks work today.",
-        "detail": "The rules for API keys, tokens, high-entropy strings, password lines, JWTs, private keys, card numbers (Luhn) and CPF/CNPJ are written and tested. OCR and the review screen that turns those rules into marks are in development. Manual marks work today: drag on the image to draw a region."
+        "summary": "You mark each region by hand today; automatic detection is not ready.",
+        "detail": "Drag on the image to draw a region, then move or resize it. The rules for API keys, tokens, high-entropy strings, password lines, JWTs, private keys, connection strings and card numbers (Luhn) are written and tested, but the OCR and review screen that would turn them into marks do not exist yet."
       },
       "cover": {
         "title": "Cover",
-        "summary": "A solid box is the default. The other covers are planned.",
-        "detail": "Each marked region will get a cover. The solid box is the default because it removes the original pixels. The other covers are planned, and none is written into the image yet."
+        "summary": "A solid box replaces the original pixels.",
+        "detail": "Each marked region gets an opaque box that overwrites the pixels under it. The solid box is the only cover today."
       },
       "export": {
         "title": "Export",
-        "summary": "PNG, JPG or WebP at the original resolution, without EXIF.",
-        "detail": "Export will write the cover into the pixels and save the file at the original resolution, named name-redacted.ext, without EXIF metadata. It is not available yet."
+        "summary": "Save a clean PNG, JPG or WebP at the original size.",
+        "detail": "The export writes the solid boxes into the pixels and saves the file at the original resolution, named name-redacted.ext. Metadata from the original image is not carried over."
       }
     },
     "covers": {
       "title": "Covers",
-      "intro": "Each marked region gets a cover. A cover is only real redaction when it removes the original pixels.",
-      "status": "In development",
+      "intro": "A cover is only real redaction when it removes the original pixels.",
+      "available": "Available",
+      "planned": "Planned",
       "solid": {
         "title": "Solid box",
-        "body": "An opaque rectangle in black, white or a colour. The default, and the only cover that removes the original pixels."
+        "body": "An opaque rectangle in black, white or a colour. It overwrites the pixels underneath and is the default."
       },
       "label": {
         "title": "Label bar",
@@ -122,8 +144,6 @@
     "privacy": {
       "title": "What stays on your device",
       "body": "Files you open, drop or paste never leave your device. Your browser decodes, edits and exports them. There is no upload step and no server-side storage.",
-      "urlTitle": "URL loading is not available yet",
-      "urlBody": "When it arrives, a link will be the one exception: the image has to be fetched from its address. The app will say so next to the field.",
       "checkTitle": "Check it yourself",
       "check1": "In a private window, open your browser's developer tools and select the Network tab.",
       "check2": "Clear the list, then load an image from a file.",
@@ -141,19 +161,15 @@
       "title": "Questions",
       "upload": {
         "q": "Does it upload my image?",
-        "a": "Not a file you open, drop or paste. Those never leave your browser. Loading by URL is not available yet."
+        "a": "Not a file you open, drop or paste. It stays in your browser."
       },
       "ready": {
         "q": "Is it ready?",
-        "a": "Not yet. Loading an image and marking regions work today. Detection, covers and export are in development."
+        "a": "Not fully: manual redaction works end to end today. Automatic detection is still in progress."
       },
       "recover": {
-        "q": "Can blurred or pixelated text be read again?",
-        "a": "Sometimes. A 2016 study recovered pixelated and blurred text, and tools such as Unredacter rebuild pixelated text. That is why shotmask uses solid covers."
-      },
-      "formats": {
-        "q": "Which formats can I open?",
-        "a": "Whatever your browser can decode: PNG, JPEG, WebP, AVIF, BMP and the first frame of a GIF."
+        "q": "Is blur the same as redaction?",
+        "a": "No. Blur and pixelation can sometimes be reversed; a solid box removes the pixels. shotmask only offers the solid box."
       },
       "open": {
         "q": "Is it open source?",
@@ -161,11 +177,7 @@
       },
       "cost": {
         "q": "What does it cost?",
-        "a": "Nothing. There is no paid version, no account and no watermark."
-      },
-      "load": {
-        "q": "How do I load an image?",
-        "a": "Choose a file, drop it anywhere on the page, or copy an image and press Ctrl+V (Cmd+V on a Mac)."
+        "a": "Nothing. There is no paid version."
       }
     },
     "closing": {

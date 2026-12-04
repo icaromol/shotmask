@@ -12,10 +12,6 @@ const { t } = useTranslation();
           {{ t("landing.privacy.title") }}
         </h2>
         <p>{{ t("landing.privacy.body") }}</p>
-        <h3>{{ t("landing.privacy.urlTitle") }}</h3>
-        <blockquote>
-          <p>{{ t("landing.privacy.urlBody") }}</p>
-        </blockquote>
       </div>
       <div class="check">
         <h3>{{ t("landing.privacy.checkTitle") }}</h3>

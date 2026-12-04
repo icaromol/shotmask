@@ -10,7 +10,13 @@ test("the landing shows the hero and translates to pt-BR", async ({ page }) => {
     }),
   ).toBeVisible();
   await expect(
-    page.getByText("In development: loading an image and marking regions work"),
+    page.getByText("In development: automatic detection is not ready"),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 2, name: "What people hide" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 3, name: "An API key in a bug report" }),
   ).toBeVisible();
 
   await page.getByLabel("Language").selectOption("pt-BR");
@@ -22,7 +28,12 @@ test("the landing shows the hero and translates to pt-BR", async ({ page }) => {
     }),
   ).toBeVisible();
   await expect(
-    page.getByText("Em desenvolvimento: carregar uma imagem e marcar regiões"),
+    page.getByText(
+      "Em desenvolvimento: a detecção automática ainda não está pronta",
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 2, name: "O que as pessoas escondem" }),
   ).toBeVisible();
 });
 
