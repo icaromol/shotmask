@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watchEffect } from "vue";
 import { useTranslation } from "../i18n";
+import { renderToCanvas } from "../render/render";
 import {
   type Bounds,
   containsPoint,
@@ -192,14 +193,17 @@ function drawRegion(
   region: Region,
   selected: boolean,
   width: number,
+  fill: boolean,
 ) {
   const lineWidth = Math.max(1, Math.round(width / 300));
   const handleSize = Math.max(4, Math.round(width / 150));
 
-  context.fillStyle = selected
-    ? "rgba(255, 45, 85, 0.18)"
-    : "rgba(0, 0, 0, 0.28)";
-  context.fillRect(region.x, region.y, region.width, region.height);
+  if (fill) {
+    context.fillStyle = selected
+      ? "rgba(255, 45, 85, 0.18)"
+      : "rgba(0, 0, 0, 0.28)";
+    context.fillRect(region.x, region.y, region.width, region.height);
+  }
 
   context.lineWidth = lineWidth;
   context.strokeStyle = selected ? "#ff2d55" : "#00e5ff";
@@ -235,15 +239,17 @@ function drawRegion(
 function draw() {
   const element = canvas.value;
   if (!element) return;
-  element.width = props.bitmap.width;
-  element.height = props.bitmap.height;
-  const context = element.getContext("2d");
-  if (!context) return;
-
-  context.clearRect(0, 0, element.width, element.height);
-  context.drawImage(props.bitmap, 0, 0);
-
   const active = preview.value;
+  const operations =
+    active && active.id !== null
+      ? props.operations.map((operation) =>
+          operation.id === active.id
+            ? { ...operation, region: active.region }
+            : operation,
+        )
+      : props.operations;
+  const context = renderToCanvas(element, props.bitmap, operations);
+
   for (const operation of props.operations) {
     const region =
       active?.id === operation.id ? active.region : operation.region;
@@ -252,10 +258,11 @@ function draw() {
       region,
       operation.id === props.selectedId,
       element.width,
+      false,
     );
   }
   if (active?.id === null) {
-    drawRegion(context, active.region, true, element.width);
+    drawRegion(context, active.region, true, element.width, true);
   }
 }
 

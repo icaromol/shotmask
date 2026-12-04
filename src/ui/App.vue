@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useTranslation } from "../i18n";
 import type { LoadedImage } from "../input/load-image";
 import EditorHeader from "./EditorHeader.vue";
+import ExportPanel from "./ExportPanel.vue";
 import ImageInput from "./ImageInput.vue";
 import ImagePreview from "./ImagePreview.vue";
 import LandingPage from "./landing/LandingPage.vue";
@@ -160,6 +161,12 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
         />
         <figcaption>{{ image.name }}</figcaption>
       </figure>
+      <ExportPanel
+        v-if="image"
+        :bitmap="image.bitmap"
+        :name="image.name"
+        :operations="operations.operations"
+      />
     </main>
   </div>
 </template>

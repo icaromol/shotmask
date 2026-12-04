@@ -26,6 +26,20 @@
     "delete": "Apagar região",
     "count": "Regiões: {count}"
   },
+  "export": {
+    "title": "Exportar",
+    "format": "Formato",
+    "formats": {
+      "png": "PNG",
+      "jpeg": "JPG",
+      "webp": "WebP"
+    },
+    "confirm": "Revisei todas as regiões marcadas",
+    "button": "Baixar imagem",
+    "working": "Preparando o download…",
+    "nothingCovered": "Nenhuma região está marcada, então nada foi coberto nesta imagem.",
+    "error": "Não foi possível exportar a imagem. Tente outro formato."
+  },
   "landing": {
     "hero": {
       "title": "Esconda segredos em capturas de tela, no seu dispositivo",

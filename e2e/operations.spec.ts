@@ -75,3 +75,30 @@ test("draws a region, undoes and redoes it, then deletes it", async ({
   await page.keyboard.press("Delete");
   await expect(count).toHaveText("Regions: 1");
 });
+
+test("writes the solid cover into the preview pixels", async ({ page }) => {
+  const canvas = await loadImage(page);
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error("The image canvas has no box");
+
+  await drawRegion(
+    page,
+    { x: box.x + 20, y: box.y + 16 },
+    { x: box.x + 70, y: box.y + 48 },
+  );
+
+  const pixel = await canvas.evaluate((element) => {
+    const preview = element as HTMLCanvasElement;
+    const context = preview.getContext("2d");
+    if (!context) throw new Error("The 2D canvas is not available");
+    const { data } = context.getImageData(
+      Math.floor(preview.width / 2),
+      Math.floor(preview.height / 2),
+      1,
+      1,
+    );
+    return Array.from(data);
+  });
+
+  expect(pixel).toEqual([0, 0, 0, 255]);
+});
