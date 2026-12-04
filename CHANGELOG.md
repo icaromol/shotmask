@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.0](https://github.com/icaromol/shotmask/compare/v0.3.0...v0.4.0) (2026-12-04)
+
+
+### Features
+
+* add the favicon, brand topbar and landing page ([#9](https://github.com/icaromol/shotmask/issues/9)) ([df29b15](https://github.com/icaromol/shotmask/commit/df29b15d75e40de5031d580383bdc378dbbcc0fb))
+* **render:** write the solid cover into the image pixels ([#11](https://github.com/icaromol/shotmask/issues/11)) ([de2c25f](https://github.com/icaromol/shotmask/commit/de2c25fd0a882b5460b97a8f7f31fc69bd082893))
+
 ## [0.3.0](https://github.com/icaromol/shotmask/compare/v0.2.0...v0.3.0) (2026-11-30)
 
 
