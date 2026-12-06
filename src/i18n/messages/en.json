@@ -14,9 +14,18 @@
   },
   "input": {
     "dropZone": "Drop an image or choose a file",
+    "chooseAnother": "Choose another image",
+    "dropOverlay": "Drop the image to load it",
     "pasteHint": "You can also paste with Ctrl/Cmd+V.",
     "error": "This file is not an image your browser can open. Try a PNG, JPEG, WebP, GIF, AVIF or BMP file.",
     "tooLarge": "This image is {width}×{height} pixels, over the {max} px limit your browser can handle. It may not display or export correctly."
+  },
+  "editor": {
+    "image": "Image",
+    "regions": "Regions",
+    "cover": "Cover",
+    "solidCover": "Solid box",
+    "coverHint": "The solid box is the only cover available."
   },
   "operations": {
     "canvas": "Image to mark regions on",

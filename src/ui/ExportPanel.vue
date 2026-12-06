@@ -61,24 +61,31 @@ async function runExport() {
 </script>
 
 <template>
-  <section class="export">
-    <h2>{{ t("export.title") }}</h2>
-    <label class="field">
-      <span>{{ t("export.format") }}</span>
-      <select v-model="format">
+  <fieldset class="group">
+    <legend>{{ t("export.title") }}</legend>
+    <div class="row">
+      <label class="visually-hidden" for="export-format">
+        {{ t("export.format") }}
+      </label>
+      <select id="export-format" v-model="format">
         <option v-for="value in formats" :key="value" :value="value">
           {{ t(formatLabels[value]) }}
         </option>
       </select>
-    </label>
+      <button
+        type="button"
+        class="primary grow"
+        :disabled="!canExport"
+        @click="runExport"
+      >
+        {{ exporting ? t("export.working") : t("export.button") }}
+      </button>
+    </div>
     <label v-if="needsConfirmation" class="confirm">
       <input v-model="confirmed" type="checkbox" />
       <span>{{ t("export.confirm") }}</span>
     </label>
     <p v-else class="notice" role="status">{{ t("export.nothingCovered") }}</p>
-    <button type="button" :disabled="!canExport" @click="runExport">
-      {{ exporting ? t("export.working") : t("export.button") }}
-    </button>
     <p v-if="failed" class="error" role="alert">{{ t("export.error") }}</p>
-  </section>
+  </fieldset>
 </template>

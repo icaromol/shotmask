@@ -27,6 +27,7 @@ const { t } = useTranslation();
 const image = ref<LoadedImage | null>(null);
 const operations = ref<OperationsState>(createOperationsState());
 const selectedId = ref<number | null>(null);
+const dragging = ref(false);
 
 const canUndoState = computed(() => canUndo(operations.value));
 const canRedoState = computed(() => canRedo(operations.value));
@@ -126,16 +127,22 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
   <div class="page">
     <EditorHeader class="wrap" />
     <LandingPage v-if="!image" @load="onLoad" />
-    <main v-else class="editor wrap">
-      <ImageInput @load="onLoad" />
-      <section class="operations">
-        <div class="toolbar">
-          <button type="button" :disabled="!canUndoState" @click="doUndo">
-            {{ t("operations.undo") }}
-          </button>
-          <button type="button" :disabled="!canRedoState" @click="doRedo">
-            {{ t("operations.redo") }}
-          </button>
+    <div v-else class="layout editing wrap">
+      <aside class="controls">
+        <fieldset class="group">
+          <legend>{{ t("editor.image") }}</legend>
+          <ImageInput compact @load="onLoad" @dragging="dragging = $event" />
+        </fieldset>
+        <fieldset class="group">
+          <legend>{{ t("editor.regions") }}</legend>
+          <div class="row">
+            <button type="button" :disabled="!canUndoState" @click="doUndo">
+              {{ t("operations.undo") }}
+            </button>
+            <button type="button" :disabled="!canRedoState" @click="doRedo">
+              {{ t("operations.redo") }}
+            </button>
+          </div>
           <button
             type="button"
             :disabled="selectedId === null"
@@ -143,30 +150,39 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
           >
             {{ t("operations.delete") }}
           </button>
-          <span class="count">
+          <p class="count">
             {{ t("operations.count", { count: operations.operations.length }) }}
-          </span>
-        </div>
-        <p class="hint">{{ t("operations.hint") }}</p>
-      </section>
-      <figure>
-        <ImagePreview
+          </p>
+          <p class="hint">{{ t("operations.hint") }}</p>
+        </fieldset>
+        <fieldset class="group">
+          <legend>{{ t("editor.cover") }}</legend>
+          <p class="cover-line">{{ t("editor.solidCover") }}</p>
+          <p class="hint">{{ t("editor.coverHint") }}</p>
+        </fieldset>
+        <ExportPanel
           :bitmap="image.bitmap"
+          :name="image.name"
           :operations="operations.operations"
-          :selected-id="selectedId"
-          @add="onAdd"
-          @select="selectedId = $event"
-          @move="onMove"
-          @resize="onResize"
         />
-        <figcaption>{{ image.name }}</figcaption>
-      </figure>
-      <ExportPanel
-        v-if="image"
-        :bitmap="image.bitmap"
-        :name="image.name"
-        :operations="operations.operations"
-      />
-    </main>
+      </aside>
+      <main class="stage">
+        <figure>
+          <ImagePreview
+            :bitmap="image.bitmap"
+            :operations="operations.operations"
+            :selected-id="selectedId"
+            @add="onAdd"
+            @select="selectedId = $event"
+            @move="onMove"
+            @resize="onResize"
+          />
+          <figcaption>{{ image.name }}</figcaption>
+        </figure>
+      </main>
+    </div>
+    <div v-if="dragging" class="drop-overlay" aria-hidden="true">
+      {{ t("input.dropOverlay") }}
+    </div>
   </div>
 </template>
