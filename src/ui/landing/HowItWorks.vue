@@ -6,8 +6,8 @@ const { t } = useTranslation();
 const steps = [
   { key: "load", rank: 1, available: true },
   { key: "find", rank: 2, available: false },
-  { key: "cover", rank: 3, available: false },
-  { key: "export", rank: 4, available: false },
+  { key: "cover", rank: 3, available: true },
+  { key: "export", rank: 4, available: true },
 ] as const;
 </script>
 

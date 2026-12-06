@@ -7,8 +7,6 @@ const questions = [
   "upload",
   "ready",
   "recover",
-  "formats",
-  "load",
   "open",
   "cost",
 ] as const;

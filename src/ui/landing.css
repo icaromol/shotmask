@@ -385,6 +385,35 @@
   color: var(--text-muted);
 }
 
+/* What people hide */
+.use-cases {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.use-cases li {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  padding: var(--space-5);
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+}
+
+.use-cases p {
+  color: var(--text-muted);
+}
+
+.use-cases-note {
+  max-width: var(--measure);
+  margin-top: var(--space-4);
+  color: var(--text-muted);
+  font-size: var(--step--1);
+}
+
 /* Covers */
 .covers {
   display: grid;
@@ -407,6 +436,10 @@
   color: var(--text-muted);
 }
 
+.covers .badge {
+  margin-top: var(--space-2);
+}
+
 /* What stays on your device: text column + check panel. */
 .device {
   display: grid;
@@ -418,37 +451,6 @@
   gap: var(--space-4);
   align-content: start;
   max-width: var(--measure);
-}
-
-.device h3 {
-  margin-top: var(--space-4);
-}
-
-.device blockquote {
-  position: relative;
-  margin: 0;
-  padding: var(--space-4) var(--space-4) var(--space-4)
-    calc(var(--block) * 5 + var(--space-4));
-  background: var(--surface);
-  font-size: var(--step-1);
-  font-weight: 600;
-  line-height: 1.45;
-}
-
-.device blockquote::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: calc(var(--block) * 4);
-  background:
-    linear-gradient(var(--ramp-1) 0 0) 0 50% / var(--block) var(--block)
-    no-repeat,
-    linear-gradient(var(--ramp-2) 0 0) var(--block) 50% / var(--block)
-    calc(var(--block) * 3) no-repeat,
-    linear-gradient(var(--ramp-3) 0 0) calc(var(--block) * 2) 50% / var(--block)
-    calc(var(--block) * 5) no-repeat,
-    linear-gradient(var(--ramp-4) 0 0) calc(var(--block) * 3) 0 / var(--block)
-    100% no-repeat;
 }
 
 .check {
@@ -683,6 +685,10 @@
   }
 
   .stepper {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .use-cases {
     grid-template-columns: repeat(2, 1fr);
   }
 
