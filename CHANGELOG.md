@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/icaromol/shotmask/compare/v0.4.0...v0.5.0) (2026-12-06)
+
+
+### Features
+
+* **landing:** align copy, sections and design with Blur My Image ([#16](https://github.com/icaromol/shotmask/issues/16)) ([e49045a](https://github.com/icaromol/shotmask/commit/e49045a10f60b0f0c701c43ceeb55abc4f1d72e6))
+
 ## [0.4.0](https://github.com/icaromol/shotmask/compare/v0.3.0...v0.4.0) (2026-12-04)
 
 
