@@ -17,6 +17,9 @@ import {
   regionFromPoints,
   resizeOperation,
   resizeRegionFromHandle,
+  setAllCovers,
+  setCover,
+  solidCover,
   undo,
 } from "./operations";
 
@@ -236,5 +239,68 @@ describe("applyNudge", () => {
     const first = nudge(start, 1, null, 0);
     const blocked = applyNudge(first.state, first.state, 1, first.nudge, 50);
     expect(blocked.nudge).toBe(first.nudge);
+  });
+});
+
+describe("covers", () => {
+  const second = { x: 40, y: 20, width: 10, height: 10 };
+
+  function twoRegions() {
+    return addOperation(
+      addOperation(createOperationsState(), region),
+      second,
+      solidCover("#00ff00"),
+    );
+  }
+
+  it("gives each region its own cover and defaults to opaque black", () => {
+    const state = twoRegions();
+    expect(state.operations.map((operation) => operation.cover)).toEqual([
+      DEFAULT_COVER,
+      { type: "solid", color: "#00ff00" },
+    ]);
+    expect(DEFAULT_COVER.color).toBe("#000000");
+  });
+
+  it("changes the cover of one region and leaves the others", () => {
+    const state = setCover(twoRegions(), 1, solidCover("#ffffff"));
+    expect(state.operations.map((operation) => operation.cover.color)).toEqual([
+      "#ffffff",
+      "#00ff00",
+    ]);
+    expect(state.operations[0]?.region).toEqual(region);
+  });
+
+  it("undoes and redoes a cover change", () => {
+    const before = twoRegions();
+    const after = setCover(before, 2, solidCover("#ff0000"));
+    expect(undo(after).operations).toEqual(before.operations);
+    expect(redo(undo(after)).operations).toEqual(after.operations);
+  });
+
+  it("ignores a cover change that changes nothing or targets no region", () => {
+    const state = twoRegions();
+    expect(setCover(state, 1, DEFAULT_COVER)).toBe(state);
+    expect(setCover(state, 99, solidCover("#ffffff"))).toBe(state);
+    const empty = createOperationsState();
+    expect(setAllCovers(empty, solidCover("#ffffff"))).toBe(empty);
+  });
+
+  it("applies one cover to every region as a single undo step", () => {
+    const before = twoRegions();
+    const after = setAllCovers(before, solidCover("#336699"));
+    expect(after.operations.map((operation) => operation.cover.color)).toEqual([
+      "#336699",
+      "#336699",
+    ]);
+    expect(after.past).toHaveLength(before.past.length + 1);
+    const undone = undo(after);
+    expect(undone.operations).toEqual(before.operations);
+    expect(redo(undone).operations).toEqual(after.operations);
+  });
+
+  it("does nothing when every region already has that cover", () => {
+    const state = setAllCovers(twoRegions(), DEFAULT_COVER);
+    expect(setAllCovers(state, DEFAULT_COVER)).toBe(state);
   });
 });

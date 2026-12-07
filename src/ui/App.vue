@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useTranslation } from "../i18n";
 import type { LoadedImage } from "../input/load-image";
+import CoverPanel from "./CoverPanel.vue";
 import EditorHeader from "./EditorHeader.vue";
 import ExportPanel from "./ExportPanel.vue";
 import ImageInput from "./ImageInput.vue";
@@ -13,6 +14,7 @@ import {
   canRedo,
   canUndo,
   createOperationsState,
+  DEFAULT_COVER,
   deleteOperation,
   type Handle,
   MIN_REGION_SIZE,
@@ -23,6 +25,9 @@ import {
   type Region,
   redo,
   resizeOperation,
+  setAllCovers,
+  setCover,
+  solidCover,
   undo,
 } from "./operations";
 
@@ -30,6 +35,7 @@ const { t } = useTranslation();
 const image = ref<LoadedImage | null>(null);
 const operations = ref<OperationsState>(createOperationsState());
 const selectedId = ref<number | null>(null);
+const coverColor = ref(DEFAULT_COVER.color);
 const dragging = ref(false);
 const preview = ref<InstanceType<typeof ImagePreview> | null>(null);
 
@@ -40,6 +46,17 @@ const selectedIndex = computed(() =>
     (operation) => operation.id === selectedId.value,
   ),
 );
+
+// The panel shows the colour of the selected region, so choosing it again can change that region.
+const selectedColor = computed(
+  () =>
+    operations.value.operations.find(
+      (operation) => operation.id === selectedId.value,
+    )?.cover.color,
+);
+watch(selectedColor, (color) => {
+  if (color) coverColor.value = color;
+});
 
 let lastNudge: Nudge | null = null;
 
@@ -52,7 +69,11 @@ function onLoad(loaded: LoadedImage) {
 }
 
 function onAdd(region: Region) {
-  operations.value = addOperation(operations.value, region);
+  operations.value = addOperation(
+    operations.value,
+    region,
+    solidCover(coverColor.value),
+  );
   selectedId.value = operations.value.operations.at(-1)?.id ?? null;
   lastNudge = null;
 }
@@ -100,6 +121,26 @@ function onResize(id: number, handle: Handle, point: Point, nudge = false) {
   );
 }
 
+function chooseColor(color: string) {
+  coverColor.value = color;
+  if (selectedId.value !== null) {
+    operations.value = setCover(
+      operations.value,
+      selectedId.value,
+      solidCover(color),
+    );
+    lastNudge = null;
+  }
+}
+
+function applyColorToAll() {
+  operations.value = setAllCovers(
+    operations.value,
+    solidCover(coverColor.value),
+  );
+  lastNudge = null;
+}
+
 function doUndo() {
   restoreSelection(undo(operations.value));
 }
@@ -128,8 +169,13 @@ function deleteSelected() {
   lastNudge = null;
 }
 
+const NON_TEXT_INPUTS = new Set(["radio", "checkbox", "color"]);
+
 function isEditable(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
+  if (target instanceof HTMLInputElement && NON_TEXT_INPUTS.has(target.type)) {
+    return false;
+  }
   return (
     target.isContentEditable ||
     target.tagName === "INPUT" ||
@@ -206,11 +252,12 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
             }}
           </p>
         </fieldset>
-        <fieldset class="group">
-          <legend>{{ t("editor.cover") }}</legend>
-          <p class="cover-line">{{ t("editor.solidCover") }}</p>
-          <p class="hint">{{ t("editor.coverHint") }}</p>
-        </fieldset>
+        <CoverPanel
+          :color="coverColor"
+          :region-count="operations.operations.length"
+          @choose="chooseColor"
+          @apply-all="applyColorToAll"
+        />
         <ExportPanel
           :bitmap="image.bitmap"
           :name="image.name"

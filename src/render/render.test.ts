@@ -81,4 +81,23 @@ describe("coverPixels", () => {
     expect(pixelAt(pixels, 0, 0)).toEqual([0, 0, 0, 255]);
     expect(pixelAt(pixels, 1, 0)).toEqual([255, 255, 255, 255]);
   });
+
+  it("covers each region in its own colour, fully opaque", () => {
+    const pixels = buffer(6, 2, 50);
+    coverPixels(pixels, [
+      { ...operation({ x: 0, y: 0, width: 2, height: 2 }, "#ffffff"), id: 1 },
+      { ...operation({ x: 3, y: 0, width: 2, height: 2 }, "#12ab9f"), id: 2 },
+    ]);
+
+    for (let y = 0; y < 2; y += 1) {
+      for (const x of [0, 1]) {
+        expect(pixelAt(pixels, x, y)).toEqual([255, 255, 255, 255]);
+      }
+      for (const x of [3, 4]) {
+        expect(pixelAt(pixels, x, y)).toEqual([18, 171, 159, 255]);
+      }
+      expect(pixelAt(pixels, 2, y)).toEqual([50, 50, 50, 50]);
+      expect(pixelAt(pixels, 5, y)).toEqual([50, 50, 50, 50]);
+    }
+  });
 });

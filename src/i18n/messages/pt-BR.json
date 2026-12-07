@@ -23,9 +23,17 @@
   "editor": {
     "image": "Imagem",
     "regions": "Regiões",
-    "cover": "Cobertura",
-    "solidCover": "Caixa sólida",
-    "coverHint": "A caixa sólida é a única cobertura disponível."
+    "cover": "Cobertura"
+  },
+  "cover": {
+    "solid": "Caixa sólida",
+    "color": "Cor da cobertura",
+    "black": "Preto",
+    "white": "Branco",
+    "custom": "Personalizada",
+    "customColor": "Cor personalizada",
+    "applyAll": "Aplicar a cor a todas as regiões",
+    "hint": "Escolher uma cor cobre a região selecionada e define a cor das novas regiões. A cobertura é sempre totalmente opaca."
   },
   "operations": {
     "canvas": "Imagem para marcar regiões",
