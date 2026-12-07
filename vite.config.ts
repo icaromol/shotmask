@@ -39,6 +39,6 @@ export default defineConfig({
   // Playwright runs against `vite preview`, so e2e tests run under the real CSP.
   preview: { headers: { ...pageHeaders } },
   test: {
-    include: ["src/**/*.test.ts", "*.test.ts"],
+    include: ["src/**/*.test.ts", "*.test.ts", "docker/*.test.ts"],
   },
 });

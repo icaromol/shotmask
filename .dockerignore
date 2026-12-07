@@ -1,0 +1,13 @@
+node_modules
+dist
+dist-e2e
+.git
+.github
+.local
+.claude
+coverage
+playwright-report
+test-results
+**/*:Zone.Identifier
+.env
+.env.*

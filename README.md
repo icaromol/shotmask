@@ -58,6 +58,17 @@ image ──► ImageBitmap ──► OCR (WASM, in a worker) ──► text box
 - Large images follow the same canvas and `MAX_TEXTURE_SIZE` limit rule, with a warning.
 - Interface languages: English and Brazilian Portuguese from the start.
 
+## Run with Docker
+
+Self-host the same static build the hosted site serves. The image is the Vite build behind an unprivileged nginx (non-root user, port 8080). It has no server logic, no telemetry and makes no outbound requests; the OCR models are served from `/assets/ocr/` inside the image.
+
+```sh
+docker build -t shotmask .
+docker run --rm -p 8080:8080 shotmask
+```
+
+Then open `http://localhost:8080`. The container sends the same security headers as the hosted site, including the strict CSP, generated at build time from `security-headers.ts`. It speaks plain HTTP. Outside localhost, put it behind your own HTTPS reverse proxy: browsers only allow some features, such as pasting from the clipboard, in a secure context.
+
 ## Out of scope
 
 shotmask deals only with protecting confidential information in images. It is not a general image editor, and it does not edit or upload to anything.
