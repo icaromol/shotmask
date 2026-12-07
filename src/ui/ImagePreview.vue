@@ -211,7 +211,9 @@ function cycleSelection(direction: 1 | -1) {
 
 // Arrows move the selected region (Shift: coarse step), Alt+arrows resize it from the bottom-right corner.
 function onKeydown(event: KeyboardEvent) {
-  if (gesture.value || event.ctrlKey || event.metaKey) return;
+  // AltGr reports Ctrl+Alt on some layouts, and [ and ] need it there.
+  const altGraph = event.getModifierState("AltGraph");
+  if (gesture.value || event.metaKey || (event.ctrlKey && !altGraph)) return;
   if (event.key === "[" || event.key === "]") {
     event.preventDefault();
     cycleSelection(event.key === "]" ? 1 : -1);
@@ -219,11 +221,15 @@ function onKeydown(event: KeyboardEvent) {
   }
   const arrow = ARROWS[event.key];
   if (!arrow) return;
-  event.preventDefault();
   const selected = props.operations.find(
     (operation) => operation.id === props.selectedId,
   );
-  if (!selected) return;
+  // Alt plus Left or Right is the browser's history shortcut; keep it unless a region uses it.
+  if (!selected) {
+    if (!event.altKey) event.preventDefault();
+    return;
+  }
+  event.preventDefault();
   const step = event.shiftKey
     ? Math.ceil(Math.max(props.bitmap.width, props.bitmap.height) / 100)
     : 1;
@@ -234,13 +240,15 @@ function onKeydown(event: KeyboardEvent) {
     return;
   }
   const { x, y, width, height } = selected.region;
-  if (
-    (dx !== 0 && width + dx < MIN_REGION_SIZE) ||
-    (dy !== 0 && height + dy < MIN_REGION_SIZE)
-  ) {
-    return;
-  }
-  emit("resize", selected.id, "se", { x: x + width + dx, y: y + height + dy }, true);
+  const nextWidth = dx === 0 ? width : Math.max(MIN_REGION_SIZE, width + dx);
+  const nextHeight = dy === 0 ? height : Math.max(MIN_REGION_SIZE, height + dy);
+  emit(
+    "resize",
+    selected.id,
+    "se",
+    { x: x + nextWidth, y: y + nextHeight },
+    true,
+  );
 }
 
 function focus() {
@@ -331,10 +339,12 @@ watchEffect(draw);
 </script>
 
 <template>
+  <!-- biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: the canvas handles its own arrow keys, which is what the application role announces -->
   <canvas
     ref="canvas"
     class="preview"
     tabindex="0"
+    role="application"
     aria-describedby="region-hint"
     :aria-label="t('operations.canvas')"
     @keydown="onKeydown"

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   addOperation,
+  applyNudge,
   canRedo,
   canUndo,
   clampRegion,
@@ -9,9 +10,9 @@ import {
   DEFAULT_COVER,
   deleteOperation,
   hitTestHandle,
-  mergeHistory,
   moveOperation,
   moveRegionBy,
+  NUDGE_WINDOW_MS,
   redo,
   regionFromPoints,
   resizeOperation,
@@ -170,18 +171,70 @@ describe("operations state", () => {
   });
 });
 
-describe("mergeHistory", () => {
-  it("folds consecutive edits into one undo step", () => {
+describe("applyNudge", () => {
+  const edge = { x: 0, y: 10, width: 20, height: 10 };
+
+  function nudge(
+    state: ReturnType<typeof createOperationsState>,
+    dx: number,
+    previous: { id: number; at: number } | null,
+    now: number,
+  ) {
+    return applyNudge(
+      state,
+      moveOperation(state, 1, dx, 0, bounds),
+      1,
+      previous,
+      now,
+    );
+  }
+
+  it("folds a burst of nudges into one undo step", () => {
     const start = addOperation(createOperationsState(), region);
-    const first = moveOperation(start, 1, 1, 0, bounds);
-    const second = mergeHistory(first, moveOperation(first, 1, 1, 0, bounds));
-    expect(second.operations[0]?.region.x).toBe(12);
-    expect(undo(second).operations[0]?.region).toEqual(region);
+    const first = nudge(start, 1, null, 0);
+    const second = nudge(first.state, 1, first.nudge, 100);
+    const third = nudge(second.state, 1, second.nudge, 200);
+    expect(third.state.operations[0]?.region.x).toBe(13);
+    expect(third.state.past).toHaveLength(2);
+    expect(undo(third.state).operations[0]?.region.x).toBe(10);
   });
 
-  it("keeps the state as is when the edit changed nothing", () => {
+  it("starts a new undo step after the window", () => {
     const start = addOperation(createOperationsState(), region);
-    const same = moveOperation(start, 1, 0, 0, bounds);
-    expect(mergeHistory(start, same)).toBe(same);
+    const first = nudge(start, 1, null, 0);
+    const second = nudge(first.state, 1, first.nudge, NUDGE_WINDOW_MS);
+    expect(second.state.past).toHaveLength(3);
+  });
+
+  it("starts a new undo step for another region", () => {
+    const start = addOperation(createOperationsState(), region);
+    const first = nudge(start, 1, null, 0);
+    const other = applyNudge(
+      first.state,
+      moveOperation(first.state, 1, 1, 0, bounds),
+      2,
+      first.nudge,
+      10,
+    );
+    expect(other.state.past).toHaveLength(3);
+  });
+
+  it("does not arm the window on a nudge that changes nothing", () => {
+    const start = addOperation(createOperationsState(), edge);
+    const blocked = nudge(start, -1, null, 0);
+    expect(blocked.state).toBe(start);
+    expect(blocked.nudge).toBeNull();
+
+    const moved = nudge(blocked.state, 1, blocked.nudge, 50);
+    expect(moved.state.operations[0]?.region.x).toBe(1);
+    expect(undo(moved.state).operations[0]?.region).toEqual(edge);
+    expect(undo(undo(moved.state)).operations).toEqual([]);
+  });
+
+  it("keeps an armed window across a nudge that changes nothing", () => {
+    const start = addOperation(createOperationsState(), edge);
+    const first = nudge(start, 1, null, 0);
+    const blocked = applyNudge(first.state, first.state, 1, first.nudge, 50);
+    expect(blocked.nudge).toBe(first.nudge);
   });
 });

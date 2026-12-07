@@ -232,13 +232,31 @@ export function deleteOperation(
   );
 }
 
-// Folds the history entry `after` just added into the previous one, so a burst of key presses undoes at once.
-export function mergeHistory(
+export interface Nudge {
+  id: number;
+  at: number;
+}
+
+export const NUDGE_WINDOW_MS = 500;
+
+// Key presses on one region inside the window share a single undo entry. Only an edit that
+// changed something arms the window; a no-op leaves it as it was.
+export function applyNudge(
   before: OperationsState,
   after: OperationsState,
-): OperationsState {
-  if (after.past.length === before.past.length) return after;
-  return { ...after, past: before.past };
+  id: number,
+  previous: Nudge | null,
+  now: number,
+): { state: OperationsState; nudge: Nudge | null } {
+  if (after === before) return { state: before, nudge: previous };
+  const merge =
+    previous !== null &&
+    previous.id === id &&
+    now - previous.at < NUDGE_WINDOW_MS;
+  return {
+    state: merge ? { ...after, past: before.past } : after,
+    nudge: { id, at: now },
+  };
 }
 
 export function undo(state: OperationsState): OperationsState {

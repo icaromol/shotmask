@@ -9,14 +9,15 @@ import ImagePreview from "./ImagePreview.vue";
 import LandingPage from "./landing/LandingPage.vue";
 import {
   addOperation,
+  applyNudge,
   canRedo,
   canUndo,
   createOperationsState,
   deleteOperation,
   type Handle,
   MIN_REGION_SIZE,
-  mergeHistory,
   moveOperation,
+  type Nudge,
   type OperationsState,
   type Point,
   type Region,
@@ -40,8 +41,7 @@ const selectedIndex = computed(() =>
   ),
 );
 
-const NUDGE_WINDOW_MS = 500;
-let lastNudge: { id: number; at: number } | null = null;
+let lastNudge: Nudge | null = null;
 
 function onLoad(loaded: LoadedImage) {
   image.value?.bitmap.close();
@@ -72,7 +72,6 @@ function addCentered() {
   preview.value?.focus();
 }
 
-// Key presses on the same region inside the window share one undo entry.
 function edit(
   id: number,
   nudge: boolean,
@@ -81,11 +80,14 @@ function edit(
   if (!image.value) return;
   const before = operations.value;
   const after = change(before, image.value.bitmap);
-  const now = performance.now();
-  const merge =
-    nudge && lastNudge?.id === id && now - lastNudge.at < NUDGE_WINDOW_MS;
-  operations.value = merge ? mergeHistory(before, after) : after;
-  lastNudge = nudge ? { id, at: now } : null;
+  if (nudge) {
+    const result = applyNudge(before, after, id, lastNudge, performance.now());
+    operations.value = result.state;
+    lastNudge = result.nudge;
+    return;
+  }
+  operations.value = after;
+  if (after !== before) lastNudge = null;
 }
 
 function onMove(id: number, dx: number, dy: number, nudge = false) {
