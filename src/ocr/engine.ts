@@ -20,6 +20,11 @@ const LOADING_STAGES = [
 let loaded: Promise<Loaded> | null = null;
 let report: ((progress: OcrProgress) => void) | undefined;
 let queue: Promise<void> = Promise.resolve();
+// The worker holds the wasm core and the language data in memory, so an idle one is let go.
+// A later call starts a fresh one.
+export const IDLE_MS = 60_000;
+let calls = 0;
+let idle: ReturnType<typeof setTimeout> | undefined;
 
 function onLog({ status, progress }: { status: string; progress: number }) {
   const stage = LOADING_STAGES.indexOf(status);
@@ -113,6 +118,16 @@ export async function recognizeImage(
   onProgress: ((progress: OcrProgress) => void) | undefined,
 ): Promise<OcrResult> {
   signal?.throwIfAborted();
+  calls += 1;
+  clearTimeout(idle);
+  let finished = false;
+  // Every path out of this call ends up here once, and the last one arms the idle timer.
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    calls -= 1;
+    if (calls === 0) idle = setTimeout(() => void dispose(), IDLE_MS);
+  };
   const previous = queue;
   let release = () => {};
   queue = new Promise<void>((resolve) => {
@@ -124,6 +139,7 @@ export async function recognizeImage(
   } catch (error) {
     // Give up our turn only once the one ahead of us is done.
     void previous.then(release);
+    finish();
     throw error;
   }
 
@@ -138,14 +154,16 @@ export async function recognizeImage(
       if (job.recognizing) {
         void dispose();
         release();
+        finish();
       }
       reject(signal?.reason);
     };
     signal?.addEventListener("abort", onAbort, { once: true });
   });
-  const running = work(image, languages.join("+"), signal, job).finally(
-    release,
-  );
+  const running = work(image, languages.join("+"), signal, job).finally(() => {
+    release();
+    finish();
+  });
   try {
     return await Promise.race([running, aborted]);
   } finally {

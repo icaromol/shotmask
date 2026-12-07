@@ -72,4 +72,64 @@ describe("recognizeImage", () => {
     await flush();
     expect(createWorker).toHaveBeenCalledTimes(1);
   });
+
+  describe("idle worker", () => {
+    const answer = { data: { blocks: [] } };
+
+    async function runOnce(
+      recognizeImage: typeof import("./engine").recognizeImage,
+      job: number,
+    ) {
+      const call = recognizeImage(image, ["eng"], undefined, undefined);
+      await vi.advanceTimersByTimeAsync(0);
+      jobs[job]?.resolve(answer);
+      await call;
+    }
+
+    it("terminates the worker after it has been idle, and starts a new one for the next call", async () => {
+      vi.useFakeTimers();
+      try {
+        const { recognizeImage, IDLE_MS } = await import("./engine");
+        await runOnce(recognizeImage, 0);
+        await vi.advanceTimersByTimeAsync(IDLE_MS - 1);
+        expect(terminate).not.toHaveBeenCalled();
+        await vi.advanceTimersByTimeAsync(1);
+        expect(terminate).toHaveBeenCalledOnce();
+
+        await runOnce(recognizeImage, 1);
+        expect(createWorker).toHaveBeenCalledTimes(2);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it("keeps the worker while calls keep coming", async () => {
+      vi.useFakeTimers();
+      try {
+        const { recognizeImage, IDLE_MS } = await import("./engine");
+        await runOnce(recognizeImage, 0);
+        await vi.advanceTimersByTimeAsync(IDLE_MS - 1);
+        await runOnce(recognizeImage, 1);
+        await vi.advanceTimersByTimeAsync(IDLE_MS - 1);
+        expect(terminate).not.toHaveBeenCalled();
+        expect(createWorker).toHaveBeenCalledTimes(1);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it("does not terminate a worker that a call is still using", async () => {
+      vi.useFakeTimers();
+      try {
+        const { recognizeImage, IDLE_MS } = await import("./engine");
+        const call = recognizeImage(image, ["eng"], undefined, undefined);
+        await vi.advanceTimersByTimeAsync(IDLE_MS * 2);
+        expect(terminate).not.toHaveBeenCalled();
+        jobs[0]?.resolve(answer);
+        await call;
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+  });
 });
