@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.0](https://github.com/icaromol/shotmask/compare/v0.6.0...v0.7.0) (2026-12-07)
+
+
+### Features
+
+* **editor:** keyboard marking and e2e proof of privacy and a11y ([#22](https://github.com/icaromol/shotmask/issues/22)) ([c5dcac6](https://github.com/icaromol/shotmask/commit/c5dcac647a93a85779f4c039cb9b95fed5bcd110))
+* **ocr:** run OCR in a worker loaded on demand ([#23](https://github.com/icaromol/shotmask/issues/23)) ([e6bcb21](https://github.com/icaromol/shotmask/commit/e6bcb21713988de66309a038ba7d53ad07682c5d))
+
 ## [0.6.0](https://github.com/icaromol/shotmask/compare/v0.5.0...v0.6.0) (2026-12-07)
 
 
