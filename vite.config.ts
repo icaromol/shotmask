@@ -5,7 +5,7 @@ import { defineConfig } from "vitest/config";
 import { ocrAssets } from "./ocr-assets.ts";
 import { pageHeaders } from "./security-headers.ts";
 
-export default defineConfig(({ mode }) => ({
+export default defineConfig({
   plugins: [
     vue(),
     ocrAssets(),
@@ -23,11 +23,6 @@ export default defineConfig(({ mode }) => ({
   ],
   build: {
     rolldownOptions: {
-      // `vite build --mode e2e` adds a page that drives the OCR module; production has none.
-      input:
-        mode === "e2e"
-          ? { index: "index.html", ocrHarness: "src/testing/ocr-harness.html" }
-          : undefined,
       output: {
         // The on-demand OCR code gets its own folder, so the `dist/assets/*.js` budget
         // (initial JS) never counts it.
@@ -46,4 +41,4 @@ export default defineConfig(({ mode }) => ({
   test: {
     include: ["src/**/*.test.ts", "*.test.ts"],
   },
-}));
+});

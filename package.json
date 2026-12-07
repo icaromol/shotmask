@@ -16,7 +16,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "size": "size-limit",
-    "build:e2e": "vite build --mode e2e --outDir dist-e2e --emptyOutDir",
+    "build:e2e": "vite build --outDir dist-e2e --emptyOutDir && vite build --config vite.e2e.config.ts",
     "preview:e2e": "vite preview --outDir dist-e2e --port 4173 --strictPort"
   },
   "dependencies": {
