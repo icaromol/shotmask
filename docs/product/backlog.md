@@ -2,7 +2,7 @@
 
 Single source of truth for work items. Layers set the **build order, not scope**: everything in the README enters v1. Statuses: `Idea`, `Ready`, `In progress`, `Review` (committed on a branch), `Done` (merged to `main`), `Blocked`. Decisions in [decisions.md](decisions.md), state in [status.md](status.md).
 
-Last synced: 2026-12-07.
+Last synced: 2026-12-07 (after PR #23).
 
 ## Layer 0: repo and foundation
 
@@ -23,17 +23,17 @@ Load an image, mark a rectangle by hand, solid-box cover, export PNG.
 | SM-011 | Operations list (region + cover), undo/redo. Merged to `main` (`55c9016`, PR #7), released in `v0.3.0` (`4da8fa5`) | ui | Done | SM-010 |
 | SM-012 | Solid-box cover written into the pixels. Merged to `main` (`de2c25f`, PR #11), released in `v0.4.0` (`7cb8a42`) | ui | Done | SM-011 |
 | SM-013 | Export PNG/JPG/WebP, no EXIF. Merged on the SM-012 branch (`9898d8d`, PR #13), reached `main` in PR #11 (`de2c25f`), released in `v0.4.0` (`7cb8a42`) | ui | Done | SM-012 |
-| SM-014 | e2e, a11y and network test (nothing leaves the browser). PR #19 (`820d637`) adds `e2e/a11y.spec.ts`, `e2e/keyboard.spec.ts` and `e2e/privacy.spec.ts` on `main`: the network test (file, drop, paste) and the axe checks in `en`/`pt-BR` pass, and Playwright covers load, mark, cover and export. Still open: the keyboard-only test loads and exports but does not mark (no keyboard marking on `main`), and CI still runs on pushes to `main` only. Keyboard marking (`Add region`, arrow-key move/resize) and the CI trigger change stay unmerged in the `feat/sm-014-tests` worktree | quality | In progress | SM-013 |
+| SM-014 | e2e, a11y and network test (nothing leaves the browser). Merged to `main` (`c5dcac6`, PR #22) on top of PR #19 (`820d637`): load/mark/cover/export, axe in `en`/`pt-BR`, the network test for file, drop and paste (with 15 control cases proving the detector can fail), and a keyboard-only path that marks, moves, resizes, deletes and undoes regions. CI runs on every pull request and on `main` | quality | Done | SM-013 |
 
 ## Layer 2: detection
 
 | ID | Item | Lane | Status | Depends on |
 | --- | --- | --- | --- | --- |
-| SM-020 | OCR in a worker, loaded on demand, outside the initial budget; light model first (D-001, D-002). The model file is served from the app's own domain, no third-party CDN | ui | Idea | Layer 1 |
+| SM-020 | OCR in a worker, loaded on demand, outside the initial budget; light model first (D-001, D-002). The model file is served from the app's own domain, no third-party CDN. Merged to `main` (`e6bcb21`, PR #23): Tesseract.js 7 in a worker, `tessdata_fast` eng/por self-hosted, `wasm-unsafe-eval` added to `script-src`, abort-safe serialised engine, e2e on the production bundle plus a harness page. Not wired into the UI yet (SM-024) | ui | Done | Layer 1 |
 | SM-021 | Pure rules module: secrets, tokens, keys, Luhn, entropy, `password=` / `senha:`. Merged to `main` (`2d0002b`, PR #6), released in `v0.2.0` (`c8a9b59`); the Reviewer approved it in BLU-350 | ui | Done | SM-002 |
 | SM-022 | User-typed text to hide (words, phrases, regex) | ui | Idea | SM-020 |
 | SM-023 | Personal data (e-mail, phone, CPF/CNPJ, IBAN, IP), toggle per category | ui | Idea | SM-021 |
-| SM-024 | Review: show boxes, accept, remove, add by hand | ui | Idea | SM-020 |
+| SM-024 | Review: show boxes, accept, remove, add by hand. Also wires OCR and the SM-021 rules into the UI (run, progress, cancel, error) and adds the `dist/assets/ocr/engine-*.js` size budget and the worker-dispose follow-up from the SM-020 review | ui | In progress | SM-020 |
 | SM-025 | Test corpus with fake secrets and accuracy measurement | quality | Idea | SM-020 |
 
 ## Layer 3: cover types (can run alongside Layer 2 once SM-011 exists)
@@ -107,9 +107,7 @@ As the maintainer I want tests that prove the privacy claims so that the README 
 - [ ] Network test: no request carries the image or its bytes, for file, drop and paste (URL loading excluded).
 - [ ] axe-core check with no serious or critical violations on the main screen, in `en` and `pt-BR`.
 - [ ] Keyboard-only path through load, mark and export.
-- [ ] Runs in CI on every push and pull request.
-
-Gaps after PR #19 (`820d637`): `e2e/keyboard.spec.ts` loads and exports with the keyboard but never marks a region, and `main` has no keyboard way to add or adjust one; `ci.yml` still limits the push trigger to `main`. The unmerged `feat/sm-014-tests` worktree has the missing pieces: `e2e/support.ts`, a keyboard spec that adds a region and nudges it with the arrow keys, an `Add region` button plus arrow-key move/resize in `App.vue`, `role="img"` on the canvas and the `ci.yml` trigger change. None of that is on `main`.
+- [ ] Runs in CI on every pull request and on every push to `main`. A push trigger on every branch only runs the same checks twice per pull request commit, so it is not used.
 
 ### SM-021 Rules module (M)
 As a user I want secrets recognised in OCR text so that they are marked for me.
@@ -173,7 +171,7 @@ As the maintainer I want e2e tests for the new shell so that the layout and the 
 - [ ] e2e asserts the two-column layout on desktop (900px and above).
 - [ ] e2e asserts the stage-first order on mobile (below 900px).
 - [ ] The load, mark, export and privacy paths still pass after the restyle.
-- [ ] Runs in CI on every push and pull request.
+- [ ] Runs in CI on every pull request and on every push to `main`. A push trigger on every branch only runs the same checks twice per pull request commit, so it is not used.
 
 ## Release note
 
