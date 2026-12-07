@@ -48,7 +48,7 @@
   "detect": {
     "title": "Detection",
     "hint": "Reads the text in the image on your device and looks for passwords, API keys, tokens and other credentials. The first run loads the text recognition model from this site, a few MB. Detection can miss text, so look at the whole image.",
-    "language": "Language of the text",
+    "language": "Text written in",
     "languages": {
       "eng": "English",
       "por": "Portuguese",

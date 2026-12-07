@@ -48,7 +48,7 @@
   "detect": {
     "title": "Detecção",
     "hint": "Lê o texto da imagem no seu dispositivo e procura senhas, chaves de API, tokens e outras credenciais. Na primeira vez, carrega o modelo de reconhecimento de texto deste site, alguns MB. A detecção pode deixar texto passar, então olhe a imagem inteira.",
-    "language": "Idioma do texto",
+    "language": "Texto escrito em",
     "languages": {
       "eng": "Inglês",
       "por": "Português",

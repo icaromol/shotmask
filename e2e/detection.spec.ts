@@ -145,6 +145,23 @@ test("finds the password, shows it as a proposal, and covers it only once accept
   );
 });
 
+test("an accepted box takes the chosen cover colour", async ({ page }) => {
+  await open(page);
+  await page.getByRole("radio", { name: "White" }).check();
+  await findSecrets(page);
+  await accept(page).click();
+  await expect(regions(page)).toHaveText("Regions: 1");
+  await page.getByLabel("I reviewed every marked region").check();
+  const started = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download image" }).click();
+  const path = await (await started).path();
+  if (!path) throw new Error("The download has no file path");
+  const done = await inspect(page, readFileSync(path), [[200, 108]], [0, 1]);
+  expect(done.points[0]).toEqual([255, 255, 255, 255]);
+  // The text itself is gone: no dark pixel is left in the password rows.
+  expect((await inspect(page, readFileSync(path), [], [90, 126])).dark).toBe(0);
+});
+
 test("keyboard: dismiss, find again, accept all as one undo step", async ({
   page,
 }) => {
@@ -210,7 +227,15 @@ test("cancel stops detection and leaves the editor usable", async ({
   const cancel = page.getByRole("button", { name: "Cancel" });
   await expect(cancel).toBeFocused();
   await expect(page.getByRole("progressbar")).toBeVisible();
+  // Export waits while a run is in progress, so a secret cannot slip out before the result.
+  await expect(
+    page.getByRole("button", { name: "Download image" }),
+  ).toBeDisabled();
+  await expect(page.getByText("Detection is still running.")).toBeVisible();
   await cancel.click();
+  await expect(
+    page.getByRole("button", { name: "Download image" }),
+  ).toBeEnabled();
 
   await expect(page.getByTestId("detect-status")).toContainText(
     "Detection cancelled",
@@ -258,11 +283,11 @@ test("the language follows the interface until the user picks one", async ({
 }) => {
   await page.goto("/");
   await loadViaPicker(page);
-  const select = page.getByLabel("Language of the text");
+  const select = page.getByLabel("Text written in");
   await expect(select).toHaveValue("eng");
   await page.locator("#language").selectOption("pt-BR");
-  await expect(page.getByLabel("Idioma do texto")).toHaveValue("por");
-  await page.getByLabel("Idioma do texto").selectOption("both");
+  await expect(page.getByLabel("Texto escrito em")).toHaveValue("por");
+  await page.getByLabel("Texto escrito em").selectOption("both");
   await page.locator("#language").selectOption("en");
-  await expect(page.getByLabel("Language of the text")).toHaveValue("both");
+  await expect(page.getByLabel("Text written in")).toHaveValue("both");
 });

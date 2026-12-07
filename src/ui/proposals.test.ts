@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { addOperation, createOperationsState, redo, undo } from "./operations";
+import {
+  addOperation,
+  createOperationsState,
+  redo,
+  solidCover,
+  undo,
+} from "./operations";
 import { addOperations, isCovered } from "./proposals";
 
 const a = { x: 10, y: 10, width: 20, height: 10 };
@@ -7,8 +13,12 @@ const b = { x: 50, y: 10, width: 20, height: 10 };
 
 describe("addOperations", () => {
   it("adds every region as one undo step", () => {
-    const state = addOperations(createOperationsState(), [a, b], solidCover("#ffffff"));
-    expect(state.operations.map((item) => item.region)).toEqual([a, b], solidCover("#ffffff"));
+    const state = addOperations(
+      createOperationsState(),
+      [a, b],
+      solidCover("#ffffff"),
+    );
+    expect(state.operations.map((item) => item.region)).toEqual([a, b]);
     expect(state.operations.map((item) => item.id)).toEqual([1, 2]);
     expect(state.operations.map((item) => item.cover.color)).toEqual([
       "#ffffff",
