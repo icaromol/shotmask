@@ -10,9 +10,11 @@ import {
   DEFAULT_COVER,
   deleteOperation,
   hitTestHandle,
+  labelCover,
   moveOperation,
   moveRegionBy,
   NUDGE_WINDOW_MS,
+  type Nudge,
   redo,
   regionFromPoints,
   resizeOperation,
@@ -180,13 +182,14 @@ describe("applyNudge", () => {
   function nudge(
     state: ReturnType<typeof createOperationsState>,
     dx: number,
-    previous: { id: number; at: number } | null,
+    previous: Nudge | null,
     now: number,
   ) {
     return applyNudge(
       state,
       moveOperation(state, 1, dx, 0, bounds),
       1,
+      "move",
       previous,
       now,
     );
@@ -216,10 +219,34 @@ describe("applyNudge", () => {
       first.state,
       moveOperation(first.state, 1, 1, 0, bounds),
       2,
+      "move",
       first.nudge,
       10,
     );
     expect(other.state.past).toHaveLength(3);
+  });
+
+  it("keeps edits of a different kind on the same region as separate undo steps", () => {
+    const start = addOperation(createOperationsState(), region);
+    const moved = nudge(start, 1, null, 0);
+    const labelled = applyNudge(
+      moved.state,
+      setCover(moved.state, 1, labelCover("#000000", "A")),
+      1,
+      "label",
+      moved.nudge,
+      10,
+    );
+    expect(labelled.state.past).toHaveLength(3);
+    const typed = applyNudge(
+      labelled.state,
+      setCover(labelled.state, 1, labelCover("#000000", "AB")),
+      1,
+      "label",
+      labelled.nudge,
+      20,
+    );
+    expect(typed.state.past).toHaveLength(3);
   });
 
   it("does not arm the window on a nudge that changes nothing", () => {
@@ -237,7 +264,14 @@ describe("applyNudge", () => {
   it("keeps an armed window across a nudge that changes nothing", () => {
     const start = addOperation(createOperationsState(), edge);
     const first = nudge(start, 1, null, 0);
-    const blocked = applyNudge(first.state, first.state, 1, first.nudge, 50);
+    const blocked = applyNudge(
+      first.state,
+      first.state,
+      1,
+      "move",
+      first.nudge,
+      50,
+    );
     expect(blocked.nudge).toBe(first.nudge);
   });
 });
@@ -302,5 +336,47 @@ describe("covers", () => {
   it("does nothing when every region already has that cover", () => {
     const state = setAllCovers(twoRegions(), DEFAULT_COVER);
     expect(setAllCovers(state, DEFAULT_COVER)).toBe(state);
+  });
+
+  describe("label bars", () => {
+    it("holds a colour and text next to solid covers", () => {
+      const state = addOperation(
+        createOperationsState(),
+        region,
+        labelCover("#ffffff", "API KEY"),
+      );
+      expect(state.operations[0]?.cover).toEqual({
+        type: "label",
+        color: "#ffffff",
+        text: "API KEY",
+      });
+    });
+
+    it("changes a solid cover to a label bar and back, undoably", () => {
+      const solid = twoRegions();
+      const labelled = setCover(solid, 1, labelCover("#000000", "REDACTED"));
+      expect(labelled.operations[0]?.cover.type).toBe("label");
+      expect(setCover(labelled, 1, DEFAULT_COVER).operations[0]?.cover).toEqual(
+        DEFAULT_COVER,
+      );
+      expect(undo(labelled).operations).toEqual(solid.operations);
+    });
+
+    it("treats a change of text, or of type with the same colour, as a change", () => {
+      const state = setCover(twoRegions(), 1, labelCover("#000000", "A"));
+      expect(setCover(state, 1, labelCover("#000000", "A"))).toBe(state);
+      expect(setCover(state, 1, labelCover("#000000", "B"))).not.toBe(state);
+      expect(setCover(state, 1, DEFAULT_COVER)).not.toBe(state);
+    });
+
+    it("applies one label bar to every region as a single undo step", () => {
+      const before = twoRegions();
+      const after = setAllCovers(before, labelCover("#336699", "SECRET"));
+      expect(after.operations.map((operation) => operation.cover)).toEqual([
+        labelCover("#336699", "SECRET"),
+        labelCover("#336699", "SECRET"),
+      ]);
+      expect(undo(after).operations).toEqual(before.operations);
+    });
   });
 });

@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
-import type { Operation } from "../ui/operations";
-import { coverPixels, type PixelBuffer, parseColor } from "./render";
+import { labelCover, type Operation } from "../ui/operations";
+import {
+  coverPixels,
+  labelFontSize,
+  MIN_LABEL_FONT_SIZE,
+  type PixelBuffer,
+  parseColor,
+  type TextRenderer,
+  textColorFor,
+} from "./render";
 
 function buffer(width: number, height: number, value: number): PixelBuffer {
   return {
@@ -98,6 +106,219 @@ describe("coverPixels", () => {
       }
       expect(pixelAt(pixels, 2, y)).toEqual([50, 50, 50, 50]);
       expect(pixelAt(pixels, 5, y)).toEqual([50, 50, 50, 50]);
+    }
+  });
+});
+
+describe("textColorFor", () => {
+  it("picks white on dark bars and black on light bars", () => {
+    expect(textColorFor("#000000")).toBe("#ffffff");
+    expect(textColorFor("#2563eb")).toBe("#ffffff");
+    expect(textColorFor("#ffffff")).toBe("#000000");
+    expect(textColorFor("#ffd400")).toBe("#000000");
+    expect(textColorFor("#12ab9f")).toBe("#000000");
+  });
+});
+
+// Every glyph is a square of 0.6 em per character.
+const measure: TextRenderer["measure"] = (text, size) =>
+  text.length * size * 0.6;
+
+describe("labelFontSize", () => {
+  it("is limited by the height of a wide box", () => {
+    expect(labelFontSize("AB", { width: 400, height: 40 }, measure)).toBe(
+      Math.floor((40 - 8) / 1.15),
+    );
+  });
+
+  it("is limited by the width of a narrow box", () => {
+    const size = labelFontSize("REDACTED", { width: 100, height: 60 }, measure);
+    expect(size).toBeLessThan(Math.floor((60 - 12) / 1.15));
+    expect(measure("REDACTED", size)).toBeLessThanOrEqual(100 - 12);
+  });
+
+  it("is 0 for empty text and for boxes where it cannot be read", () => {
+    expect(labelFontSize("", { width: 400, height: 40 }, measure)).toBe(0);
+    expect(labelFontSize("REDACTED", { width: 30, height: 12 }, measure)).toBe(
+      0,
+    );
+    expect(labelFontSize("A", { width: 400, height: 1 }, measure)).toBe(0);
+    expect(MIN_LABEL_FONT_SIZE).toBeGreaterThan(0);
+  });
+});
+
+describe("coverPixels with a label bar", () => {
+  function recorder() {
+    const calls: {
+      text: string;
+      size: number;
+      width: number;
+      height: number;
+    }[] = [];
+    const text: TextRenderer = {
+      measure,
+      mask(label, size, width, height) {
+        calls.push({ text: label, size, width, height });
+        const mask = new Uint8ClampedArray(width * height * 4);
+        // Ink in the middle third of every row, half-covered on its first column.
+        for (let y = 0; y < height; y += 1) {
+          for (
+            let x = Math.floor(width / 3);
+            x < Math.ceil((2 * width) / 3);
+            x += 1
+          ) {
+            mask[(y * width + x) * 4 + 3] =
+              x === Math.floor(width / 3) ? 128 : 255;
+          }
+        }
+        return { x: 0, y: 0, width, height, data: mask };
+      },
+    };
+    return { calls, text };
+  }
+
+  function noisy(width: number, height: number): PixelBuffer {
+    const pixels = buffer(width, height, 0);
+    for (let index = 0; index < pixels.data.length; index += 1) {
+      pixels.data[index] = (index * 37 + 11) % 251;
+    }
+    return pixels;
+  }
+
+  const box = { x: 4, y: 3, width: 60, height: 20 };
+
+  it("leaves only the bar and the text colour inside the region", () => {
+    const original = noisy(80, 30);
+    const pixels = { ...original, data: original.data.slice() };
+    const { text } = recorder();
+    coverPixels(
+      pixels,
+      [{ id: 1, region: box, cover: labelCover("#000000", "REDACTED") }],
+      text,
+    );
+
+    let ink = 0;
+    for (let y = 0; y < pixels.height; y += 1) {
+      for (let x = 0; x < pixels.width; x += 1) {
+        const inside =
+          x >= box.x &&
+          x < box.x + box.width &&
+          y >= box.y &&
+          y < box.y + box.height;
+        const [red, green, blue, alpha] = pixelAt(pixels, x, y);
+        if (!inside) {
+          expect([red, green, blue, alpha]).toEqual(pixelAt(original, x, y));
+          continue;
+        }
+        expect(alpha).toBe(255);
+        expect(red).toBe(green);
+        expect(green).toBe(blue);
+        if (red !== 0) ink += 1;
+        expect([0, 128, 255]).toContain(red);
+      }
+    }
+    expect(ink).toBeGreaterThan(0);
+  });
+
+  it("uses the contrasting text colour on a light bar", () => {
+    const pixels = noisy(80, 30);
+    const { text } = recorder();
+    coverPixels(
+      pixels,
+      [{ id: 1, region: box, cover: labelCover("#ffffff", "REDACTED") }],
+      text,
+    );
+    const values = new Set<number>();
+    for (let y = box.y; y < box.y + box.height; y += 1) {
+      for (let x = box.x; x < box.x + box.width; x += 1) {
+        values.add(pixelAt(pixels, x, y)[0] ?? -1);
+      }
+    }
+    expect([...values].sort((a, b) => a - b)).toEqual([0, 127, 255]);
+  });
+
+  it("asks for text no larger than the region, clipped to the image", () => {
+    const pixels = noisy(40, 30);
+    const { calls, text } = recorder();
+    coverPixels(
+      pixels,
+      [
+        {
+          id: 1,
+          region: { x: 20, y: 10, width: 100, height: 100 },
+          cover: labelCover("#000000", "  KEY  "),
+        },
+      ],
+      text,
+    );
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatchObject({ text: "KEY", width: 20, height: 20 });
+  });
+
+  it("never writes outside the region when the text box spills past its edges", () => {
+    const original = noisy(80, 50);
+    const pixels = { ...original, data: original.data.slice() };
+    const text: TextRenderer = {
+      measure,
+      mask() {
+        const data = new Uint8ClampedArray(12 * 12 * 4).fill(255);
+        return { x: -4, y: -4, width: 12, height: 12, data };
+      },
+    };
+    coverPixels(
+      pixels,
+      [
+        {
+          id: 1,
+          region: { x: 10, y: 6, width: 40, height: 20 },
+          cover: labelCover("#000000", "KEY"),
+        },
+      ],
+      text,
+    );
+    for (let y = 0; y < 50; y += 1) {
+      for (let x = 0; x < 80; x += 1) {
+        const inRegion = x >= 10 && x < 50 && y >= 6 && y < 26;
+        const ink = x >= 10 && x < 18 && y >= 6 && y < 14;
+        const expected = ink
+          ? [255, 255, 255, 255]
+          : inRegion
+            ? [0, 0, 0, 255]
+            : pixelAt(original, x, y);
+        expect(pixelAt(pixels, x, y)).toEqual(expected);
+      }
+    }
+  });
+
+  it("draws a fully opaque bar without text when the box is too small", () => {
+    const pixels = noisy(40, 30);
+    const { calls, text } = recorder();
+    coverPixels(
+      pixels,
+      [
+        {
+          id: 1,
+          region: { x: 2, y: 2, width: 30, height: 6 },
+          cover: labelCover("#336699", "REDACTED"),
+        },
+        {
+          id: 2,
+          region: { x: 2, y: 12, width: 30, height: 10 },
+          cover: labelCover("#336699", "   "),
+        },
+      ],
+      text,
+    );
+    expect(calls).toEqual([]);
+    for (const [top, rows] of [
+      [2, 6],
+      [12, 10],
+    ] as const) {
+      for (let y = top; y < top + rows; y += 1) {
+        for (let x = 2; x < 32; x += 1) {
+          expect(pixelAt(pixels, x, y)).toEqual([51, 102, 153, 255]);
+        }
+      }
     }
   });
 });

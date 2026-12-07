@@ -1,4 +1,4 @@
-import type { Operation, Region } from "../ui/operations";
+import type { LabelCover, Operation, Region } from "../ui/operations";
 
 export interface PixelBuffer {
   data: Uint8ClampedArray;
@@ -46,13 +46,124 @@ function clipped(region: Region, width: number, height: number): Region {
   };
 }
 
+// RGBA of the box around the text, placed relative to the region; the alpha is the coverage.
+export interface TextMask extends Region {
+  data: Uint8ClampedArray;
+}
+
+export interface TextRenderer {
+  measure(text: string, size: number): number;
+  // Text centred in a width x height region, rasterised only inside its own bounding box.
+  mask(text: string, size: number, width: number, height: number): TextMask;
+}
+
+const FONT_FAMILY = "system-ui, sans-serif";
+const LINE_HEIGHT = 1.15;
+const REFERENCE_SIZE = 100;
+// Anti-aliasing can spill a pixel or two past the measured text.
+const INK_PAD = 2;
+
+// Below this a label cannot be read, so the bar is drawn without it.
+export const MIN_LABEL_FONT_SIZE = 8;
+
+function font(size: number): string {
+  return `bold ${size}px ${FONT_FAMILY}`;
+}
+
+let scratch: CanvasRenderingContext2D | undefined;
+
+function scratchContext(): CanvasRenderingContext2D {
+  if (!scratch) {
+    const context = document
+      .createElement("canvas")
+      .getContext("2d", { willReadFrequently: true });
+    if (!context) throw new Error("The 2D canvas is not available");
+    scratch = context;
+  }
+  return scratch;
+}
+
+export const canvasText: TextRenderer = {
+  measure(text, size) {
+    const context = scratchContext();
+    context.font = font(size);
+    return context.measureText(text).width;
+  },
+  mask(text, size, width, height) {
+    const context = scratchContext();
+    context.font = font(size);
+    const metrics = context.measureText(text);
+    const ascent = Math.ceil(metrics.actualBoundingBoxAscent);
+    const descent = Math.ceil(metrics.actualBoundingBoxDescent);
+    const boxWidth = Math.ceil(metrics.width) + 2 * INK_PAD;
+    const boxHeight = ascent + descent + 2 * INK_PAD;
+    context.canvas.width = boxWidth;
+    context.canvas.height = boxHeight;
+    // Resizing the canvas resets its state.
+    context.font = font(size);
+    context.fillStyle = "#ffffff";
+    context.textBaseline = "alphabetic";
+    context.fillText(text, INK_PAD, INK_PAD + ascent);
+    return {
+      x: Math.round((width - metrics.width) / 2) - INK_PAD,
+      y: Math.round((height - ascent - descent) / 2) - INK_PAD,
+      width: boxWidth,
+      height: boxHeight,
+      data: context.getImageData(0, 0, boxWidth, boxHeight).data,
+    };
+  },
+};
+
+// Black or white, whichever contrasts more with the bar (WCAG relative luminance).
+export function textColorFor(color: string): string {
+  const [red, green, blue] = parseColor(color).map((channel) => {
+    const value = channel / 255;
+    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  }) as Rgb;
+  const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  return luminance > 0.179 ? "#000000" : "#ffffff";
+}
+
+// One line that fits the box with a margin; 0 when the text would be too small to read.
+export function labelFontSize(
+  text: string,
+  box: { width: number; height: number },
+  measure: TextRenderer["measure"],
+): number {
+  if (text === "") return 0;
+  const margin = Math.round(box.height * 0.1);
+  const width = box.width - 2 * margin;
+  const height = box.height - 2 * margin;
+  if (width <= 0 || height <= 0) return 0;
+  const perPixel = measure(text, REFERENCE_SIZE) / REFERENCE_SIZE;
+  const size = Math.floor(Math.min(height / LINE_HEIGHT, width / perPixel));
+  return size >= MIN_LABEL_FONT_SIZE ? size : 0;
+}
+
+function labelMask(
+  cover: LabelCover,
+  region: Region,
+  text: TextRenderer,
+): TextMask | undefined {
+  const label = cover.text.trim();
+  const size = labelFontSize(label, region, text.measure);
+  if (size === 0) return undefined;
+  return text.mask(label, size, region.width, region.height);
+}
+
+function mix(bar: number, ink: number, coverage: number): number {
+  return Math.round(bar + ((ink - bar) * coverage) / 255);
+}
+
 export function coverPixels(
   pixels: PixelBuffer,
   operations: Operation[],
+  text: TextRenderer = canvasText,
 ): PixelBuffer {
   const { data, width, height } = pixels;
   for (const operation of operations) {
-    const [red, green, blue] = parseColor(operation.cover.color);
+    const { cover } = operation;
+    const [red, green, blue] = parseColor(cover.color);
     const region = clipped(operation.region, width, height);
     const right = region.x + region.width;
     const bottom = region.y + region.height;
@@ -63,6 +174,23 @@ export function coverPixels(
         data[index + 1] = green;
         data[index + 2] = blue;
         data[index + 3] = 255;
+      }
+    }
+    const mask = cover.type === "label" ? labelMask(cover, region, text) : null;
+    if (!mask) continue;
+    const [inkRed, inkGreen, inkBlue] = parseColor(textColorFor(cover.color));
+    const fromX = Math.max(0, mask.x);
+    const fromY = Math.max(0, mask.y);
+    const toX = Math.min(region.width, mask.x + mask.width);
+    const toY = Math.min(region.height, mask.y + mask.height);
+    for (let y = fromY; y < toY; y += 1) {
+      for (let x = fromX; x < toX; x += 1) {
+        const coverage =
+          mask.data[((y - mask.y) * mask.width + (x - mask.x)) * 4 + 3] ?? 0;
+        const index = ((region.y + y) * width + region.x + x) * 4;
+        data[index] = mix(red, inkRed, coverage);
+        data[index + 1] = mix(green, inkGreen, coverage);
+        data[index + 2] = mix(blue, inkBlue, coverage);
       }
     }
   }

@@ -64,7 +64,8 @@ select {
 
 button,
 select,
-input[type="url"] {
+input[type="url"],
+input[type="text"] {
   min-height: 36px;
   padding: 6px 12px;
   border: 1px solid var(--border-strong);
@@ -304,9 +305,9 @@ figure {
   color: var(--text-muted);
 }
 
-.cover-line {
-  margin: 0;
-  font-weight: 600;
+.field {
+  display: grid;
+  gap: 4px;
 }
 
 figcaption {
@@ -327,7 +328,8 @@ figcaption {
 @media (pointer: coarse), (max-width: 719px) {
   button,
   select,
-  input[type="url"] {
+  input[type="url"],
+  input[type="text"] {
     min-height: 44px;
   }
 }

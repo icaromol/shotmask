@@ -181,7 +181,7 @@ test("applies the colour to all regions as one undo step", async ({ page }) => {
   expect(await read()).toEqual([white, customRgba]);
 
   const applyAll = page.getByRole("button", {
-    name: "Apply colour to all regions",
+    name: "Apply cover to all regions",
   });
   await applyAll.click();
   expect(await read()).toEqual([customRgba, customRgba]);
@@ -204,6 +204,8 @@ test("the cover controls are named in Portuguese", async ({ page }) => {
   await expect(page.getByRole("radio", { name: "Branco" })).toBeVisible();
   await expect(page.getByLabel("Cor personalizada")).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Aplicar a cor a todas as regiões" }),
+    page.getByRole("button", {
+      name: "Aplicar a cobertura a todas as regiões",
+    }),
   ).toBeVisible();
 });

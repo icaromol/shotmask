@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import type { Found } from "../detect/find";
-import { useTranslation } from "../i18n";
+import { defaultLabels, useTranslation } from "../i18n";
 import type { LoadedImage } from "../input/load-image";
+import { canvasText, labelFontSize } from "../render/render";
 import CoverPanel from "./CoverPanel.vue";
 import DetectPanel from "./DetectPanel.vue";
 import EditorHeader from "./EditorHeader.vue";
@@ -13,15 +14,19 @@ import LandingPage from "./landing/LandingPage.vue";
 import {
   addOperation,
   applyNudge,
+  type Cover,
+  type CoverType,
   canRedo,
   canUndo,
   createOperationsState,
   DEFAULT_COVER,
   deleteOperation,
   type Handle,
+  labelCover,
   MIN_REGION_SIZE,
   moveOperation,
   type Nudge,
+  type NudgeKind,
   type OperationsState,
   type Point,
   type Region,
@@ -38,11 +43,28 @@ const { t } = useTranslation();
 const image = ref<LoadedImage | null>(null);
 const operations = ref<OperationsState>(createOperationsState());
 const selectedId = ref<number | null>(null);
+const coverType = ref<CoverType>(DEFAULT_COVER.type);
 const coverColor = ref(DEFAULT_COVER.color);
 const proposals = ref<Proposal[]>([]);
 const activeProposalId = ref<number | null>(null);
 const detecting = ref(false);
+// Null until the user types, so the default follows the language.
+const typedLabel = ref<string | null>(null);
+const coverLabel = computed(
+  () => typedLabel.value ?? t("cover.defaultLabel"),
+);
 const dragging = ref(false);
+const labelDropped = computed(() => {
+  const operation = operations.value.operations.find(
+    (item) => item.id === selectedId.value,
+  );
+  if (operation?.cover.type !== "label") return false;
+  const text = operation.cover.text.trim();
+  return (
+    text !== "" &&
+    labelFontSize(text, operation.region, canvasText.measure) === 0
+  );
+});
 const preview = ref<InstanceType<typeof ImagePreview> | null>(null);
 
 const canUndoState = computed(() => canUndo(operations.value));
@@ -53,16 +75,27 @@ const selectedIndex = computed(() =>
   ),
 );
 
-// The panel shows the colour of the selected region, so choosing it again can change that region.
-const selectedColor = computed(
+// The panel shows the cover of the selected region, so choosing it again can change that region.
+const selectedCover = computed(
   () =>
     operations.value.operations.find(
       (operation) => operation.id === selectedId.value,
-    )?.cover.color,
+    )?.cover,
 );
-watch(selectedColor, (color) => {
-  if (color) coverColor.value = color;
+watch(selectedCover, (cover) => {
+  if (!cover) return;
+  coverType.value = cover.type;
+  coverColor.value = cover.color;
+  if (cover.type === "label") {
+    typedLabel.value = defaultLabels().includes(cover.text) ? null : cover.text;
+  }
 });
+
+function currentCover(): Cover {
+  return coverType.value === "label"
+    ? labelCover(coverColor.value, coverLabel.value)
+    : solidCover(coverColor.value);
+}
 
 let lastNudge: Nudge | null = null;
 let nextProposalId = 1;
@@ -79,11 +112,7 @@ function onLoad(loaded: LoadedImage) {
 }
 
 function onAdd(region: Region) {
-  operations.value = addOperation(
-    operations.value,
-    region,
-    solidCover(coverColor.value),
-  );
+  operations.value = addOperation(operations.value, region, currentCover());
   selectedId.value = operations.value.operations.at(-1)?.id ?? null;
   lastNudge = null;
 }
@@ -106,7 +135,7 @@ function acceptProposal(id: number) {
   operations.value = addOperation(
     operations.value,
     proposal.region,
-    solidCover(coverColor.value),
+    currentCover(),
   );
   proposals.value = proposals.value.filter((item) => item.id !== id);
   lastNudge = null;
@@ -120,7 +149,7 @@ function acceptAllProposals() {
   operations.value = addOperations(
     operations.value,
     proposals.value.map((item) => item.region),
-    solidCover(coverColor.value),
+    currentCover(),
   );
   proposals.value = [];
   lastNudge = null;
@@ -143,14 +172,21 @@ function addCentered() {
 
 function edit(
   id: number,
-  nudge: boolean,
+  nudge: NudgeKind | null,
   change: (state: OperationsState, bounds: ImageBitmap) => OperationsState,
 ) {
   if (!image.value) return;
   const before = operations.value;
   const after = change(before, image.value.bitmap);
   if (nudge) {
-    const result = applyNudge(before, after, id, lastNudge, performance.now());
+    const result = applyNudge(
+      before,
+      after,
+      id,
+      nudge,
+      lastNudge,
+      performance.now(),
+    );
     operations.value = result.state;
     lastNudge = result.nudge;
     return;
@@ -160,32 +196,39 @@ function edit(
 }
 
 function onMove(id: number, dx: number, dy: number, nudge = false) {
-  edit(id, nudge, (state, bounds) => moveOperation(state, id, dx, dy, bounds));
+  edit(id, nudge ? "move" : null, (state, bounds) => moveOperation(state, id, dx, dy, bounds));
 }
 
 function onResize(id: number, handle: Handle, point: Point, nudge = false) {
-  edit(id, nudge, (state, bounds) =>
+  edit(id, nudge ? "resize" : null, (state, bounds) =>
     resizeOperation(state, id, handle, point, bounds),
   );
 }
 
-function chooseColor(color: string) {
-  coverColor.value = color;
-  if (selectedId.value !== null) {
-    operations.value = setCover(
-      operations.value,
-      selectedId.value,
-      solidCover(color),
-    );
-    lastNudge = null;
-  }
+function applyCover(nudge: NudgeKind | null = null) {
+  const id = selectedId.value;
+  if (id === null) return;
+  edit(id, nudge, (state) => setCover(state, id, currentCover()));
 }
 
-function applyColorToAll() {
-  operations.value = setAllCovers(
-    operations.value,
-    solidCover(coverColor.value),
-  );
+function chooseType(type: CoverType) {
+  coverType.value = type;
+  applyCover();
+}
+
+function chooseColor(color: string) {
+  coverColor.value = color;
+  applyCover();
+}
+
+// Typing in one burst on one region shares an undo entry.
+function changeLabel(text: string) {
+  typedLabel.value = text;
+  applyCover("label");
+}
+
+function applyToAll() {
+  operations.value = setAllCovers(operations.value, currentCover());
   lastNudge = null;
 }
 
@@ -318,10 +361,15 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
           </p>
         </fieldset>
         <CoverPanel
+          :type="coverType"
           :color="coverColor"
+          :label="coverLabel"
+          :label-dropped="labelDropped"
           :region-count="operations.operations.length"
+          @choose-type="chooseType"
           @choose="chooseColor"
-          @apply-all="applyColorToAll"
+          @change-label="changeLabel"
+          @apply-all="applyToAll"
         />
         <ExportPanel
           :bitmap="image.bitmap"
