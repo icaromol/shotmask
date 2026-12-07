@@ -4,7 +4,7 @@ Updated: 2026-12-07
 
 ## Milestone: v1 (everything in the README)
 
-SM-001, SM-002, SM-003, SM-004, SM-010, SM-011, SM-012, SM-013, SM-021, SM-043, SM-047, SM-048, SM-049, SM-050 and SM-051 done (15 of 32),. The repo is public under MIT with `LICENSE`. These docs and the README are the first content.
+SM-001, SM-002, SM-003, SM-004, SM-010, SM-011, SM-012, SM-013, SM-014, SM-020, SM-021, SM-043, SM-047, SM-048, SM-049, SM-050 and SM-051 done (17 of 32). The repo is public under MIT with `LICENSE`. These docs and the README are the first content.
 
 ## Now
 
@@ -17,7 +17,9 @@ Layer 1 and SM-021:
 - SM-011 (operations list) is `Done`: PR #7 merged to `main` (`55c9016`), released in `v0.3.0` (`4da8fa5`). The Reviewer's non-blocking notes from the review are in the backlog.
 - SM-012 (solid-box cover into the pixels) is `Done`: PR #11 merged to `main` (`de2c25f`), released in `v0.4.0` (`7cb8a42`).
 - SM-013 (export) is `Done`: merged on the SM-012 branch (`9898d8d`, PR #13) and reached `main` in PR #11 (`de2c25f`), released in `v0.4.0` (`7cb8a42`).
-- SM-014 (e2e, a11y and network test) is `In progress`: PR #19 (`820d637`) put `e2e/a11y.spec.ts`, `e2e/keyboard.spec.ts` and `e2e/privacy.spec.ts` on `main`, so the network test (file, drop, paste), the axe checks in `en`/`pt-BR` and the load/mark/cover/export path are covered. Two criteria are still open: the keyboard-only path does not mark (no keyboard marking on `main`), and CI runs on pushes to `main` only. The unmerged `feat/sm-014-tests` worktree holds the missing pieces: `e2e/support.ts`, a keyboard spec that adds a region and nudges it with the arrow keys, the `Add region` button and arrow-key move/resize in `App.vue`, `role="img"` on the canvas and the `ci.yml` change that runs every push. None of that is on `main`.
+- SM-014 (e2e, a11y and network test) is `Done`: PR #22 (`c5dcac6`) added keyboard region marking (`[`/`]` to select, arrows to move, Alt+arrows to resize, Shift for a coarse step, undo coalescing) and the tests that prove it, and the network test now covers file name, base64, base64url and hex in URLs, headers and bodies, with 15 control cases. The two gaps from PR #19 are closed; the push trigger for every branch was dropped (CI runs on pull requests and on `main`).
+- SM-020 (OCR worker on demand) is `Done`: PR #23 (`e6bcb21`). The engine is not imported by the UI yet; SM-024 wires it.
+- SM-024 (detection review UI) and SM-030 (solid-box colours) are `In progress` on branches.
 
 PR #19 (`feat/sm-050-editor-shell`, `820d637`) is merged to `main`, CI green. It covers SM-050 (editor workspace shell) and SM-051 (e2e for the shell); both are `Done`. It also adds the a11y, keyboard and privacy e2e specs on `main`.
 
@@ -41,6 +43,7 @@ SM-043 is `Done`: the Blur My Image repo merged the link from its "Blur is not r
 
 ## Log
 
+- 2026-12-07: SM-014 (PR #22, `c5dcac6`) and SM-020 (PR #23, `e6bcb21`) moved to `Done`; both passed an independent review that found real bugs (undo coalescing swallowing an entry, OCR abort race creating a second worker), fixed before merge. SM-024 and SM-030 started. Count is now 17 of 32. Nothing cut or postponed.
 - 2026-12-07: SM-043 moved to `Done`: the link is merged in the Blur My Image repo (`255cece`, PR #69). PR #20 `release 0.6.0` merged to `main` (`ebeb625`), covering SM-050 and SM-051. Count is now 15 of 32. Nothing cut or postponed.
 - 2026-12-07: Reconciled the docs with `main` at `820d637` after PR #19. SM-050 and SM-051 moved to `Done` (PR #19, `820d637`). SM-014 stays `In progress`: the PR adds the a11y, keyboard and privacy specs, and the network test (file, drop, paste), the axe checks and the load/mark/cover/export path pass; the keyboard-only path still does not mark and CI still pushes only `main`. The unmerged `feat/sm-014-tests` worktree is listed with what it holds. D-016 marked implemented. PR #17 (`release 0.5.0`, `f2e0ba6`) recorded as merged. SM-030 refined to `Ready` (SM-011 is `Done`) with README-based criteria; nothing added or cut. Count is now 14 of 32.
 - 2026-12-07: Synced the docs with `main` at `593b7dd`. Re-checked SM-012: it is `Done`, not `Review` — PR #11 is merged to `main` (`de2c25f`) and released in `v0.4.0` (`7cb8a42`); the old "pushed branch, no PR yet" note is obsolete. SM-013 stays `Done` (merged on the SM-012 branch in `9898d8d`, PR #13, reached `main` in PR #11). SM-014 stays `In progress` (uncommitted work in `feat/sm-014-tests`, no PR). Recorded PR #16 (`e49045a`): landing refinement for SM-049, released in `v0.5.0` (PR #17 open, not merged). Nothing cut or postponed.

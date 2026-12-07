@@ -8,6 +8,9 @@ None open.
 
 ## Decided
 
+### D-019 — OCR assets and CSP
+Orchestrator decision under the standing authorization of SHO-86, 2026-12-07. OCR runs in a Tesseract.js worker with the core, worker script and `tessdata_fast` models served from the app's own origin (`dist/assets/ocr/`, content-hashed, immutable cache); `workerBlobURL` is off and there is no CDN fallback. The only CSP change is `'wasm-unsafe-eval'` in `script-src` (needed to compile the wasm core; it does not allow `eval`). The privacy network test stays strict. Affects SM-020, SM-024, SM-025.
+
 ### D-018 — Dockerfile and portable Node entry are in v1 (Q-011)
 Direct from the maintainer, 2026-12-07 (SHO-86): the Dockerfile enters v1, as in Blur My Image. It serves the same static build; it adds no server logic and no telemetry. Resolves Q-011. Affects SM-046.
 
