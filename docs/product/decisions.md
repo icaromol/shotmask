@@ -8,6 +8,9 @@ None open.
 
 ## Decided
 
+### D-020 — Initial JS budget grows provisionally; split the chunk before more cover types
+Recorded 2026-12-07 from the orchestrator's plan; the maintainer can change it. The Initial JS limit (brotli) moved 46 kB, 46.8 kB, 47.5 kB (SM-030), 49.7 kB (SM-024), 50.8 kB (SM-031), each time with the measurement in the PR; the final budget belongs to SM-042. Before more cover types (SM-032 to SM-035) the initial chunk is split structurally (lazy `LandingPage`, separate editor chunk, `size-limit` glob adjusted to measure the real first load) instead of raising the limit again. A lazy panel alone does not help, because Vue and vue-i18n move to a shared chunk the `index-*` glob does not count. No scope is cut. Affects SM-032 to SM-035 and SM-042.
+
 ### D-019 — OCR assets and CSP
 Orchestrator decision under the standing authorization of SHO-86, 2026-12-07. OCR runs in a Tesseract.js worker with the core, worker script and `tessdata_fast` models served from the app's own origin (`dist/assets/ocr/`, content-hashed, immutable cache); `workerBlobURL` is off and there is no CDN fallback. The only CSP change is `'wasm-unsafe-eval'` in `script-src` (needed to compile the wasm core; it does not allow `eval`). The privacy network test stays strict. Affects SM-020, SM-024, SM-025.
 

@@ -2,7 +2,7 @@
 
 Single source of truth for work items. Layers set the **build order, not scope**: everything in the README enters v1. Statuses: `Idea`, `Ready`, `In progress`, `Review` (committed on a branch), `Done` (merged to `main`), `Blocked`. Decisions in [decisions.md](decisions.md), state in [status.md](status.md).
 
-Last synced: 2026-12-07 (after PR #23).
+Last synced: 2026-12-07 (after PR #29).
 
 ## Layer 0: repo and foundation
 
@@ -29,19 +29,19 @@ Load an image, mark a rectangle by hand, solid-box cover, export PNG.
 
 | ID | Item | Lane | Status | Depends on |
 | --- | --- | --- | --- | --- |
-| SM-020 | OCR in a worker, loaded on demand, outside the initial budget; light model first (D-001, D-002). The model file is served from the app's own domain, no third-party CDN. Merged to `main` (`e6bcb21`, PR #23): Tesseract.js 7 in a worker, `tessdata_fast` eng/por self-hosted, `wasm-unsafe-eval` added to `script-src`, abort-safe serialised engine, e2e on the production bundle plus a harness page. Not wired into the UI yet (SM-024) | ui | Done | Layer 1 |
+| SM-020 | OCR in a worker, loaded on demand, outside the initial budget; light model first (D-001, D-002). The model file is served from the app's own domain, no third-party CDN. Merged to `main` (`e6bcb21`, PR #23): Tesseract.js 7 in a worker, `tessdata_fast` eng/por self-hosted, `wasm-unsafe-eval` added to `script-src`, abort-safe serialised engine, e2e on the production bundle plus a harness page. Wired into the UI by SM-024 (PR #27) | ui | Done | Layer 1 |
 | SM-021 | Pure rules module: secrets, tokens, keys, Luhn, entropy, `password=` / `senha:`. Merged to `main` (`2d0002b`, PR #6), released in `v0.2.0` (`c8a9b59`); the Reviewer approved it in BLU-350 | ui | Done | SM-002 |
 | SM-022 | User-typed text to hide (words, phrases, regex) | ui | Idea | SM-020 |
 | SM-023 | Personal data (e-mail, phone, CPF/CNPJ, IBAN, IP), toggle per category | ui | Idea | SM-021 |
-| SM-024 | Review: show boxes, accept, remove, add by hand. Also wires OCR and the SM-021 rules into the UI (run, progress, cancel, error) and adds the `dist/assets/ocr/engine-*.js` size budget and the worker-dispose follow-up from the SM-020 review | ui | In progress | SM-020 |
+| SM-024 | Review: show boxes, accept, remove, add by hand. Also wires OCR and the SM-021 rules into the UI (run, progress, cancel, error) and adds the `dist/assets/ocr/engine-*.js` size budget and the worker-dispose follow-up from the SM-020 review. Merged to `main` (`928c551`, PR #27): a Detection panel runs OCR and the rules on demand (progress, cancel, error), shows the proposals as pending boxes outside the operations list, accept or dismiss one or all, add by hand as before; export is blocked while a run is in progress and while proposals are pending; the OCR worker is terminated after 60 s idle; `dist/assets/ocr/engine-*.js` budget added (8 kB). Not done (nice-to-have): undoing an accept does not restore the proposal | ui | Done | SM-020 |
 | SM-025 | Test corpus with fake secrets and accuracy measurement | quality | Idea | SM-020 |
 
 ## Layer 3: cover types (can run alongside Layer 2 once SM-011 exists)
 
 | ID | Item | Lane | Status | Depends on |
 | --- | --- | --- | --- | --- |
-| SM-030 | Solid-box colours; cover per region or for all | ui | Ready | SM-011 |
-| SM-031 | Label bar (free label) | ui | Idea | SM-030 |
+| SM-030 | Solid-box colours; cover per region or for all. Merged to `main` (`f8ab67b`, PR #26): `CoverPanel` with Black, White and Custom colour, a per-region choice and "Apply to all regions" as one undo step; render and export unchanged | ui | Done | SM-011 |
+| SM-031 | Label bar (free label). Merged to `main` (`9598b78`, PR #29): `Cover` is a union of `solid` and `label`, the text is written into the pixels over an opaque bar at original resolution, same render for preview and export; accepted detection proposals use the cover set in the panel | ui | Done | SM-030 |
 | SM-032 | Replacement text of the same size | ui | Idea | SM-030 |
 | SM-033 | Stripes / hatch | ui | Idea | SM-030 |
 | SM-034 | Pixelate and blur with a "not redaction" warning (reuse the Blur My Image effects) | ui | Idea | SM-030 |
@@ -175,6 +175,7 @@ As the maintainer I want e2e tests for the new shell so that the layout and the 
 
 ## Release note
 
+- PR #26 (`f8ab67b`, SM-030), PR #27 (`928c551`, SM-024) and PR #29 (`9598b78`, SM-031) are merged to `main`; all three move to `Done`. PR #24 `release 0.7.0` (`e97a2b2`) is merged and covers SM-014 and SM-020.
 - PR #20 `release 0.6.0` is merged to `main` (`ebeb625`); the release covers SM-050 and SM-051 from PR #19.
 - PR #19 (`feat/sm-050-editor-shell`, `820d637`) is merged to `main`, CI green. It covers SM-050 (editor workspace shell) and SM-051 (e2e for the shell); both move to `Done`. It also adds `e2e/a11y.spec.ts`, `e2e/keyboard.spec.ts` and `e2e/privacy.spec.ts`; SM-014 stays `In progress` because keyboard-only marking and the every-push CI trigger are not on `main` (see the SM-014 gaps).
 - PR #17 `release 0.5.0` is merged to `main` in `f2e0ba6`; the release covers the SM-049 landing refinement from PR #16 (`e49045a`).
@@ -194,7 +195,8 @@ From the reviewer. These are observations to settle in the items named, not new 
   - A click on a handle without dragging records a micro-resize in the history.
   - `@pointercancel` commits the cancelled gesture.
 
-- `size-limit` budgets of 45 kB and 195 kB are provisional, not decided. The final JS budget is set in SM-042; revisit when SM-013 lands.
+- `size-limit` budgets are provisional, not decided. The final JS budget is set in SM-042. Initial JS (brotli) has grown with each feature: 46 kB, then 46.8 kB, 47.5 kB (SM-030, PR #26), 49.7 kB (SM-024, PR #27) and 50.8 kB (SM-031, PR #29); All JS stays at 195 kB (about 57 kB used). Splitting the panel with `defineAsyncComponent` alone does not help: Vue and vue-i18n move to a shared chunk that the `index-*` glob does not count. Plan: before more cover types are added (SM-032 to SM-035), split the initial chunk structurally (lazy `LandingPage` and a separate editor chunk, with the `size-limit` glob adjusted so it measures the real first load) instead of raising the limit again.
+- SM-024 nice-to-have not done: undoing an accept does not restore the proposal to the pending list.
 - `engines.node` is `>=24` while CI runs Node 26. Align them when the Node version is next touched.
 - `pnpm audit` in CI can turn `main` red on an upstream advisory. Decide whether it blocks or only warns; no change until then.
 - `CONTRIBUTING.md:5` still says "spec stage"; update the wording once SM-010 is on `main`.

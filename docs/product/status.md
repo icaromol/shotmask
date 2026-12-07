@@ -4,7 +4,7 @@ Updated: 2026-12-07
 
 ## Milestone: v1 (everything in the README)
 
-SM-001, SM-002, SM-003, SM-004, SM-010, SM-011, SM-012, SM-013, SM-014, SM-020, SM-021, SM-043, SM-047, SM-048, SM-049, SM-050 and SM-051 done (17 of 32). The repo is public under MIT with `LICENSE`. These docs and the README are the first content.
+SM-001, SM-002, SM-003, SM-004, SM-010, SM-011, SM-012, SM-013, SM-014, SM-020, SM-021, SM-024, SM-030, SM-031, SM-043, SM-047, SM-048, SM-049, SM-050 and SM-051 done (20 of 33). The repo is public under MIT with `LICENSE`. These docs and the README are the first content.
 
 ## Now
 
@@ -18,8 +18,11 @@ Layer 1 and SM-021:
 - SM-012 (solid-box cover into the pixels) is `Done`: PR #11 merged to `main` (`de2c25f`), released in `v0.4.0` (`7cb8a42`).
 - SM-013 (export) is `Done`: merged on the SM-012 branch (`9898d8d`, PR #13) and reached `main` in PR #11 (`de2c25f`), released in `v0.4.0` (`7cb8a42`).
 - SM-014 (e2e, a11y and network test) is `Done`: PR #22 (`c5dcac6`) added keyboard region marking (`[`/`]` to select, arrows to move, Alt+arrows to resize, Shift for a coarse step, undo coalescing) and the tests that prove it, and the network test now covers file name, base64, base64url and hex in URLs, headers and bodies, with 15 control cases. The two gaps from PR #19 are closed; the push trigger for every branch was dropped (CI runs on pull requests and on `main`).
-- SM-020 (OCR worker on demand) is `Done`: PR #23 (`e6bcb21`). The engine is not imported by the UI yet; SM-024 wires it.
-- SM-024 (detection review UI) and SM-030 (solid-box colours) are `In progress` on branches.
+- SM-020 (OCR worker on demand) is `Done`: PR #23 (`e6bcb21`). SM-024 wires it into the UI.
+- SM-030 (solid-box colours) is `Done`: PR #26 (`f8ab67b`).
+- SM-024 (detection review UI) is `Done`: PR #27 (`928c551`). Not done, nice-to-have: undoing an accept does not restore the proposal.
+- SM-031 (label bar) is `Done`: PR #29 (`9598b78`).
+- Initial JS budget (brotli, provisional; the final budget belongs to SM-042): 46 kB, 46.8 kB, 47.5 kB, 49.7 kB, 50.8 kB. Plan: split the initial chunk structurally (lazy `LandingPage`, separate editor chunk, `size-limit` glob adjusted) before adding more cover types.
 
 PR #19 (`feat/sm-050-editor-shell`, `820d637`) is merged to `main`, CI green. It covers SM-050 (editor workspace shell) and SM-051 (e2e for the shell); both are `Done`. It also adds the a11y, keyboard and privacy e2e specs on `main`.
 
@@ -43,6 +46,7 @@ SM-043 is `Done`: the Blur My Image repo merged the link from its "Blur is not r
 
 ## Log
 
+- 2026-12-07: Synced the docs with `main` at `9598b78`. SM-030 (PR #26, `f8ab67b`), SM-024 (PR #27, `928c551`) and SM-031 (PR #29, `9598b78`) moved to `Done`. The count is now 20 of 33: a recount of the backlog table gives 33 items (the earlier 32 missed one), 17 were `Done` before these three. SM-023 stays `Idea` (not merged). Recorded the SM-024 nice-to-have not done and the Initial JS budget trend with the plan to split the chunk (D-020). Nothing cut or postponed.
 - 2026-12-07: SM-014 (PR #22, `c5dcac6`) and SM-020 (PR #23, `e6bcb21`) moved to `Done`; both passed an independent review that found real bugs (undo coalescing swallowing an entry, OCR abort race creating a second worker), fixed before merge. SM-024 and SM-030 started. Count is now 17 of 32. Nothing cut or postponed.
 - 2026-12-07: SM-043 moved to `Done`: the link is merged in the Blur My Image repo (`255cece`, PR #69). PR #20 `release 0.6.0` merged to `main` (`ebeb625`), covering SM-050 and SM-051. Count is now 15 of 32. Nothing cut or postponed.
 - 2026-12-07: Reconciled the docs with `main` at `820d637` after PR #19. SM-050 and SM-051 moved to `Done` (PR #19, `820d637`). SM-014 stays `In progress`: the PR adds the a11y, keyboard and privacy specs, and the network test (file, drop, paste), the axe checks and the load/mark/cover/export path pass; the keyboard-only path still does not mark and CI still pushes only `main`. The unmerged `feat/sm-014-tests` worktree is listed with what it holds. D-016 marked implemented. PR #17 (`release 0.5.0`, `f2e0ba6`) recorded as merged. SM-030 refined to `Ready` (SM-011 is `Done`) with README-based criteria; nothing added or cut. Count is now 14 of 32.
