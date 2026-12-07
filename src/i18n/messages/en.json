@@ -26,14 +26,18 @@
     "cover": "Cover"
   },
   "cover": {
+    "type": "Cover type",
     "solid": "Solid box",
+    "label": "Label bar",
+    "labelText": "Label text",
+    "defaultLabel": "REDACTED",
     "color": "Cover colour",
     "black": "Black",
     "white": "White",
     "custom": "Custom",
     "customColor": "Custom colour",
-    "applyAll": "Apply colour to all regions",
-    "hint": "Choosing a colour covers the selected region and sets the colour for new regions. The cover is always fully opaque."
+    "applyAll": "Apply cover to all regions",
+    "hint": "Choosing a cover covers the selected region and sets the cover for new regions. The bar is always fully opaque. A label too long or a box too small to read is left off the bar."
   },
   "operations": {
     "canvas": "Image to mark regions on",
@@ -107,7 +111,7 @@
     "hero": {
       "title": "Hide secrets in screenshots, on your device",
       "lede": "Load a screenshot, mark the passwords, keys and personal details that must disappear, cover each one with a solid box and export a clean image at its original size.",
-      "status": "In development: finding secrets and credentials with OCR works and you review every box. Your own words and personal data are not ready yet. Loading, marking, solid covers and export work today."
+      "status": "In development: finding secrets and credentials with OCR works and you review every box. Your own words and personal data are not ready yet. Loading, marking, solid and label covers and export work today."
     },
     "glance": {
       "title": "At a glance",
@@ -169,13 +173,13 @@
       },
       "cover": {
         "title": "Cover",
-        "summary": "A solid box replaces the original pixels.",
-        "detail": "Each marked region gets an opaque box that overwrites the pixels under it. The solid box is the only cover today."
+        "summary": "A solid box or a label bar replaces the original pixels.",
+        "detail": "Each marked region gets an opaque box that overwrites the pixels under it. You can use a solid box or a label bar with your own text."
       },
       "export": {
         "title": "Export",
         "summary": "Save a clean PNG, JPG or WebP at the original size.",
-        "detail": "The export writes the solid boxes into the pixels and saves the file at the original resolution, named name-redacted.ext. Metadata from the original image is not carried over."
+        "detail": "The export writes the covers, and the label text, into the pixels and saves the file at the original resolution, named name-redacted.ext. Metadata from the original image is not carried over."
       }
     },
     "covers": {
@@ -232,7 +236,7 @@
       },
       "recover": {
         "q": "Is blur the same as redaction?",
-        "a": "No. Blur and pixelation can sometimes be reversed; a solid box removes the pixels. shotmask only offers the solid box."
+        "a": "No. Blur and pixelation can sometimes be reversed; a solid box removes the pixels. shotmask only offers opaque covers: the solid box and the label bar."
       },
       "open": {
         "q": "Is it open source?",

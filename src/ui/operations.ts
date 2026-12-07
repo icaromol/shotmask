@@ -15,10 +15,19 @@ export interface Region {
   height: number;
 }
 
-export interface Cover {
+export interface SolidCover {
   type: "solid";
   color: string;
 }
+
+export interface LabelCover {
+  type: "label";
+  color: string;
+  text: string;
+}
+
+export type Cover = SolidCover | LabelCover;
+export type CoverType = Cover["type"];
 
 export interface Operation {
   id: number;
@@ -42,8 +51,12 @@ export const WHITE = "#ffffff";
 
 export const DEFAULT_COVER: Cover = { type: "solid", color: BLACK };
 
-export function solidCover(color: string): Cover {
+export function solidCover(color: string): SolidCover {
   return { type: "solid", color };
+}
+
+export function labelCover(color: string, text: string): LabelCover {
+  return { type: "label", color, text };
 }
 
 export function createOperationsState(): OperationsState {
@@ -65,7 +78,9 @@ function sameRegion(a: Region, b: Region): boolean {
 }
 
 function sameCover(a: Cover, b: Cover): boolean {
-  return a.type === b.type && a.color === b.color;
+  if (a.color !== b.color) return false;
+  if (a.type === "label" && b.type === "label") return a.text === b.text;
+  return a.type === b.type;
 }
 
 export function regionFromPoints(

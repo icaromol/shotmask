@@ -18,6 +18,7 @@ async function expectNoSeriousViolations(page: Page) {
 }
 
 const locales = ["en", "pt-BR"] as const;
+const labelBarName = { en: "Label bar", "pt-BR": "Barra de rótulo" };
 const schemes = ["light", "dark"] as const;
 
 for (const locale of locales) {
@@ -54,6 +55,18 @@ for (const locale of locales) {
         await expectNoSeriousViolations(page);
         await findSecrets(page);
         await expect(page.locator(".proposals li")).toHaveCount(1);
+        await expectNoSeriousViolations(page);
+      });
+
+      test("the editor with a label bar selected has no serious or critical violations", async ({
+        page,
+      }) => {
+        await page.goto("/");
+        await expect(page.locator("html")).toHaveAttribute("lang", locale);
+        await loadViaPicker(page);
+        await drawRegion(page, canvasLabel[locale]);
+        await page.getByRole("radio", { name: labelBarName[locale] }).check();
+        await expect(page.locator('input[type="text"]')).toBeVisible();
         await expectNoSeriousViolations(page);
       });
     });

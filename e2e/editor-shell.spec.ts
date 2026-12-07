@@ -81,11 +81,12 @@ test("the editor only offers the tools that work today", async ({ page }) => {
   const groups = page.getByRole("group");
   await expect(groups).toHaveCount(5);
   await expect(page.getByRole("group", { name: "Detection" })).toBeVisible();
-  await expect(page.getByRole("group", { name: "Cover" })).toContainText(
-    "Solid",
-  );
+  const covers = page.getByRole("radiogroup", { name: "Cover type" });
+  await expect(covers.getByRole("radio")).toHaveCount(2);
+  await expect(covers.getByRole("radio", { name: "Solid box" })).toBeChecked();
+  await expect(covers.getByRole("radio", { name: "Label bar" })).toBeVisible();
 
-  for (const cover of ["Blur", "Label", "Stripes", "Replacement"]) {
+  for (const cover of ["Blur", "Pixelate", "Stripes", "Replacement"]) {
     await expect(page.getByRole("radio", { name: cover })).toHaveCount(0);
     await expect(page.getByRole("checkbox", { name: cover })).toHaveCount(0);
   }

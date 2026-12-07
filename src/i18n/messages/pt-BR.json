@@ -26,14 +26,18 @@
     "cover": "Cobertura"
   },
   "cover": {
+    "type": "Tipo de cobertura",
     "solid": "Caixa sólida",
+    "label": "Barra de rótulo",
+    "labelText": "Texto do rótulo",
+    "defaultLabel": "OCULTO",
     "color": "Cor da cobertura",
     "black": "Preto",
     "white": "Branco",
     "custom": "Personalizada",
     "customColor": "Cor personalizada",
-    "applyAll": "Aplicar a cor a todas as regiões",
-    "hint": "Escolher uma cor cobre a região selecionada e define a cor das novas regiões. A cobertura é sempre totalmente opaca."
+    "applyAll": "Aplicar a cobertura a todas as regiões",
+    "hint": "Escolher uma cobertura cobre a região selecionada e define a cobertura das novas regiões. A barra é sempre totalmente opaca. Um rótulo longo demais ou uma caixa pequena demais para ler fica fora da barra."
   },
   "operations": {
     "canvas": "Imagem para marcar regiões",
@@ -107,7 +111,7 @@
     "hero": {
       "title": "Esconda segredos em capturas de tela, no seu dispositivo",
       "lede": "Carregue uma captura de tela, marque as senhas, chaves e dados pessoais que precisam sumir, cubra cada um com uma caixa sólida e exporte uma imagem limpa no tamanho original.",
-      "status": "Em desenvolvimento: encontrar segredos e credenciais com OCR funciona e você revisa cada caixa. Suas próprias palavras e dados pessoais ainda não estão prontos. Carregar, marcar, cobrir com caixa sólida e exportar funcionam hoje."
+      "status": "Em desenvolvimento: encontrar segredos e credenciais com OCR funciona e você revisa cada caixa. Suas próprias palavras e dados pessoais ainda não estão prontos. Carregar, marcar, cobrir com caixa sólida ou barra de rótulo e exportar funcionam hoje."
     },
     "glance": {
       "title": "Em resumo",
@@ -169,13 +173,13 @@
       },
       "cover": {
         "title": "Cobrir",
-        "summary": "Uma caixa sólida substitui os pixels originais.",
-        "detail": "Cada região marcada recebe uma caixa opaca que sobrescreve os pixels embaixo dela. A caixa sólida é a única cobertura hoje."
+        "summary": "Uma caixa sólida ou uma barra de rótulo substitui os pixels originais.",
+        "detail": "Cada região marcada recebe uma caixa opaca que sobrescreve os pixels embaixo dela. Você pode usar uma caixa sólida ou uma barra de rótulo com o seu texto."
       },
       "export": {
         "title": "Exportar",
         "summary": "Salve um PNG, JPG ou WebP limpo no tamanho original.",
-        "detail": "A exportação escreve as caixas sólidas nos pixels e salva o arquivo na resolução original, com o nome name-redacted.ext. Os metadados da imagem original não são levados."
+        "detail": "A exportação escreve as coberturas, e o texto do rótulo, nos pixels e salva o arquivo na resolução original, com o nome name-redacted.ext. Os metadados da imagem original não são levados."
       }
     },
     "covers": {
@@ -232,7 +236,7 @@
       },
       "recover": {
         "q": "Desfoque é o mesmo que redação?",
-        "a": "Não. Desfoque e pixelização às vezes podem ser revertidos; uma caixa sólida remove os pixels. O shotmask só oferece a caixa sólida."
+        "a": "Não. Desfoque e pixelização às vezes podem ser revertidos; uma caixa sólida remove os pixels. O shotmask só oferece coberturas opacas: a caixa sólida e a barra de rótulo."
       },
       "open": {
         "q": "É open source?",

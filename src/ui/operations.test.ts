@@ -10,6 +10,7 @@ import {
   DEFAULT_COVER,
   deleteOperation,
   hitTestHandle,
+  labelCover,
   moveOperation,
   moveRegionBy,
   NUDGE_WINDOW_MS,
@@ -302,5 +303,47 @@ describe("covers", () => {
   it("does nothing when every region already has that cover", () => {
     const state = setAllCovers(twoRegions(), DEFAULT_COVER);
     expect(setAllCovers(state, DEFAULT_COVER)).toBe(state);
+  });
+
+  describe("label bars", () => {
+    it("holds a colour and text next to solid covers", () => {
+      const state = addOperation(
+        createOperationsState(),
+        region,
+        labelCover("#ffffff", "API KEY"),
+      );
+      expect(state.operations[0]?.cover).toEqual({
+        type: "label",
+        color: "#ffffff",
+        text: "API KEY",
+      });
+    });
+
+    it("changes a solid cover to a label bar and back, undoably", () => {
+      const solid = twoRegions();
+      const labelled = setCover(solid, 1, labelCover("#000000", "REDACTED"));
+      expect(labelled.operations[0]?.cover.type).toBe("label");
+      expect(setCover(labelled, 1, DEFAULT_COVER).operations[0]?.cover).toEqual(
+        DEFAULT_COVER,
+      );
+      expect(undo(labelled).operations).toEqual(solid.operations);
+    });
+
+    it("treats a change of text, or of type with the same colour, as a change", () => {
+      const state = setCover(twoRegions(), 1, labelCover("#000000", "A"));
+      expect(setCover(state, 1, labelCover("#000000", "A"))).toBe(state);
+      expect(setCover(state, 1, labelCover("#000000", "B"))).not.toBe(state);
+      expect(setCover(state, 1, DEFAULT_COVER)).not.toBe(state);
+    });
+
+    it("applies one label bar to every region as a single undo step", () => {
+      const before = twoRegions();
+      const after = setAllCovers(before, labelCover("#336699", "SECRET"));
+      expect(after.operations.map((operation) => operation.cover)).toEqual([
+        labelCover("#336699", "SECRET"),
+        labelCover("#336699", "SECRET"),
+      ]);
+      expect(undo(after).operations).toEqual(before.operations);
+    });
   });
 });
