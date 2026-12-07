@@ -120,6 +120,7 @@ export async function recognizeImage(
   });
   try {
     await abortable(previous, signal);
+    signal?.throwIfAborted();
   } catch (error) {
     // Give up our turn only once the one ahead of us is done.
     void previous.then(release);
@@ -149,6 +150,7 @@ export async function recognizeImage(
     return await Promise.race([running, aborted]);
   } finally {
     signal?.removeEventListener("abort", onAbort);
-    report = undefined;
+    // A call queued behind this one may already have installed its own callback.
+    if (report === onProgress) report = undefined;
   }
 }
