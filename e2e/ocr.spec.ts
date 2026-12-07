@@ -128,7 +128,7 @@ test.describe("OCR worker", () => {
     expect(seen.problems).toEqual([]);
   });
 
-  test("aborting while the worker loads leaves one worker and no page error", async ({
+  test("aborting once the worker has started loading leaves one worker and no page error", async ({
     page,
   }) => {
     const seen = watch(page);
@@ -137,9 +137,9 @@ test.describe("OCR worker", () => {
       (b64) =>
         (
           window as unknown as {
-            runOcrAborted: (b: string, ms: number) => Promise<string>;
+            runOcrAborted: (b: string, phase: "loading") => Promise<string>;
           }
-        ).runOcrAborted(b64, 50),
+        ).runOcrAborted(b64, "loading"),
       base64,
     );
     expect(outcome).toBe("AbortError");
@@ -170,15 +170,20 @@ test.describe("OCR worker", () => {
       (b64) =>
         (
           window as unknown as {
-            runOcrAborted: (b: string, ms: number) => Promise<string>;
+            runOcrAborted: (b: string, phase: "recognizing") => Promise<string>;
           }
-        ).runOcrAborted(b64, 20),
+        ).runOcrAborted(b64, "recognizing"),
       base64,
     );
     expect(outcome).toBe("AbortError");
 
     const result = await runOcr(page);
     expect(result.text).toContain("password=hunter2");
+    // The aborted worker was terminated, so the next call fetched a second one.
+    const workers = seen.requests.filter((r) =>
+      new URL(r.url).pathname.endsWith("/worker.min.js"),
+    );
+    expect(workers).toHaveLength(2);
     expect(seen.pageErrors).toEqual([]);
   });
 });

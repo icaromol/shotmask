@@ -5,8 +5,12 @@ import type { OcrResult } from "../ocr/types";
 declare global {
   interface Window {
     runOcr: (pngBase64: string) => Promise<OcrResult>;
-    // Aborts after `afterMs` and returns the name of the error the call rejected with.
-    runOcrAborted: (pngBase64: string, afterMs: number) => Promise<string>;
+    // Aborts as soon as the first progress event of `phase` arrives and returns the name of
+    // the error the call rejected with, so the abort lands inside that phase every time.
+    runOcrAborted: (
+      pngBase64: string,
+      phase: "loading" | "recognizing",
+    ) => Promise<string>;
   }
 }
 
@@ -20,12 +24,16 @@ window.runOcr = async (pngBase64) => {
   return recognize(await decode(pngBase64));
 };
 
-window.runOcrAborted = async (pngBase64, afterMs) => {
+window.runOcrAborted = async (pngBase64, phase) => {
   const { recognize } = await import("../ocr/recognize");
   const controller = new AbortController();
-  setTimeout(() => controller.abort(), afterMs);
   try {
-    await recognize(await decode(pngBase64), { signal: controller.signal });
+    await recognize(await decode(pngBase64), {
+      signal: controller.signal,
+      onProgress: (progress) => {
+        if (progress.phase === phase) controller.abort();
+      },
+    });
     return "resolved";
   } catch (error) {
     return error instanceof Error ? error.name : String(error);
