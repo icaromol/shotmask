@@ -171,9 +171,13 @@ function deleteSelected() {
 
 const NON_TEXT_INPUTS = new Set(["radio", "checkbox", "color"]);
 
-function isEditable(target: EventTarget | null): boolean {
+function isEditable(target: EventTarget | null, narrow = false): boolean {
   if (!(target instanceof HTMLElement)) return false;
-  if (target instanceof HTMLInputElement && NON_TEXT_INPUTS.has(target.type)) {
+  if (
+    narrow &&
+    target instanceof HTMLInputElement &&
+    NON_TEXT_INPUTS.has(target.type)
+  ) {
     return false;
   }
   return (
@@ -185,9 +189,10 @@ function isEditable(target: EventTarget | null): boolean {
 }
 
 function onKeydown(event: KeyboardEvent) {
-  if (!image.value || isEditable(event.target)) return;
+  if (!image.value) return;
   const modifier = event.ctrlKey || event.metaKey;
   if (modifier && event.key.toLowerCase() === "z") {
+    if (isEditable(event.target, true)) return;
     event.preventDefault();
     if (event.shiftKey) doRedo();
     else doUndo();
@@ -196,7 +201,8 @@ function onKeydown(event: KeyboardEvent) {
   if (
     !modifier &&
     (event.key === "Delete" || event.key === "Backspace") &&
-    selectedId.value !== null
+    selectedId.value !== null &&
+    !isEditable(event.target)
   ) {
     event.preventDefault();
     deleteSelected();

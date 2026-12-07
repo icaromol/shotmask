@@ -122,6 +122,38 @@ test("a new region takes the colour in use, and the panel follows the selected r
   await expect(page.getByRole("radio", { name: "White" })).toBeChecked();
 });
 
+test("Delete and Backspace on a focused radio do not delete the region", async ({
+  page,
+}) => {
+  await addRegion(page);
+  const white = page.getByRole("radio", { name: "White" });
+  await white.check();
+  await white.focus();
+  await page.keyboard.press("Backspace");
+  await page.keyboard.press("Delete");
+  await expect(page.locator(".count")).toHaveText("Regions: 1");
+});
+
+test("Custom stays selected when the custom colour equals black or white", async ({
+  page,
+}) => {
+  await addRegion(page);
+  const customRadio = page.getByRole("radio", { name: "Custom" });
+  const black = page.getByRole("radio", { name: "Black" });
+  const whiteRadio = page.getByRole("radio", { name: "White" });
+
+  await page.getByLabel("Custom colour").fill("#000000");
+  await expect(customRadio).toBeChecked();
+  await expect(black).not.toBeChecked();
+
+  await whiteRadio.check();
+  await expect(customRadio).not.toBeChecked();
+  await customRadio.check();
+  await expect(customRadio).toBeChecked();
+  await expect(black).not.toBeChecked();
+  await expect(whiteRadio).not.toBeChecked();
+});
+
 test("applies the colour to all regions as one undo step", async ({ page }) => {
   await addRegion(page);
   await page.getByRole("radio", { name: "White" }).check();

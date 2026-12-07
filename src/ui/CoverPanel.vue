@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { ref, watch } from "vue";
 import { useTranslation } from "../i18n";
 import { BLACK, WHITE } from "./operations";
 
@@ -19,20 +19,37 @@ const custom = ref("#2563eb");
 const COLORS = { black: BLACK, white: WHITE } as const;
 const presets = ["black", "white"] as const;
 
-const choice = computed(
-  () => presets.find((preset) => COLORS[preset] === props.color) ?? "custom",
-);
+type Choice = (typeof presets)[number] | "custom";
+
+function choiceOf(color: string): Choice {
+  return presets.find((preset) => COLORS[preset] === color) ?? "custom";
+}
+
+// Explicit, because a custom colour can equal black or white and must still show as Custom.
+const choice = ref<Choice>(choiceOf(props.color));
 
 watch(
   () => props.color,
   (color) => {
+    if (choice.value === "custom" && color === custom.value) return;
+    choice.value = choiceOf(color);
     if (choice.value === "custom") custom.value = color;
   },
 );
 
+function choosePreset(preset: (typeof presets)[number]) {
+  choice.value = preset;
+  emit("choose", COLORS[preset]);
+}
+
+function chooseCustom() {
+  choice.value = "custom";
+  emit("choose", custom.value);
+}
+
 function pickCustom(event: Event) {
   custom.value = (event.target as HTMLInputElement).value;
-  emit("choose", custom.value);
+  chooseCustom();
 }
 </script>
 
@@ -50,7 +67,7 @@ function pickCustom(event: Event) {
           type="radio"
           name="cover-color"
           :checked="choice === preset"
-          @change="emit('choose', COLORS[preset])"
+          @change="choosePreset(preset)"
         />
         <span class="swatch" :style="{ background: COLORS[preset] }" aria-hidden="true"></span>
         {{ t(`cover.${preset}`) }}
@@ -61,7 +78,7 @@ function pickCustom(event: Event) {
             type="radio"
             name="cover-color"
             :checked="choice === 'custom'"
-            @change="emit('choose', custom)"
+            @change="chooseCustom"
           />
           {{ t("cover.custom") }}
         </label>
