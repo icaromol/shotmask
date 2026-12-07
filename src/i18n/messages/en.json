@@ -45,6 +45,48 @@
     "delete": "Delete region",
     "count": "Regions: {count}"
   },
+  "detect": {
+    "title": "Detection",
+    "hint": "Reads the text in the image on your device and looks for passwords, API keys, tokens and other credentials. The first run loads the text recognition model from this site, a few MB. Detection can miss text, so look at the whole image.",
+    "language": "Text written in",
+    "languages": {
+      "eng": "English",
+      "por": "Portuguese",
+      "both": "English and Portuguese"
+    },
+    "find": "Find sensitive text",
+    "cancel": "Cancel",
+    "loading": "Loading the text recognition model…",
+    "recognizing": "Reading the text in the image…",
+    "cancelled": "Detection cancelled. You can still mark regions by hand.",
+    "found": "Possible secrets found: {count}. Review each box before anything is covered.",
+    "none": "No secrets found. Detection can miss things, so look at the whole image and mark anything else by hand.",
+    "error": "Detection did not work. Check your connection to this site and try again. You can still mark regions by hand."
+  },
+  "review": {
+    "title": "Proposed boxes",
+    "count": "Waiting for review: {count}",
+    "hint": "These boxes are only proposals: nothing is covered until you accept one. An accepted box becomes a region you can move, resize and delete.",
+    "accept": "Accept",
+    "dismiss": "Dismiss",
+    "acceptBox": "Accept box {index}, {category}",
+    "dismissBox": "Dismiss box {index}, {category}",
+    "acceptAll": "Accept all",
+    "dismissAll": "Dismiss all",
+    "accepted": "Box accepted and now a region. Waiting for review: {count}.",
+    "dismissed": "Box dismissed. Waiting for review: {count}.",
+    "acceptedAll": "Boxes accepted and now regions: {count}.",
+    "dismissedAll": "Boxes dismissed: {count}."
+  },
+  "category": {
+    "apiKey": "API key or token",
+    "highEntropy": "High-entropy string",
+    "password": "Password",
+    "jwt": "JWT",
+    "privateKey": "Private key",
+    "connectionString": "Connection string",
+    "card": "Card number"
+  },
   "export": {
     "title": "Export",
     "format": "Format",
@@ -57,13 +99,15 @@
     "button": "Download image",
     "working": "Preparing the download…",
     "nothingCovered": "No regions are marked, so nothing was covered in this image.",
-    "error": "The image could not be exported. Try another format."
+    "error": "The image could not be exported. Try another format.",
+    "pending": "Boxes waiting for review: {count}. Accept or dismiss each one before downloading.",
+    "detecting": "Detection is still running. Wait for it to finish, or cancel it, before downloading."
   },
   "landing": {
     "hero": {
       "title": "Hide secrets in screenshots, on your device",
       "lede": "Load a screenshot, mark the passwords, keys and personal details that must disappear, cover each one with a solid box and export a clean image at its original size.",
-      "status": "In development: automatic detection is not ready. Loading, marking, solid covers and export work today."
+      "status": "In development: finding secrets and credentials with OCR works and you review every box. Your own words and personal data are not ready yet. Loading, marking, solid covers and export work today."
     },
     "glance": {
       "title": "At a glance",
@@ -88,7 +132,7 @@
     "useCases": {
       "title": "What people hide",
       "intro": "The parts of a screenshot that should never leave your team:",
-      "manualNote": "Every region below is marked by hand today.",
+      "manualNote": "Passwords, keys and tokens can be found for you. Everything else you mark by hand today.",
       "token": {
         "title": "An API key in a bug report",
         "body": "A stack trace or a request log with a live token. Mark the value and cover it before the report goes into the tracker."
@@ -120,8 +164,8 @@
       },
       "find": {
         "title": "Find",
-        "summary": "You mark each region by hand today; automatic detection is not ready.",
-        "detail": "Drag on the image to draw a region, then move or resize it. The rules for API keys, tokens, high-entropy strings, password lines, JWTs, private keys, connection strings and card numbers (Luhn) are written and tested, but the OCR and review screen that would turn them into marks do not exist yet."
+        "summary": "OCR finds passwords, keys and tokens; you review every box.",
+        "detail": "Choose Find sensitive text once an image is open. The OCR runs on your device and loads on demand, a few MB from this site. Rules look for API keys and tokens, high-entropy strings, password lines, JWTs, private keys, connection strings and card numbers (Luhn). Each match is a box you accept or dismiss, and nothing is covered until you accept it. OCR can miss text, so draw a region by hand over anything else. Searching for your own words and for personal data such as e-mail addresses is not built yet."
       },
       "cover": {
         "title": "Cover",
@@ -184,7 +228,7 @@
       },
       "ready": {
         "q": "Is it ready?",
-        "a": "Not fully: manual redaction works end to end today. Automatic detection is still in progress."
+        "a": "Not fully: finding secrets with OCR, marking by hand, solid covers and export work today. Searching for your own words and personal data is still in progress."
       },
       "recover": {
         "q": "Is blur the same as redaction?",

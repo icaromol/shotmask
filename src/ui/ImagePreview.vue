@@ -15,11 +15,14 @@ import {
   regionFromPoints,
   resizeRegionFromHandle,
 } from "./operations";
+import type { Proposal } from "./proposals";
 
 const props = defineProps<{
   bitmap: ImageBitmap;
   operations: Operation[];
   selectedId: number | null;
+  proposals: Proposal[];
+  activeProposalId: number | null;
 }>();
 
 const emit = defineEmits<{
@@ -305,6 +308,40 @@ function drawRegion(
   }
 }
 
+// Pending boxes are not covered yet: amber with a dark dashed edge and a number, unlike the
+// cyan outline of a region that is.
+function drawProposal(
+  context: CanvasRenderingContext2D,
+  region: Region,
+  number: number,
+  active: boolean,
+  width: number,
+) {
+  const lineWidth = Math.max(1, Math.round(width / 300)) * (active ? 2 : 1);
+  context.fillStyle = active
+    ? "rgba(255, 179, 0, 0.5)"
+    : "rgba(255, 179, 0, 0.28)";
+  context.fillRect(region.x, region.y, region.width, region.height);
+  context.lineWidth = lineWidth;
+  context.strokeStyle = "#ffb300";
+  context.strokeRect(region.x, region.y, region.width, region.height);
+  context.strokeStyle = "#000000";
+  context.setLineDash([6, 4]);
+  context.strokeRect(region.x, region.y, region.width, region.height);
+  context.setLineDash([]);
+
+  const size = Math.max(12, Math.round(width / 60));
+  context.font = `bold ${size}px system-ui, sans-serif`;
+  context.textBaseline = "middle";
+  const text = String(number);
+  const badgeWidth = context.measureText(text).width + size * 0.6;
+  const top = Math.max(0, region.y - size);
+  context.fillStyle = "#ffb300";
+  context.fillRect(region.x, top, badgeWidth, size);
+  context.fillStyle = "#000000";
+  context.fillText(text, region.x + size * 0.3, top + size / 2);
+}
+
 function draw() {
   const element = canvas.value;
   if (!element) return;
@@ -330,6 +367,15 @@ function draw() {
       false,
     );
   }
+  props.proposals.forEach((proposal, index) => {
+    drawProposal(
+      context,
+      proposal.region,
+      index + 1,
+      proposal.id === props.activeProposalId,
+      element.width,
+    );
+  });
   if (active?.id === null) {
     drawRegion(context, active.region, true, element.width, true);
   }

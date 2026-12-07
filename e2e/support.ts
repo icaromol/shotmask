@@ -11,11 +11,32 @@ export const canvasLabel = {
   "pt-BR": "Imagem para marcar regiões",
 };
 
-export async function loadViaPicker(page: Page, name = "sample.png") {
+// Text on white with a fake password line and a fake e-mail address (make-ocr-fixture.ts).
+export const ocrPng = readFileSync(
+  fileURLToPath(new URL("./fixtures/ocr-sample.png", import.meta.url)),
+);
+
+export async function loadViaPicker(
+  page: Page,
+  name = "sample.png",
+  buffer = png,
+) {
   await page.setInputFiles('input[type="file"]', {
     name,
     mimeType: "image/png",
-    buffer: png,
+    buffer,
+  });
+}
+
+// The first run loads the OCR model, so it gets a long timeout.
+export async function findSecrets(page: Page) {
+  await page
+    .getByRole("button", {
+      name: /Find sensitive text|Encontrar texto sensível/,
+    })
+    .click();
+  await expect(page.getByTestId("proposal-count")).toBeVisible({
+    timeout: 90_000,
   });
 }
 
@@ -51,6 +72,7 @@ export async function pastePng(page: Page, name = "sample.png") {
 export async function drawRegion(page: Page, label = canvasLabel.en) {
   const canvas = page.getByLabel(label);
   await expect(canvas).toBeVisible();
+  await canvas.scrollIntoViewIfNeeded();
   const box = await canvas.boundingBox();
   if (!box) throw new Error("The image canvas has no box");
   await page.mouse.move(box.x + 10, box.y + 10);

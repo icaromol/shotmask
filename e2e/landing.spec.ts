@@ -10,7 +10,9 @@ test("the landing shows the hero and translates to pt-BR", async ({ page }) => {
     }),
   ).toBeVisible();
   await expect(
-    page.getByText("In development: automatic detection is not ready"),
+    page.getByText(
+      "In development: finding secrets and credentials with OCR works",
+    ),
   ).toBeVisible();
   await expect(
     page.getByRole("heading", { level: 2, name: "What people hide" }),
@@ -29,7 +31,7 @@ test("the landing shows the hero and translates to pt-BR", async ({ page }) => {
   ).toBeVisible();
   await expect(
     page.getByText(
-      "Em desenvolvimento: a detecção automática ainda não está pronta",
+      "Em desenvolvimento: encontrar segredos e credenciais com OCR funciona",
     ),
   ).toBeVisible();
   await expect(

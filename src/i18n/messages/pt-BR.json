@@ -45,6 +45,48 @@
     "delete": "Apagar região",
     "count": "Regiões: {count}"
   },
+  "detect": {
+    "title": "Detecção",
+    "hint": "Lê o texto da imagem no seu dispositivo e procura senhas, chaves de API, tokens e outras credenciais. Na primeira vez, carrega o modelo de reconhecimento de texto deste site, alguns MB. A detecção pode deixar texto passar, então olhe a imagem inteira.",
+    "language": "Texto escrito em",
+    "languages": {
+      "eng": "Inglês",
+      "por": "Português",
+      "both": "Inglês e português"
+    },
+    "find": "Encontrar texto sensível",
+    "cancel": "Cancelar",
+    "loading": "Carregando o modelo de reconhecimento de texto…",
+    "recognizing": "Lendo o texto da imagem…",
+    "cancelled": "Detecção cancelada. Você ainda pode marcar regiões à mão.",
+    "found": "Possíveis segredos encontrados: {count}. Revise cada caixa antes de cobrir qualquer coisa.",
+    "none": "Nenhum segredo encontrado. A detecção pode deixar coisas passar, então olhe a imagem inteira e marque o resto à mão.",
+    "error": "A detecção não funcionou. Verifique sua conexão com este site e tente de novo. Você ainda pode marcar regiões à mão."
+  },
+  "review": {
+    "title": "Caixas propostas",
+    "count": "Aguardando revisão: {count}",
+    "hint": "Estas caixas são só propostas: nada é coberto até você aceitar uma. Uma caixa aceita vira uma região que você pode mover, redimensionar e excluir.",
+    "accept": "Aceitar",
+    "dismiss": "Descartar",
+    "acceptBox": "Aceitar caixa {index}, {category}",
+    "dismissBox": "Descartar caixa {index}, {category}",
+    "acceptAll": "Aceitar todas",
+    "dismissAll": "Descartar todas",
+    "accepted": "Caixa aceita, agora é uma região. Aguardando revisão: {count}.",
+    "dismissed": "Caixa descartada. Aguardando revisão: {count}.",
+    "acceptedAll": "Caixas aceitas, agora são regiões: {count}.",
+    "dismissedAll": "Caixas descartadas: {count}."
+  },
+  "category": {
+    "apiKey": "Chave de API ou token",
+    "highEntropy": "String de alta entropia",
+    "password": "Senha",
+    "jwt": "JWT",
+    "privateKey": "Chave privada",
+    "connectionString": "Connection string",
+    "card": "Número de cartão"
+  },
   "export": {
     "title": "Exportar",
     "format": "Formato",
@@ -57,13 +99,15 @@
     "button": "Baixar imagem",
     "working": "Preparando o download…",
     "nothingCovered": "Nenhuma região está marcada, então nada foi coberto nesta imagem.",
-    "error": "Não foi possível exportar a imagem. Tente outro formato."
+    "error": "Não foi possível exportar a imagem. Tente outro formato.",
+    "pending": "Caixas aguardando revisão: {count}. Aceite ou descarte cada uma antes de baixar.",
+    "detecting": "A detecção ainda está rodando. Espere terminar, ou cancele, antes de baixar."
   },
   "landing": {
     "hero": {
       "title": "Esconda segredos em capturas de tela, no seu dispositivo",
       "lede": "Carregue uma captura de tela, marque as senhas, chaves e dados pessoais que precisam sumir, cubra cada um com uma caixa sólida e exporte uma imagem limpa no tamanho original.",
-      "status": "Em desenvolvimento: a detecção automática ainda não está pronta. Carregar, marcar, cobrir com caixa sólida e exportar funcionam hoje."
+      "status": "Em desenvolvimento: encontrar segredos e credenciais com OCR funciona e você revisa cada caixa. Suas próprias palavras e dados pessoais ainda não estão prontos. Carregar, marcar, cobrir com caixa sólida e exportar funcionam hoje."
     },
     "glance": {
       "title": "Em resumo",
@@ -88,7 +132,7 @@
     "useCases": {
       "title": "O que as pessoas escondem",
       "intro": "As partes de uma captura de tela que nunca deveriam sair da sua equipe:",
-      "manualNote": "Cada região abaixo é marcada à mão hoje.",
+      "manualNote": "Senhas, chaves e tokens podem ser encontrados para você. O resto você marca à mão hoje.",
       "token": {
         "title": "Uma chave de API num relatório de bug",
         "body": "Um stack trace ou um log de requisição com um token válido. Marque o valor e cubra antes de anexar o relatório ao sistema."
@@ -120,8 +164,8 @@
       },
       "find": {
         "title": "Encontrar",
-        "summary": "Você marca cada região à mão hoje; a detecção automática ainda não está pronta.",
-        "detail": "Arraste sobre a imagem para desenhar uma região, depois mova ou redimensione. As regras para chaves de API, tokens, strings de alta entropia, linhas de senha, JWTs, chaves privadas, connection strings e números de cartão (Luhn) estão escritas e testadas, mas o OCR e a tela de revisão que transformariam essas regras em marcações ainda não existem."
+        "summary": "O OCR encontra senhas, chaves e tokens; você revisa cada caixa.",
+        "detail": "Escolha Encontrar texto sensível com uma imagem aberta. O OCR roda no seu dispositivo e carrega sob demanda, alguns MB deste site. As regras procuram chaves de API e tokens, strings de alta entropia, linhas de senha, JWTs, chaves privadas, connection strings e números de cartão (Luhn). Cada ocorrência vira uma caixa que você aceita ou descarta, e nada é coberto até você aceitar. O OCR pode deixar texto passar, então desenhe uma região à mão sobre o resto. Procurar suas próprias palavras e dados pessoais, como e-mails, ainda não foi construído."
       },
       "cover": {
         "title": "Cobrir",
@@ -184,7 +228,7 @@
       },
       "ready": {
         "q": "Ele está pronto?",
-        "a": "Não por completo: a redação manual funciona de ponta a ponta hoje. A detecção automática ainda está em andamento."
+        "a": "Não por completo: encontrar segredos com OCR, marcar à mão, cobrir com caixa sólida e exportar funcionam hoje. Procurar suas próprias palavras e dados pessoais ainda está em andamento."
       },
       "recover": {
         "q": "Desfoque é o mesmo que redação?",

@@ -1,6 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { canvasLabel, drawRegion, loadViaPicker } from "./support";
+import {
+  canvasLabel,
+  drawRegion,
+  findSecrets,
+  loadViaPicker,
+  ocrPng,
+} from "./support";
 
 async function expectNoSeriousViolations(page: Page) {
   const results = await new AxeBuilder({ page }).analyze();
@@ -35,6 +41,19 @@ for (const locale of locales) {
         await loadViaPicker(page);
         await drawRegion(page, canvasLabel[locale]);
         await expect(page.locator(".count")).not.toHaveText(/\b0$/);
+        await expectNoSeriousViolations(page);
+      });
+
+      test("the editor with proposed boxes has no serious or critical violations", async ({
+        page,
+      }) => {
+        test.setTimeout(150_000);
+        await page.goto("/");
+        await expect(page.locator("html")).toHaveAttribute("lang", locale);
+        await loadViaPicker(page, "ocr-sample.png", ocrPng);
+        await expectNoSeriousViolations(page);
+        await findSecrets(page);
+        await expect(page.locator(".proposals li")).toHaveCount(1);
         await expectNoSeriousViolations(page);
       });
     });

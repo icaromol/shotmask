@@ -12,6 +12,8 @@ const props = defineProps<{
   bitmap: ImageBitmap;
   name: string;
   operations: Operation[];
+  pending: number;
+  detecting: boolean;
 }>();
 
 const { t } = useTranslation();
@@ -29,7 +31,11 @@ const formatLabels: Record<ExportFormat, "export.formats.png" | "export.formats.
 
 const needsConfirmation = computed(() => props.operations.length > 0);
 const canExport = computed(
-  () => !exporting.value && (!needsConfirmation.value || confirmed.value),
+  () =>
+    !exporting.value &&
+    props.pending === 0 &&
+    !props.detecting &&
+    (!needsConfirmation.value || confirmed.value),
 );
 
 watch(
@@ -81,7 +87,13 @@ async function runExport() {
         {{ exporting ? t("export.working") : t("export.button") }}
       </button>
     </div>
-    <label v-if="needsConfirmation" class="confirm">
+    <p v-if="detecting" class="notice" role="status">
+      {{ t("export.detecting") }}
+    </p>
+    <p v-else-if="pending > 0" class="notice" role="status">
+      {{ t("export.pending", { count: pending }) }}
+    </p>
+    <label v-else-if="needsConfirmation" class="confirm">
       <input v-model="confirmed" type="checkbox" />
       <span>{{ t("export.confirm") }}</span>
     </label>

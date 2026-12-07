@@ -44,12 +44,17 @@
     {
       "name": "Initial JS",
       "path": "dist/assets/index-*.js",
-      "limit": "47.5 kB"
+      "limit": "49.7 kB"
     },
     {
       "name": "All JS",
       "path": "dist/assets/*.js",
       "limit": "195 kB"
+    },
+    {
+      "name": "OCR engine, Tesseract.js client (on demand)",
+      "path": "dist/assets/ocr/engine-*.js",
+      "limit": "8 kB"
     },
     {
       "name": "OCR worker (on demand)",
