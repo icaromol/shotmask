@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/icaromol/shotmask/compare/v0.5.0...v0.6.0) (2026-12-07)
+
+
+### Features
+
+* **ui:** mirror the Blur My Image editor shell ([#19](https://github.com/icaromol/shotmask/issues/19)) ([820d637](https://github.com/icaromol/shotmask/commit/820d63739ddea41a8c8849031e75c0e9d8f8c32e))
+
 ## [0.5.0](https://github.com/icaromol/shotmask/compare/v0.4.0...v0.5.0) (2026-12-06)
 
 
