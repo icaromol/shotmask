@@ -164,6 +164,105 @@ const positives: [string, string, string, PersonalCategory, string][] = [
     "iban",
     "iban",
   ],
+  [
+    "email with an accented local part",
+    "joão@x.com",
+    "joão@x.com",
+    "email",
+    "email",
+  ],
+  [
+    "email after an accented word",
+    "Olá joão.silva@example.com.br",
+    "joão.silva@example.com.br",
+    "email",
+    "email",
+  ],
+  [
+    "phone US with 1 prefix",
+    "Tel: 1-202-555-0143",
+    "1-202-555-0143",
+    "phone",
+    "phone-nanp",
+  ],
+  [
+    "phone US toll free",
+    "1-800-555-0199",
+    "1-800-555-0199",
+    "phone",
+    "phone-nanp",
+  ],
+  [
+    "phone US with spaces",
+    "call 202 555 0143 now",
+    "202 555 0143",
+    "phone",
+    "phone-nanp",
+  ],
+  [
+    "phone US 1 prefix and parentheses",
+    "1 (202) 555-0143",
+    "1 (202) 555-0143",
+    "phone",
+    "phone-nanp-parentheses",
+  ],
+  [
+    "phone BR with a spaced 9",
+    "(11) 9 1234-5678",
+    "(11) 9 1234-5678",
+    "phone",
+    "phone-br-parentheses",
+  ],
+  [
+    "phone BR international with a spaced 9",
+    "+55 11 9 1234-5678",
+    "+55 11 9 1234-5678",
+    "phone",
+    "phone-international",
+  ],
+  [
+    "phone BR spaced with a spaced 9",
+    "cel 11 9 1234-5678",
+    "11 9 1234-5678",
+    "phone",
+    "phone-br-spaced",
+  ],
+  [
+    "phone BR followed by a count",
+    "+55 11 91234-5678 12 items",
+    "+55 11 91234-5678",
+    "phone",
+    "phone-international",
+  ],
+  [
+    "phone US followed by a year",
+    "+1 202 555 0143 2024",
+    "+1 202 555 0143",
+    "phone",
+    "phone-international",
+  ],
+  [
+    "phone FR in pairs",
+    "+33 1 23 45 67 89",
+    "+33 1 23 45 67 89",
+    "phone",
+    "phone-international",
+  ],
+  ["ipv6 after a label", "IPv6:2001:db8::1", "2001:db8::1", "ip", "ipv6"],
+  [
+    "ipv6 after a label and a space",
+    "IPv6: 2001:db8::1",
+    "2001:db8::1",
+    "ip",
+    "ipv6",
+  ],
+  [
+    "iban RU",
+    "RU02 0445 2560 0407 0281 0412 3456 7890 1",
+    "RU02 0445 2560 0407 0281 0412 3456 7890 1",
+    "iban",
+    "iban",
+  ],
   ["ipv4", "host 192.168.10.25 up", "192.168.10.25", "ip", "ipv4"],
   ["ipv4 with port", "10.0.0.1:8080", "10.0.0.1", "ip", "ipv4"],
   ["ipv4 before a full stop", "from 203.0.113.7.", "203.0.113.7", "ip", "ipv4"],
@@ -202,7 +301,12 @@ describe("detectPersonal true positives", () => {
 });
 
 const negatives: [string, string][] = [
+  ["image file name", "icon@2x.png and logo@3x.JPG"],
+  ["image file name with a path", "assets/icon@2x.webp"],
   ["address without a domain dot", "user@localhost"],
+  ["phone-like date after a plus", "+2024-01-15"],
+  ["a word ending in two colons", "Add:: and Fade:: and Face::"],
+  ["ipv6 with no digit", "dead::beef"],
   ["a mention", "thanks @jane for the review"],
   ["short top-level domain", "foo@bar.c"],
   ["digit top-level domain", "x@1.2.3"],
@@ -276,6 +380,12 @@ describe("detectPersonal", () => {
 
   it("does not read a phone number out of a longer international one", () => {
     expect(found("+55 (11) 91234-5678")).toHaveLength(1);
+  });
+
+  it("stays fast on a very long digit run", () => {
+    const start = performance.now();
+    detectPersonal(`+${"1".repeat(50_000)} ${"a1:".repeat(20_000)}`);
+    expect(performance.now() - start).toBeLessThan(1000);
   });
 
   it("keeps a document number out of the phone rules", () => {

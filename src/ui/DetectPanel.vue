@@ -77,9 +77,10 @@ const status = computed(() => {
       return t("detect.cancelled");
     case "done":
       if (foundCount.value === 0) return t("detect.none");
-      return resultCount.value > 0
-        ? t("detect.found", { count: resultCount.value })
-        : t("detect.covered");
+      if (resultCount.value === 0) return t("detect.covered");
+      return props.proposals.length > 0
+        ? t("detect.found", { count: props.proposals.length })
+        : t("detect.reviewed");
     default:
       return "";
   }

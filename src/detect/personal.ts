@@ -60,7 +60,7 @@ const IBAN_LENGTHS = new Map(
     "EE20 EG29 ES24 FI18 FO18 FR27 GB22 GE22 GI23 GL18 GR27 GT28 HR21 HU28 IE22 IL23 IQ23 IS26 " +
     "IT27 JO30 KW30 KZ20 LB28 LC32 LI21 LT20 LU20 LV21 LY25 MC27 MD24 ME22 MK19 MR27 MT31 MU30 " +
     "NL18 NO15 PK24 PL28 PS29 PT25 QA29 RO24 RS22 SA24 SC31 SE24 SI19 SK24 SM27 ST25 SV28 TL23 " +
-    "TN24 TR26 UA29 VA22 VG24 XK20"
+    "TN24 TR26 UA29 VA22 VG24 XK20 RU33 BI27 DJ27 FK18 MN20 NI28 OM23 SD18 SO23 YE30"
   )
     .split(" ")
     .map((entry) => [entry.slice(0, 2), Number(entry.slice(2))]),
@@ -87,42 +87,72 @@ function trimToIban(value: string): string | null {
   return null;
 }
 
-// E.164: at most 15 digits, country code included. Trailing groups (a date, a port) are cut off.
+// E.164 allows 15 digits. The two countries below have a fixed length, so a trailing number
+// (a year, a count) is cut off; elsewhere a group of a different width after 10 digits is.
+const PHONE_MAX_DIGITS: Record<string, number> = { "1": 11, "55": 13 };
+
 function trimToPhone(value: string): string | null {
-  let phone = value;
-  while (digitsOf(phone).length > 15) {
-    const cut = phone.search(/[ .-]\(?\d+\)?$/);
-    if (cut < 0) return null;
-    phone = phone.slice(0, cut);
+  if (/^\+\d{4}-\d{1,2}-\d{1,2}/.test(value)) return null;
+  const tokens = value.match(/^\+\d+|[ .-]?\(\d+\)|[ .-]\d+/g) ?? [];
+  const head = digitsOf(tokens[0] ?? "");
+  const cap =
+    PHONE_MAX_DIGITS[head.slice(0, 2)] ??
+    PHONE_MAX_DIGITS[head.slice(0, 1)] ??
+    15;
+  let digits = head.length;
+  let width = 0;
+  let end = tokens[0]?.length ?? 0;
+  for (const token of tokens.slice(1)) {
+    const size = digitsOf(token).length;
+    if (
+      digits + size > cap ||
+      (digits >= 10 && width !== 0 && size !== width)
+    ) {
+      break;
+    }
+    digits += size;
+    width = size;
+    end += token.length;
   }
-  return digitsOf(phone).length >= 8 ? phone : null;
+  return digits >= 8 && digits <= cap ? value.slice(0, end) : null;
 }
 
-// WHATWG URL parser accepts exactly the IPv6 literals that RFC 4291 / 5952 allow.
+// The WHATWG URL parser accepts exactly the IPv6 literals of RFC 4291 / 5952.
 function isIpv6(value: string): boolean {
-  if (!/[0-9a-f]/i.test(value) || value.split(":").length < 3) return false;
-  return URL.canParse(`http://[${value}]`);
+  if (!/\d/.test(value) || value.split(":").length < 3) return false;
+  try {
+    new URL(`http://[${value}]`);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 const trimToIpv6 = (value: string): string | null =>
   [value, value.replace(/[.:]$/, "")].find(isIpv6) ?? null;
+
+const IMAGE_EXTENSION = /\.(?:png|jpe?g|gif|webp|svg|bmp|ico|avif|tiff?)$/i;
 
 const OCTET = "(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)";
 
 // Order matters: when two matches overlap, the earlier rule wins.
 const rules: readonly Rule[] = [
   {
-    // HTML living standard "valid email address", reduced to ASCII with a dotted domain
+    // HTML living standard "valid email address": any letter in the local part, ASCII dotted
+    // domain; names like icon@2x.png are image files
     id: "email",
     category: "email",
     pattern:
-      /(?<![\w.%+-])[\w.%+-]+@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}(?![A-Za-z0-9-])/g,
+      /(?<![\p{L}\p{N}_.%+-])[\p{L}\p{N}_.%+-]+@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}(?![A-Za-z0-9-])/gu,
+    refine: (value) => (IMAGE_EXTENSION.test(value) ? null : value),
   },
   {
-    // Hex, colons and dots between non-word characters; the URL parser decides if it is an address
+    // Hex, colons and dots between non-word characters or after a label ("IPv6:"); the URL
+    // parser decides if it is an address, and it needs a digit so "Add::" is not one
     id: "ipv6",
     category: "ip",
-    pattern: /(?<![\w:.])[0-9A-Fa-f:.]*:[0-9A-Fa-f:.]*(?![\w:])/g,
+    pattern:
+      /(?:(?<![\w:.])|(?<=\b[A-Za-z][A-Za-z0-9]+:))[0-9A-Fa-f:.]*:[0-9A-Fa-f:.]*(?![\w:])/g,
     refine: trimToIpv6,
   },
   {
@@ -160,30 +190,32 @@ const rules: readonly Rule[] = [
     // E.164: + country code, then groups, e.g. +55 (11) 91234-5678, +1 202 555 0143
     id: "phone-international",
     category: "phone",
-    pattern: /(?<![\w+])\+\d{1,3}(?:[ .-]?(?:\(\d{1,4}\)|\d{2,5}))+(?!\d)/g,
+    pattern:
+      /(?<![\w+])\+\d{1,15}(?:[ .-]?\(\d{1,5}\))?(?:[ .-]\d{1,5})*(?!\d)/g,
     refine: trimToPhone,
   },
   {
     // Anatel: area code 11-99, mobile numbers start with 9: (11) 91234-5678
     id: "phone-br-parentheses",
     category: "phone",
-    pattern: /(?<![\d(])\([1-9][1-9]\)\s?9?\d{4}-?\d{4}(?!\d)/g,
+    pattern: /(?<![\d(])\([1-9][1-9]\)\s?(?:9 ?)?\d{4}-?\d{4}(?!\d)/g,
   },
   {
     id: "phone-br-spaced",
     category: "phone",
-    pattern: /(?<![\d.+-])[1-9][1-9][ .]9?\d{4}-\d{4}(?!\d)/g,
+    pattern: /(?<![\d.+-])[1-9][1-9][ .](?:9 ?)?\d{4}-\d{4}(?!\d)/g,
   },
   {
-    // NANP: area code starts with 2-9: (202) 555-0143, 202-555-0143, 202.555.0143
+    // NANP: area code starts with 2-9, optional 1 prefix: 1-800-555-0199, (202) 555-0143, 202 555 0143
     id: "phone-nanp-parentheses",
     category: "phone",
-    pattern: /(?<![\d(+-])\([2-9]\d{2}\)[ -]?\d{3}[ -]\d{4}(?!\d)/g,
+    pattern: /(?<![\d(+-])(?:1[ -])?\([2-9]\d{2}\)[ -]?\d{3}[ -]\d{4}(?!\d)/g,
   },
   {
     id: "phone-nanp",
     category: "phone",
-    pattern: /(?<![\d.+-])[2-9]\d{2}[-.]\d{3}[-.]\d{4}(?!\d)/g,
+    pattern:
+      /(?<![\w.+-])(?:1[-. ])?[2-9]\d{2}[-. ][2-9]\d{2}[-. ]\d{4}(?!\d)/g,
   },
 ];
 

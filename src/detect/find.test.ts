@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { OcrResult, OcrWord } from "../ocr/types";
 import { TOGGLES } from "./categories";
 import { detect, foundInText } from "./find";
+import { detectSecrets } from "./secrets";
 
 function line(words: [string, number, number][], y: number): OcrResult {
   let offset = 0;
@@ -94,8 +95,11 @@ describe("detect", () => {
   });
 
   it("keeps personal data over the generic rules", () => {
-    // The IBAN is also a Luhn-valid digit run and a high-entropy token without the spaces.
-    expect(kinds("DE89370400440532013000", TOGGLES)).toEqual(["iban"]);
+    // A valid CNPJ that is also a Luhn-valid 14-digit run, so the card rule flags it as well.
+    const cnpj = "00010005000103";
+    expect(detectSecrets(cnpj).map((m) => m.category)).toEqual(["card"]);
+    expect(kinds(cnpj, TOGGLES)).toEqual(["cpf-cnpj"]);
+    expect(kinds(cnpj, ["secrets"])).toEqual(["card"]);
     expect(kinds("aB3dE5gH7jK9mN1pQ2sT4vW6yZ8@example.com", TOGGLES)).toEqual([
       "email",
     ]);

@@ -77,6 +77,7 @@
     "cancelled": "Detection cancelled. You can still mark regions by hand.",
     "found": "Boxes found: {count}. Review each one before anything is covered.",
     "none": "Nothing found. Detection can miss things, so look at the whole image and mark anything else by hand.",
+    "reviewed": "No boxes are waiting for review. Detection can miss things, so look at the whole image and mark anything else by hand.",
     "covered": "Everything found is already under a region. Detection can miss things, so look at the whole image and mark anything else by hand.",
     "error": "Detection did not work. Check your connection to this site and try again. You can still mark regions by hand."
   },

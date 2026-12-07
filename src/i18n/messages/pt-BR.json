@@ -77,6 +77,7 @@
     "cancelled": "Detecção cancelada. Você ainda pode marcar regiões à mão.",
     "found": "Caixas encontradas: {count}. Revise cada uma antes de cobrir qualquer coisa.",
     "none": "Nada encontrado. A detecção pode deixar coisas passar, então olhe a imagem inteira e marque o resto à mão.",
+    "reviewed": "Nenhuma caixa aguarda revisão. A detecção pode deixar coisas passar, então olhe a imagem inteira e marque o resto à mão.",
     "covered": "Tudo o que foi encontrado já está sob uma região. A detecção pode deixar coisas passar, então olhe a imagem inteira e marque o resto à mão.",
     "error": "A detecção não funcionou. Verifique sua conexão com este site e tente de novo. Você ainda pode marcar regiões à mão."
   },
