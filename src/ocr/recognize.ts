@@ -22,6 +22,9 @@ export async function recognize(
   options: OcrOptions = {},
 ): Promise<OcrResult> {
   const { languages = [...DEFAULT_LANGUAGES], signal, onProgress } = options;
+  if (languages.length === 0) {
+    throw new RangeError("recognize needs at least one language");
+  }
   signal?.throwIfAborted();
   const [image, engine] = await Promise.all([
     toPng(source),

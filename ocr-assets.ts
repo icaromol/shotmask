@@ -72,10 +72,10 @@ export function ocrAssets(): Plugin {
     },
     configureServer(server) {
       server.middlewares.use(DEV_BASE, (request, response, next) => {
-        const name = decodeURIComponent(
-          (request.url ?? "").split("?")[0] ?? "",
-        );
-        const path = files[name.replace(/^\//, "")];
+        // Names are plain ASCII, so the path is matched as is, without decoding.
+        const name =
+          (request.url ?? "").split("?")[0]?.replace(/^\//, "") ?? "";
+        const path = Object.hasOwn(files, name) ? files[name] : undefined;
         if (!path) return next();
         response.setHeader(
           "Content-Type",

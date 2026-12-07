@@ -11,4 +11,10 @@ describe("recognize", () => {
       }),
     ).rejects.toMatchObject({ name: "AbortError" });
   });
+
+  it("rejects an empty language list", async () => {
+    await expect(
+      recognize({ width: 1, height: 1 } as ImageBitmap, { languages: [] }),
+    ).rejects.toBeInstanceOf(RangeError);
+  });
 });
