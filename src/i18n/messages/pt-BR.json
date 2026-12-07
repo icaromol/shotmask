@@ -29,7 +29,8 @@
   },
   "operations": {
     "canvas": "Imagem para marcar regiões",
-    "hint": "Arraste sobre a imagem para marcar uma região. Selecione uma região para mover ou redimensionar. Setas movem, Shift mais setas redimensionam.",
+    "hint": "Arraste sobre a imagem para marcar uma região, ou escolha Adicionar região. Selecione uma região clicando nela, ou com [ e ]. Setas movem, Shift aumenta o passo, Alt mais setas redimensiona.",
+    "selected": "Região {index} de {total} selecionada",
     "add": "Adicionar região",
     "undo": "Desfazer",
     "redo": "Refazer",

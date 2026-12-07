@@ -7,6 +7,7 @@ import {
   containsPoint,
   type Handle,
   hitTestHandle,
+  MIN_REGION_SIZE,
   moveRegionBy,
   type Operation,
   type Point,
@@ -24,8 +25,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   add: [region: Region];
   select: [id: number | null];
-  move: [id: number, dx: number, dy: number];
-  resize: [id: number, handle: Handle, point: Point];
+  move: [id: number, dx: number, dy: number, nudge?: boolean];
+  resize: [id: number, handle: Handle, point: Point, nudge?: boolean];
 }>();
 
 const { t } = useTranslation();
@@ -47,7 +48,6 @@ interface Preview {
   region: Region;
 }
 
-const MIN_REGION_SIZE = 2;
 const HANDLE_TOLERANCE = 8;
 
 const gesture = ref<Gesture | null>(null);
@@ -188,21 +188,59 @@ function onPointerUp(event: PointerEvent) {
   emit("resize", active.id, active.handle, point);
 }
 
+const ARROWS: Record<string, Point> = {
+  ArrowLeft: { x: -1, y: 0 },
+  ArrowRight: { x: 1, y: 0 },
+  ArrowUp: { x: 0, y: -1 },
+  ArrowDown: { x: 0, y: 1 },
+};
+
+function cycleSelection(direction: 1 | -1) {
+  const { operations } = props;
+  const current = operations.findIndex(
+    (operation) => operation.id === props.selectedId,
+  );
+  const next =
+    current === -1
+      ? direction === 1
+        ? 0
+        : operations.length - 1
+      : (current + direction + operations.length) % operations.length;
+  emit("select", operations[next]?.id ?? null);
+}
+
+// Arrows move the selected region (Shift: coarse step), Alt+arrows resize it from the bottom-right corner.
 function onKeydown(event: KeyboardEvent) {
+  if (gesture.value || event.ctrlKey || event.metaKey) return;
+  if (event.key === "[" || event.key === "]") {
+    event.preventDefault();
+    cycleSelection(event.key === "]" ? 1 : -1);
+    return;
+  }
+  const arrow = ARROWS[event.key];
+  if (!arrow) return;
+  event.preventDefault();
   const selected = props.operations.find(
     (operation) => operation.id === props.selectedId,
   );
-  const step = Math.ceil(Math.max(props.bitmap.width, props.bitmap.height) / 100);
-  const { key } = event;
-  const dx = (Number(key === "ArrowRight") - Number(key === "ArrowLeft")) * step;
-  const dy = (Number(key === "ArrowDown") - Number(key === "ArrowUp")) * step;
-  if (!selected || !(dx || dy) || event.ctrlKey || event.metaKey || event.altKey) return;
-  event.preventDefault();
-  const { x, y, width, height } = selected.region;
-  if (!event.shiftKey) emit("move", selected.id, dx, dy);
-  else if (width + dx >= MIN_REGION_SIZE && height + dy >= MIN_REGION_SIZE) {
-    emit("resize", selected.id, "se", { x: x + width + dx, y: y + height + dy });
+  if (!selected) return;
+  const step = event.shiftKey
+    ? Math.ceil(Math.max(props.bitmap.width, props.bitmap.height) / 100)
+    : 1;
+  const dx = arrow.x * step;
+  const dy = arrow.y * step;
+  if (!event.altKey) {
+    emit("move", selected.id, dx, dy, true);
+    return;
   }
+  const { x, y, width, height } = selected.region;
+  if (
+    (dx !== 0 && width + dx < MIN_REGION_SIZE) ||
+    (dy !== 0 && height + dy < MIN_REGION_SIZE)
+  ) {
+    return;
+  }
+  emit("resize", selected.id, "se", { x: x + width + dx, y: y + height + dy }, true);
 }
 
 function focus() {
@@ -297,6 +335,7 @@ watchEffect(draw);
     ref="canvas"
     class="preview"
     tabindex="0"
+    aria-describedby="region-hint"
     :aria-label="t('operations.canvas')"
     @keydown="onKeydown"
     @pointerdown="onPointerDown"

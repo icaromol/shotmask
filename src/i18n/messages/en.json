@@ -29,7 +29,8 @@
   },
   "operations": {
     "canvas": "Image to mark regions on",
-    "hint": "Drag on the image to mark a region. Select a region to move or resize it. Arrows move it, Shift plus arrows resize it.",
+    "hint": "Drag on the image to mark a region, or choose Add region. Select a region by clicking it, or with [ and ]. Arrows move it, Shift makes the step larger, Alt plus arrows resizes it.",
+    "selected": "Region {index} of {total} selected",
     "add": "Add region",
     "undo": "Undo",
     "redo": "Redo",

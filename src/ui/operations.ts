@@ -35,6 +35,8 @@ export interface OperationsState {
 
 export type Handle = "nw" | "ne" | "sw" | "se";
 
+export const MIN_REGION_SIZE = 2;
+
 export const DEFAULT_COVER: Cover = { type: "solid", color: "#000000" };
 
 export function createOperationsState(): OperationsState {
@@ -228,6 +230,15 @@ export function deleteOperation(
     state,
     state.operations.filter((operation) => operation.id !== id),
   );
+}
+
+// Folds the history entry `after` just added into the previous one, so a burst of key presses undoes at once.
+export function mergeHistory(
+  before: OperationsState,
+  after: OperationsState,
+): OperationsState {
+  if (after.past.length === before.past.length) return after;
+  return { ...after, past: before.past };
 }
 
 export function undo(state: OperationsState): OperationsState {

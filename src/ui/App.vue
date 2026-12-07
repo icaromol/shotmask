@@ -14,6 +14,8 @@ import {
   createOperationsState,
   deleteOperation,
   type Handle,
+  MIN_REGION_SIZE,
+  mergeHistory,
   moveOperation,
   type OperationsState,
   type Point,
@@ -32,24 +34,35 @@ const preview = ref<InstanceType<typeof ImagePreview> | null>(null);
 
 const canUndoState = computed(() => canUndo(operations.value));
 const canRedoState = computed(() => canRedo(operations.value));
+const selectedIndex = computed(() =>
+  operations.value.operations.findIndex(
+    (operation) => operation.id === selectedId.value,
+  ),
+);
+
+const NUDGE_WINDOW_MS = 500;
+let lastNudge: { id: number; at: number } | null = null;
 
 function onLoad(loaded: LoadedImage) {
   image.value?.bitmap.close();
   image.value = loaded;
   operations.value = createOperationsState();
   selectedId.value = null;
+  lastNudge = null;
 }
 
 function onAdd(region: Region) {
   operations.value = addOperation(operations.value, region);
   selectedId.value = operations.value.operations.at(-1)?.id ?? null;
+  lastNudge = null;
 }
 
 function addCentered() {
   if (!image.value) return;
   const { width, height } = image.value.bitmap;
-  const w = Math.round(width / 5);
-  const h = Math.round(height / 5);
+  const w = Math.min(width, Math.max(MIN_REGION_SIZE, Math.round(width / 5)));
+  const h = Math.min(height, Math.max(MIN_REGION_SIZE, Math.round(height / 5)));
+  if (w < MIN_REGION_SIZE || h < MIN_REGION_SIZE) return;
   onAdd({
     x: Math.round((width - w) / 2),
     y: Math.round((height - h) / 2),
@@ -59,43 +72,50 @@ function addCentered() {
   preview.value?.focus();
 }
 
-function onMove(id: number, dx: number, dy: number) {
+// Key presses on the same region inside the window share one undo entry.
+function edit(
+  id: number,
+  nudge: boolean,
+  change: (state: OperationsState, bounds: ImageBitmap) => OperationsState,
+) {
   if (!image.value) return;
-  operations.value = moveOperation(
-    operations.value,
-    id,
-    dx,
-    dy,
-    image.value.bitmap,
-  );
+  const before = operations.value;
+  const after = change(before, image.value.bitmap);
+  const now = performance.now();
+  const merge =
+    nudge && lastNudge?.id === id && now - lastNudge.at < NUDGE_WINDOW_MS;
+  operations.value = merge ? mergeHistory(before, after) : after;
+  lastNudge = nudge ? { id, at: now } : null;
 }
 
-function onResize(id: number, handle: Handle, point: Point) {
-  if (!image.value) return;
-  operations.value = resizeOperation(
-    operations.value,
-    id,
-    handle,
-    point,
-    image.value.bitmap,
+function onMove(id: number, dx: number, dy: number, nudge = false) {
+  edit(id, nudge, (state, bounds) => moveOperation(state, id, dx, dy, bounds));
+}
+
+function onResize(id: number, handle: Handle, point: Point, nudge = false) {
+  edit(id, nudge, (state, bounds) =>
+    resizeOperation(state, id, handle, point, bounds),
   );
 }
 
 function doUndo() {
-  operations.value = undo(operations.value);
-  keepSelection();
+  restoreSelection(undo(operations.value));
 }
 
 function doRedo() {
-  operations.value = redo(operations.value);
-  keepSelection();
+  restoreSelection(redo(operations.value));
 }
 
-function keepSelection() {
-  const stillThere = operations.value.operations.some(
-    (operation) => operation.id === selectedId.value,
-  );
-  if (!stillThere) selectedId.value = null;
+// Select the region an undo or redo brought back; drop the selection if its region is gone.
+function restoreSelection(next: OperationsState) {
+  const known = new Set(operations.value.operations.map((item) => item.id));
+  const restored = next.operations.find((item) => !known.has(item.id));
+  operations.value = next;
+  lastNudge = null;
+  if (restored) selectedId.value = restored.id;
+  else if (!next.operations.some((item) => item.id === selectedId.value)) {
+    selectedId.value = null;
+  }
 }
 
 function deleteSelected() {
@@ -103,6 +123,7 @@ function deleteSelected() {
   if (id === null) return;
   operations.value = deleteOperation(operations.value, id);
   selectedId.value = null;
+  lastNudge = null;
 }
 
 function isEditable(target: EventTarget | null): boolean {
@@ -171,7 +192,17 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
           <p class="count">
             {{ t("operations.count", { count: operations.operations.length }) }}
           </p>
-          <p class="hint">{{ t("operations.hint") }}</p>
+          <p id="region-hint" class="hint">{{ t("operations.hint") }}</p>
+          <p class="visually-hidden" role="status" data-testid="selection">
+            {{
+              selectedIndex >= 0
+                ? t("operations.selected", {
+                    index: selectedIndex + 1,
+                    total: operations.operations.length,
+                  })
+                : ""
+            }}
+          </p>
         </fieldset>
         <fieldset class="group">
           <legend>{{ t("editor.cover") }}</legend>

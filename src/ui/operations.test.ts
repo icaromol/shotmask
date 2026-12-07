@@ -9,6 +9,7 @@ import {
   DEFAULT_COVER,
   deleteOperation,
   hitTestHandle,
+  mergeHistory,
   moveOperation,
   moveRegionBy,
   redo,
@@ -166,5 +167,21 @@ describe("operations state", () => {
     const initial = createOperationsState();
     expect(undo(initial)).toBe(initial);
     expect(redo(initial)).toBe(initial);
+  });
+});
+
+describe("mergeHistory", () => {
+  it("folds consecutive edits into one undo step", () => {
+    const start = addOperation(createOperationsState(), region);
+    const first = moveOperation(start, 1, 1, 0, bounds);
+    const second = mergeHistory(first, moveOperation(first, 1, 1, 0, bounds));
+    expect(second.operations[0]?.region.x).toBe(12);
+    expect(undo(second).operations[0]?.region).toEqual(region);
+  });
+
+  it("keeps the state as is when the edit changed nothing", () => {
+    const start = addOperation(createOperationsState(), region);
+    const same = moveOperation(start, 1, 0, 0, bounds);
+    expect(mergeHistory(start, same)).toBe(same);
   });
 });
