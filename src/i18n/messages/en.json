@@ -23,9 +23,17 @@
   "editor": {
     "image": "Image",
     "regions": "Regions",
-    "cover": "Cover",
-    "solidCover": "Solid box",
-    "coverHint": "The solid box is the only cover available."
+    "cover": "Cover"
+  },
+  "cover": {
+    "solid": "Solid box",
+    "color": "Cover colour",
+    "black": "Black",
+    "white": "White",
+    "custom": "Custom",
+    "customColor": "Custom colour",
+    "applyAll": "Apply colour to all regions",
+    "hint": "Choosing a colour covers the selected region and sets the colour for new regions. The cover is always fully opaque."
   },
   "operations": {
     "canvas": "Image to mark regions on",

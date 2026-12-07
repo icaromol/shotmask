@@ -37,7 +37,14 @@ export type Handle = "nw" | "ne" | "sw" | "se";
 
 export const MIN_REGION_SIZE = 2;
 
-export const DEFAULT_COVER: Cover = { type: "solid", color: "#000000" };
+export const BLACK = "#000000";
+export const WHITE = "#ffffff";
+
+export const DEFAULT_COVER: Cover = { type: "solid", color: BLACK };
+
+export function solidCover(color: string): Cover {
+  return { type: "solid", color };
+}
 
 export function createOperationsState(): OperationsState {
   return { operations: [], past: [], future: [], nextId: 1 };
@@ -55,6 +62,10 @@ function sameRegion(a: Region, b: Region): boolean {
   return (
     a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height
   );
+}
+
+function sameCover(a: Cover, b: Cover): boolean {
+  return a.type === b.type && a.color === b.color;
 }
 
 export function regionFromPoints(
@@ -186,6 +197,37 @@ export function replaceRegion(
     state.operations.map((operation) =>
       operation.id === id ? { ...operation, region } : operation,
     ),
+  );
+}
+
+export function setCover(
+  state: OperationsState,
+  id: number,
+  cover: Cover,
+): OperationsState {
+  const current = state.operations.find((operation) => operation.id === id);
+  if (!current || sameCover(current.cover, cover)) return state;
+  return commit(
+    state,
+    state.operations.map((operation) =>
+      operation.id === id ? { ...operation, cover } : operation,
+    ),
+  );
+}
+
+// One undo entry for every region, whatever its previous cover.
+export function setAllCovers(
+  state: OperationsState,
+  cover: Cover,
+): OperationsState {
+  if (
+    state.operations.every((operation) => sameCover(operation.cover, cover))
+  ) {
+    return state;
+  }
+  return commit(
+    state,
+    state.operations.map((operation) => ({ ...operation, cover })),
   );
 }
 

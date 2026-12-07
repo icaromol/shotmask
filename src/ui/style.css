@@ -232,6 +232,31 @@ button.primary {
   font-weight: 600;
 }
 
+.segmented.wrap-items {
+  flex-wrap: wrap;
+}
+
+.segmented label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.segmented input[type="color"] {
+  width: 32px;
+  height: 28px;
+  padding: 0;
+  cursor: pointer;
+}
+
+.swatch {
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+}
+
 .slider {
   display: grid;
   gap: 4px;
