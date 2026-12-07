@@ -20,6 +20,9 @@ Recommendation: leave it out of v1; the web app is the product, and a portable i
 
 ## Decided
 
+### D-016 — Editor UI/UX mirrors Blur My Image
+Direct from the maintainer, 2026-12-04 (SHO-74). The editor workspace uses the same shell, control patterns and visual identity as Blur My Image, with shotmask's own tools: mark regions, undo/redo, solid cover and export. The shell is the header, a left controls sidebar and an image stage; controls are grouped panels, segmented buttons, sliders and a primary action. The tools stay shotmask's own; nothing from Blur My Image's brush/spray/eraser/effect model is copied. The landing page is already SM-049; this covers the screen after an image is loaded. Nothing is cut or postponed. Affects SM-050 and SM-051.
+
 ### D-015 — Logo placement and the reserved app icon
 Direct from the maintainer, 2026-12-02. The horizontal logo goes in the topbar; the vertical logo goes at the closing of the landing; `shotmask_logo_icon_white.png` is reserved for the PWA/app icon. Affects SM-047, SM-048 and SM-049.
 

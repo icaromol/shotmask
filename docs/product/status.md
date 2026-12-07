@@ -1,10 +1,10 @@
 # Status
 
-Updated: 2026-12-02
+Updated: 2026-12-07
 
 ## Milestone: v1 (everything in the README)
 
-SM-001, SM-002, SM-003, SM-004, SM-010, SM-011 and SM-021 done (7 of 30), plus SM-046 (proposed, not approved). The repo is public under MIT with `LICENSE`. These docs and the README are the first content.
+SM-001, SM-002, SM-003, SM-004, SM-010, SM-011, SM-012, SM-013, SM-021, SM-047, SM-048 and SM-049 done (12 of 32), plus SM-046 (proposed, not approved). The repo is public under MIT with `LICENSE`. These docs and the README are the first content.
 
 ## Now
 
@@ -15,8 +15,13 @@ Layer 1 and SM-021:
 - SM-010 (image input) is `Done`: PR #4 merged to `main` (`dee0c8b`).
 - SM-021 (rules module) is `Done`: PR #6 merged to `main` (`2d0002b`), released in `v0.2.0` (`c8a9b59`); the Reviewer approved it in BLU-350.
 - SM-011 (operations list) is `Done`: PR #7 merged to `main` (`55c9016`), released in `v0.3.0` (`4da8fa5`). The Reviewer's non-blocking notes from the review are in the backlog.
-- SM-012 (solid-box cover into the pixels) is `Review`: committed on `feat/sm-012-solid-cover` (`f3ac4ad`), pushed to `origin`, no PR yet. Verify, test, build and e2e passed; it is going to the Reviewer.
-- SM-013 and SM-014 stay `Ready` in order behind SM-012.
+- SM-012 (solid-box cover into the pixels) is `Done`: PR #11 merged to `main` (`de2c25f`), released in `v0.4.0` (`7cb8a42`).
+- SM-013 (export) is `Done`: merged on the SM-012 branch (`9898d8d`, PR #13) and reached `main` in PR #11 (`de2c25f`), released in `v0.4.0` (`7cb8a42`).
+- SM-014 (e2e, a11y and network test) is `In progress`: uncommitted work in the `feat/sm-014-tests` worktree, no PR yet.
+
+PR #16 (`feat/sm-075-landing`, `e49045a`) is merged to `main`; it refines the SM-049 landing (copy, sections and design aligned with Blur My Image). SM-049 stays `Done`. Release 0.5.0 (PR #17) is open and not merged yet.
+
+PR #10 `release 0.4.0` is merged to `main` in `7cb8a42` and covers SM-012 and SM-013.
 
 PR #8 `release 0.3.0` is merged to `main` in `4da8fa5`. The release covers SM-011 (`55c9016`, PR #7).
 
@@ -24,12 +29,16 @@ PR #5 `release 0.2.0` is merged to `main` in `c8a9b59`, and the tag `v0.2.0` was
 
 PR #3 (`docs/zero-region-reference`, `a6741d5`) is merged to `main`.
 
-SM-047 (favicon set), SM-048 (brand system and app topbar) and SM-049 (landing page) are `Ready` in the `ui` and `ui + marketing` lanes, from the scope the maintainer approved on 2026-12-02 (D-013, D-014, D-015). Nothing was cut or postponed.
+SM-047 (favicon set), SM-048 (brand system and app topbar) and SM-049 (landing page) are `Done`: PR #9 merged to `main` (`df29b15`). Nothing was cut or postponed.
+
+SM-050 (editor workspace shell) and SM-051 (e2e for the shell) are `Ready` in the `ui` and `quality` lanes, from the maintainer's decision on 2026-12-04 (D-016, SHO-74). Nothing was cut or postponed.
 
 SM-043 has its public URL (`shotmask.vercel.app`) and the landing is now SM-049. It stays `Blocked` only on the link from Blur My Image, which is in the other repo and needs the maintainer. Open questions: Q-009 (how URL loading works) and Q-011 (Dockerfile and Node entry, not approved). See [decisions.md](decisions.md).
 
 ## Log
 
+- 2026-12-07: Synced the docs with `main` at `593b7dd`. Re-checked SM-012: it is `Done`, not `Review` — PR #11 is merged to `main` (`de2c25f`) and released in `v0.4.0` (`7cb8a42`); the old "pushed branch, no PR yet" note is obsolete. SM-013 stays `Done` (merged on the SM-012 branch in `9898d8d`, PR #13, reached `main` in PR #11). SM-014 stays `In progress` (uncommitted work in `feat/sm-014-tests`, no PR). Recorded PR #16 (`e49045a`): landing refinement for SM-049, released in `v0.5.0` (PR #17 open, not merged). Nothing cut or postponed.
+- 2026-12-04: Synced the docs with `main` at `7cb8a42` (release 0.4.0, PR #10). SM-012 moved to `Done` (PR #11, `de2c25f`) and SM-013 moved to `Done` (merged on the SM-012 branch in `9898d8d`, PR #13, reached `main` in PR #11). SM-047, SM-048 and SM-049 moved to `Done` (PR #9, `df29b15`). SM-014 moved to `In progress` (uncommitted work in `feat/sm-014-tests`, no PR). Added SM-050 (editor workspace shell) and SM-051 (e2e for the shell) as `Ready` from the maintainer's decision in SHO-74; D-016 recorded. Nothing cut or postponed. Count is now 12 of 32.
 - 2026-12-02: Added SM-047 (favicon set), SM-048 (brand system and app topbar) and SM-049 (landing page) as `Ready`, from the scope the maintainer approved for SHO-54; nothing cut or postponed. SM-043 updated: the public URL exists and the landing is SM-049; it stays `Blocked` only on the Blur My Image link (other repo, needs the maintainer). D-013, D-014 and D-015 recorded. Count is now 7 of 30.
 - 2026-11-30: SM-011 moved to `Done` (PR #7 merged to `main` in `55c9016`; released in `v0.3.0` `4da8fa5`, PR #8). SM-012 moved to `Review` (`feat/sm-012-solid-cover` `f3ac4ad`, pushed to `origin`, no PR yet; Verify, test, build and e2e passed, going to the Reviewer). Count is now 7 of 27.
 - 2026-11-29: SM-021 moved to `Done` (PR #6 merged to `main`, `2d0002b`; released in `v0.2.0` `c8a9b59`). PR #5 `release 0.2.0` recorded as merged in `c8a9b59` with the tag `v0.2.0` created; the earlier "open/BLOCKED" note is obsolete. SM-011 stays `Review` (PR #7 open, not merged). Count is now 6 of 27.
