@@ -35,6 +35,8 @@ export interface OperationsState {
 
 export type Handle = "nw" | "ne" | "sw" | "se";
 
+export const MIN_REGION_SIZE = 2;
+
 export const DEFAULT_COVER: Cover = { type: "solid", color: "#000000" };
 
 export function createOperationsState(): OperationsState {
@@ -228,6 +230,33 @@ export function deleteOperation(
     state,
     state.operations.filter((operation) => operation.id !== id),
   );
+}
+
+export interface Nudge {
+  id: number;
+  at: number;
+}
+
+export const NUDGE_WINDOW_MS = 500;
+
+// Key presses on one region inside the window share a single undo entry. Only an edit that
+// changed something arms the window; a no-op leaves it as it was.
+export function applyNudge(
+  before: OperationsState,
+  after: OperationsState,
+  id: number,
+  previous: Nudge | null,
+  now: number,
+): { state: OperationsState; nudge: Nudge | null } {
+  if (after === before) return { state: before, nudge: previous };
+  const merge =
+    previous !== null &&
+    previous.id === id &&
+    now - previous.at < NUDGE_WINDOW_MS;
+  return {
+    state: merge ? { ...after, past: before.past } : after,
+    nudge: { id, at: now },
+  };
 }
 
 export function undo(state: OperationsState): OperationsState {

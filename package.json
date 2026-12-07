@@ -40,7 +40,7 @@
     {
       "name": "Initial JS",
       "path": "dist/assets/index-*.js",
-      "limit": "46 kB"
+      "limit": "46.8 kB"
     },
     {
       "name": "All JS",

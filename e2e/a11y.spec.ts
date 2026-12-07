@@ -1,11 +1,6 @@
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-
-const png = readFileSync(
-  fileURLToPath(new URL("./fixtures/sample.png", import.meta.url)),
-);
+import { canvasLabel, drawRegion, loadViaPicker } from "./support";
 
 async function expectNoSeriousViolations(page: Page) {
   const results = await new AxeBuilder({ page }).analyze();
@@ -16,42 +11,32 @@ async function expectNoSeriousViolations(page: Page) {
   expect(blocking, JSON.stringify(blocking, null, 2)).toEqual([]);
 }
 
-async function loadAndMark(page: Page, canvasLabel: string) {
-  await page.setInputFiles('input[type="file"]', {
-    name: "sample.png",
-    mimeType: "image/png",
-    buffer: png,
-  });
-  const canvas = page.getByLabel(canvasLabel);
-  await expect(canvas).toBeVisible();
-  const box = await canvas.boundingBox();
-  if (!box) throw new Error("The image canvas has no box");
-  await page.mouse.move(box.x + 10, box.y + 10);
-  await page.mouse.down();
-  await page.mouse.move(box.x + 60, box.y + 40, { steps: 5 });
-  await page.mouse.up();
+const locales = ["en", "pt-BR"] as const;
+const schemes = ["light", "dark"] as const;
+
+for (const locale of locales) {
+  for (const colorScheme of schemes) {
+    test.describe(`${locale}, ${colorScheme}`, () => {
+      test.use({ locale, colorScheme });
+
+      test("the landing screen has no serious or critical violations", async ({
+        page,
+      }) => {
+        await page.goto("/");
+        await expect(page.locator("html")).toHaveAttribute("lang", locale);
+        await expectNoSeriousViolations(page);
+      });
+
+      test("the editor with an image and a region has no serious or critical violations", async ({
+        page,
+      }) => {
+        await page.goto("/");
+        await expect(page.locator("html")).toHaveAttribute("lang", locale);
+        await loadViaPicker(page);
+        await drawRegion(page, canvasLabel[locale]);
+        await expect(page.locator(".count")).not.toHaveText(/\b0$/);
+        await expectNoSeriousViolations(page);
+      });
+    });
+  }
 }
-
-test("the main screen has no serious accessibility violations in English", async ({
-  page,
-}) => {
-  await page.goto("/");
-  await expectNoSeriousViolations(page);
-
-  await loadAndMark(page, "Image to mark regions on");
-  await expectNoSeriousViolations(page);
-});
-
-test.describe("pt-BR", () => {
-  test.use({ locale: "pt-BR" });
-
-  test("the main screen has no serious accessibility violations in Portuguese", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    await expectNoSeriousViolations(page);
-
-    await loadAndMark(page, "Imagem para marcar regiões");
-    await expectNoSeriousViolations(page);
-  });
-});

@@ -7,6 +7,7 @@ import {
   containsPoint,
   type Handle,
   hitTestHandle,
+  MIN_REGION_SIZE,
   moveRegionBy,
   type Operation,
   type Point,
@@ -24,8 +25,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   add: [region: Region];
   select: [id: number | null];
-  move: [id: number, dx: number, dy: number];
-  resize: [id: number, handle: Handle, point: Point];
+  move: [id: number, dx: number, dy: number, nudge?: boolean];
+  resize: [id: number, handle: Handle, point: Point, nudge?: boolean];
 }>();
 
 const { t } = useTranslation();
@@ -47,7 +48,6 @@ interface Preview {
   region: Region;
 }
 
-const MIN_REGION_SIZE = 2;
 const HANDLE_TOLERANCE = 8;
 
 const gesture = ref<Gesture | null>(null);
@@ -188,6 +188,75 @@ function onPointerUp(event: PointerEvent) {
   emit("resize", active.id, active.handle, point);
 }
 
+const ARROWS: Record<string, Point> = {
+  ArrowLeft: { x: -1, y: 0 },
+  ArrowRight: { x: 1, y: 0 },
+  ArrowUp: { x: 0, y: -1 },
+  ArrowDown: { x: 0, y: 1 },
+};
+
+function cycleSelection(direction: 1 | -1) {
+  const { operations } = props;
+  const current = operations.findIndex(
+    (operation) => operation.id === props.selectedId,
+  );
+  const next =
+    current === -1
+      ? direction === 1
+        ? 0
+        : operations.length - 1
+      : (current + direction + operations.length) % operations.length;
+  emit("select", operations[next]?.id ?? null);
+}
+
+// Arrows move the selected region (Shift: coarse step), Alt+arrows resize it from the bottom-right corner.
+function onKeydown(event: KeyboardEvent) {
+  // AltGr reports Ctrl+Alt on some layouts, and [ and ] need it there.
+  const altGraph = event.getModifierState("AltGraph");
+  if (gesture.value || event.metaKey || (event.ctrlKey && !altGraph)) return;
+  if (event.key === "[" || event.key === "]") {
+    event.preventDefault();
+    cycleSelection(event.key === "]" ? 1 : -1);
+    return;
+  }
+  const arrow = ARROWS[event.key];
+  if (!arrow) return;
+  const selected = props.operations.find(
+    (operation) => operation.id === props.selectedId,
+  );
+  // Alt plus Left or Right is the browser's history shortcut; keep it unless a region uses it.
+  if (!selected) {
+    if (!event.altKey) event.preventDefault();
+    return;
+  }
+  event.preventDefault();
+  const step = event.shiftKey
+    ? Math.ceil(Math.max(props.bitmap.width, props.bitmap.height) / 100)
+    : 1;
+  const dx = arrow.x * step;
+  const dy = arrow.y * step;
+  if (!event.altKey) {
+    emit("move", selected.id, dx, dy, true);
+    return;
+  }
+  const { x, y, width, height } = selected.region;
+  const nextWidth = dx === 0 ? width : Math.max(MIN_REGION_SIZE, width + dx);
+  const nextHeight = dy === 0 ? height : Math.max(MIN_REGION_SIZE, height + dy);
+  emit(
+    "resize",
+    selected.id,
+    "se",
+    { x: x + nextWidth, y: y + nextHeight },
+    true,
+  );
+}
+
+function focus() {
+  canvas.value?.focus();
+}
+
+defineExpose({ focus });
+
 function drawRegion(
   context: CanvasRenderingContext2D,
   region: Region,
@@ -270,10 +339,15 @@ watchEffect(draw);
 </script>
 
 <template>
+  <!-- biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: the canvas handles its own arrow keys, which is what the application role announces -->
   <canvas
     ref="canvas"
     class="preview"
+    tabindex="0"
+    role="application"
+    aria-describedby="region-hint"
     :aria-label="t('operations.canvas')"
+    @keydown="onKeydown"
     @pointerdown="onPointerDown"
     @pointermove="onPointerMove"
     @pointerup="onPointerUp"
