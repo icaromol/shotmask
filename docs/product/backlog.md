@@ -23,7 +23,7 @@ Load an image, mark a rectangle by hand, solid-box cover, export PNG.
 | SM-011 | Operations list (region + cover), undo/redo. Merged to `main` (`55c9016`, PR #7), released in `v0.3.0` (`4da8fa5`) | ui | Done | SM-010 |
 | SM-012 | Solid-box cover written into the pixels. Merged to `main` (`de2c25f`, PR #11), released in `v0.4.0` (`7cb8a42`) | ui | Done | SM-011 |
 | SM-013 | Export PNG/JPG/WebP, no EXIF. Merged on the SM-012 branch (`9898d8d`, PR #13), reached `main` in PR #11 (`de2c25f`), released in `v0.4.0` (`7cb8a42`) | ui | Done | SM-012 |
-| SM-014 | e2e, a11y and network test (nothing leaves the browser). Uncommitted work in the `feat/sm-014-tests` worktree, no PR yet | quality | In progress | SM-013 |
+| SM-014 | e2e, a11y and network test (nothing leaves the browser). PR #19 (`820d637`) adds `e2e/a11y.spec.ts`, `e2e/keyboard.spec.ts` and `e2e/privacy.spec.ts` on `main`: the network test (file, drop, paste) and the axe checks in `en`/`pt-BR` pass, and Playwright covers load, mark, cover and export. Still open: the keyboard-only test loads and exports but does not mark (no keyboard marking on `main`), and CI still runs on pushes to `main` only. Keyboard marking (`Add region`, arrow-key move/resize) and the CI trigger change stay unmerged in the `feat/sm-014-tests` worktree | quality | In progress | SM-013 |
 
 ## Layer 2: detection
 
@@ -40,7 +40,7 @@ Load an image, mark a rectangle by hand, solid-box cover, export PNG.
 
 | ID | Item | Lane | Status | Depends on |
 | --- | --- | --- | --- | --- |
-| SM-030 | Solid-box colours; cover per region or for all | ui | Idea | SM-011 |
+| SM-030 | Solid-box colours; cover per region or for all | ui | Ready | SM-011 |
 | SM-031 | Label bar (free label) | ui | Idea | SM-030 |
 | SM-032 | Replacement text of the same size | ui | Idea | SM-030 |
 | SM-033 | Stripes / hatch | ui | Idea | SM-030 |
@@ -51,18 +51,18 @@ Load an image, mark a rectangle by hand, solid-box cover, export PNG.
 
 | ID | Item | Lane | Status | Depends on |
 | --- | --- | --- | --- | --- |
-| SM-040 | URL input (how it works is open, Q-009); apply SSRF protections if a proxy is chosen | server | Idea | Layer 1 |
+| SM-040 | URL input: direct browser fetch with CORS, no proxy (D-017) | server | Idea | Layer 1 |
 | SM-041 | "Review before sharing" notice and tested privacy text | ui + marketing | Idea | SM-024 |
 | SM-042 | Light/dark theme, keyboard shortcuts with focus, final JS budget | ui | Idea | Layer 3 |
-| SM-043 | Link from Blur My Image's "Blur is not redaction" section to shotmask. The public URL now exists (`shotmask.vercel.app`); the landing itself is SM-049. What remains is the link in the other repo (Blur My Image), which needs the maintainer. Not `Done` without that link (D-008, D-013) | marketing | Blocked (needs the maintainer's link in the Blur My Image repo) | SM-003, SM-049 |
+| SM-043 | Link from Blur My Image's "Blur is not redaction" section to shotmask. Merged in the Blur My Image repo (`255cece`, PR #69, BLU-644): the section links to `https://shotmask.vercel.app/` in `en` and `pt-BR` (D-008, D-013) | marketing | Done | SM-003, SM-049 |
 | SM-044 | MCP for rules and text only, never images (D-006) | server | Idea | Layers 1 to 3 working end to end |
 | SM-045 | Analytics only on the hosted site, with true text | server + ui | Idea | SM-003 |
-| SM-046 | Dockerfile and portable Node entry. Proposed, not approved by the maintainer (Q-011); stays out of v1 until the maintainer says yes | server | Idea | SM-003 |
+| SM-046 | Dockerfile and portable Node entry. In v1 (D-018) | server | Idea | SM-003 |
 | SM-047 | Favicon set: copy the 7 files from `smask_logos/favicon/` into `public/` and declare the 6 head elements once in `index.html` (D-013). Merged to `main` (`df29b15`, PR #9) | ui | Done | SM-002 |
 | SM-048 | Brand system and app topbar: palette tokens from the kit, `system-ui`/`ui-monospace` fonts, spacing, light/dark theme (`theme-init.js` + persisted `ThemeSelect`), light/dark horizontal logo in the topbar with accessible name "shotmask", GitHub link (D-013, D-015). Merged to `main` (`df29b15`, PR #9) | ui | Done | SM-002 |
-| SM-049 | Landing page at the root of `shotmask.vercel.app`, built from the Blur My Image LP as a template: the app embedded in the hero, the LP sections adapted to shotmask (at a glance, how it works, covers, privacy, "Blur is not redaction", FAQ, closing, footer), vertical logo at the closing, copy in en and pt-BR (D-013, D-014, D-015). Merged to `main` (`df29b15`, PR #9); refined in PR #16 (`e49045a`), copy, sections and design aligned with Blur My Image, included in `v0.5.0` (PR #17 open) | ui + marketing | Done | SM-047, SM-048, SM-010 |
-| SM-050 | Editor workspace shell and control panels mirroring Blur My Image: when an image is loaded, a two-column layout (300px controls sidebar + image stage) at 900px and above, stage-first single column below; `EditorHeader` kept as the topbar; controls grouped as Blur My Image-style `fieldset.group` panels (Image, Regions, Cover, Export); full-viewport drag overlay; shared control utilities ported from the Blur My Image stylesheet; copy in en and pt-BR; no unbuilt tool announced (D-016) | ui | Ready | SM-012, SM-013, SM-048, SM-049 |
-| SM-051 | e2e for the editor workspace shell: asserts the two-column layout on desktop and the stage-first order on mobile, and that the load, mark, export and privacy paths still pass after the restyle | quality | Ready | SM-050 |
+| SM-049 | Landing page at the root of `shotmask.vercel.app`, built from the Blur My Image LP as a template: the app embedded in the hero, the LP sections adapted to shotmask (at a glance, how it works, covers, privacy, "Blur is not redaction", FAQ, closing, footer), vertical logo at the closing, copy in en and pt-BR (D-013, D-014, D-015). Merged to `main` (`df29b15`, PR #9); refined in PR #16 (`e49045a`), copy, sections and design aligned with Blur My Image, released in `v0.5.0` (PR #17 merged in `f2e0ba6`) | ui + marketing | Done | SM-047, SM-048, SM-010 |
+| SM-050 | Editor workspace shell and control panels mirroring Blur My Image: when an image is loaded, a two-column layout (300px controls sidebar + image stage) at 900px and above, stage-first single column below; `EditorHeader` kept as the topbar; controls grouped as Blur My Image-style `fieldset.group` panels (Image, Regions, Cover, Export); full-viewport drag overlay; shared control utilities ported from the Blur My Image stylesheet; copy in en and pt-BR; no unbuilt tool announced (D-016). Merged to `main` (`820d637`, PR #19), CI green | ui | Done | SM-012, SM-013, SM-048, SM-049 |
+| SM-051 | e2e for the editor workspace shell: asserts the two-column layout on desktop and the stage-first order on mobile, and that the load, mark, export and privacy paths still pass after the restyle. Merged to `main` (`820d637`, PR #19), CI green | quality | Done | SM-050 |
 
 ## Acceptance criteria (Ready and Review items)
 
@@ -109,6 +109,8 @@ As the maintainer I want tests that prove the privacy claims so that the README 
 - [ ] Keyboard-only path through load, mark and export.
 - [ ] Runs in CI on every push and pull request.
 
+Gaps after PR #19 (`820d637`): `e2e/keyboard.spec.ts` loads and exports with the keyboard but never marks a region, and `main` has no keyboard way to add or adjust one; `ci.yml` still limits the push trigger to `main`. The unmerged `feat/sm-014-tests` worktree has the missing pieces: `e2e/support.ts`, a keyboard spec that adds a region and nudges it with the arrow keys, an `Add region` button plus arrow-key move/resize in `App.vue`, `role="img"` on the canvas and the `ci.yml` trigger change. None of that is on `main`.
+
 ### SM-021 Rules module (M)
 As a user I want secrets recognised in OCR text so that they are marked for me.
 - [ ] Pure module, no DOM, text in and matches out (offset, length, category, rule id).
@@ -116,6 +118,16 @@ As a user I want secrets recognised in OCR text so that they are marked for me.
 - [ ] Rule set informed by gitleaks and detect-secrets patterns; the source of each pattern is noted in the module.
 - [ ] Table-driven tests with fake secrets, true positives and look-alike negatives per rule; Luhn and entropy tested on edge cases.
 - [ ] Personal-data rules (SM-023) are not part of this item.
+
+### SM-030 Solid-box colours and per-region cover (M)
+As a user I want to choose the solid box colour and set it per region or for all so that the cover fits the image.
+- [ ] The solid box offers black, white and a chosen colour (README, "Add the cover"), fully opaque.
+- [ ] The cover is set for one region or for all regions at once (README, "chosen per region or for all of them").
+- [ ] Render still overwrites the region pixels at original resolution with no layer kept (SM-012), and the preview uses the same render as export.
+- [ ] A pixel test reads the region back and confirms every pixel equals the chosen colour.
+- [ ] The colour choice and the per-region/all control are keyboard-operable and have accessible names.
+- [ ] Every new string is in `en` and `pt-BR`.
+- [ ] `pnpm check`, `pnpm test`, `pnpm build` and `pnpm test:e2e` green.
 
 ### SM-047 Favicon set (S)
 As a user I want the shotmask icon in the browser tab and on my home screen so that the app looks finished and identifiable.
@@ -165,7 +177,10 @@ As the maintainer I want e2e tests for the new shell so that the layout and the 
 
 ## Release note
 
-- PR #16 (`feat/sm-075-landing`) is merged to `main` in `e49045a`; it refines the SM-049 landing (copy, sections and design aligned with Blur My Image). SM-049 stays `Done`. Release 0.5.0 (PR #17) is open and not merged yet.
+- PR #20 `release 0.6.0` is merged to `main` (`ebeb625`); the release covers SM-050 and SM-051 from PR #19.
+- PR #19 (`feat/sm-050-editor-shell`, `820d637`) is merged to `main`, CI green. It covers SM-050 (editor workspace shell) and SM-051 (e2e for the shell); both move to `Done`. It also adds `e2e/a11y.spec.ts`, `e2e/keyboard.spec.ts` and `e2e/privacy.spec.ts`; SM-014 stays `In progress` because keyboard-only marking and the every-push CI trigger are not on `main` (see the SM-014 gaps).
+- PR #17 `release 0.5.0` is merged to `main` in `f2e0ba6`; the release covers the SM-049 landing refinement from PR #16 (`e49045a`).
+- PR #16 (`feat/sm-075-landing`) is merged to `main` in `e49045a`; it refines the SM-049 landing (copy, sections and design aligned with Blur My Image). SM-049 stays `Done`.
 - PR #10 `release 0.4.0` is merged to `main` in `7cb8a42`. The release covers SM-012 and SM-013: SM-012 merged in `de2c25f` (PR #11), and SM-013 merged on the SM-012 branch in `9898d8d` (PR #13) and reached `main` in PR #11. Both move to `Done`.
 - PR #9 (`df29b15`) is merged to `main`. It covers SM-047, SM-048 and SM-049; all three move to `Done`.
 - PR #8 `release 0.3.0` is merged to `main` in `4da8fa5`. The release covers SM-011 (`55c9016`, PR #7); SM-011 moves to `Done`.

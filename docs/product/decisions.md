@@ -4,24 +4,18 @@ Newest first. Each decision says what was decided, why, who decided and what it 
 
 ## Open questions
 
-Each carries a recommendation and a default in force.
-
-### Q-009 — How does URL loading work?
-
-Default in force: the item stays in scope (SM-040); the mode is decided when the layer starts.
-Options: direct fetch with CORS only, or a stateless proxy as in Blur My Image (SSRF checks per redirect, size and time caps).
-Recommendation: direct fetch first; add a proxy only if the maintainer wants it, since a proxy is the one place an image could touch a server.
-
-### Q-011 — Does a Dockerfile and Node entry belong in v1?
-
-Not approved: it was proposed, not requested by the maintainer (SM-046 is an `Idea`).
-Default in force: it stays out until the maintainer says yes.
-Recommendation: leave it out of v1; the web app is the product, and a portable image can come later if people ask.
+None open.
 
 ## Decided
 
+### D-018 — Dockerfile and portable Node entry are in v1 (Q-011)
+Direct from the maintainer, 2026-12-07 (SHO-86): the Dockerfile enters v1, as in Blur My Image. It serves the same static build; it adds no server logic and no telemetry. Resolves Q-011. Affects SM-046.
+
+### D-017 — URL loading is a direct browser fetch, no proxy (Q-009)
+Decided under the maintainer's standing authorization (SHO-86: choose the safest option that keeps "the image never leaves the device"), 2026-12-07. The browser fetches the image itself and only from servers that allow it with CORS; there is no proxy, because a proxy is the one place an image could touch a server and it brings SSRF risk. A URL the server does not allow by CORS shows a clear message that suggests saving the file and loading it. Resolves Q-009. Affects SM-040.
+
 ### D-016 — Editor UI/UX mirrors Blur My Image
-Direct from the maintainer, 2026-12-04 (SHO-74). The editor workspace uses the same shell, control patterns and visual identity as Blur My Image, with shotmask's own tools: mark regions, undo/redo, solid cover and export. The shell is the header, a left controls sidebar and an image stage; controls are grouped panels, segmented buttons, sliders and a primary action. The tools stay shotmask's own; nothing from Blur My Image's brush/spray/eraser/effect model is copied. The landing page is already SM-049; this covers the screen after an image is loaded. Nothing is cut or postponed. Affects SM-050 and SM-051.
+Direct from the maintainer, 2026-12-04 (SHO-74). The editor workspace uses the same shell, control patterns and visual identity as Blur My Image, with shotmask's own tools: mark regions, undo/redo, solid cover and export. The shell is the header, a left controls sidebar and an image stage; controls are grouped panels, segmented buttons, sliders and a primary action. The tools stay shotmask's own; nothing from Blur My Image's brush/spray/eraser/effect model is copied. The landing page is already SM-049; this covers the screen after an image is loaded. Nothing is cut or postponed. Affects SM-050 and SM-051. Status: implemented and merged to `main` (`820d637`, PR #19); SM-050 and SM-051 are `Done`.
 
 ### D-015 — Logo placement and the reserved app icon
 Direct from the maintainer, 2026-12-02. The horizontal logo goes in the topbar; the vertical logo goes at the closing of the landing; `shotmask_logo_icon_white.png` is reserved for the PWA/app icon. Affects SM-047, SM-048 and SM-049.
