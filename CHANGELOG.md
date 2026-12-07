@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.8.0](https://github.com/icaromol/shotmask/compare/v0.7.0...v0.8.0) (2026-12-07)
+
+
+### Features
+
+* **cover:** choose the solid-box colour per region or for all ([#26](https://github.com/icaromol/shotmask/issues/26)) ([f8ab67b](https://github.com/icaromol/shotmask/commit/f8ab67ba46e10aa5b0596167c6e42c286408d56b))
+* **cover:** label bar with free text ([#29](https://github.com/icaromol/shotmask/issues/29)) ([9598b78](https://github.com/icaromol/shotmask/commit/9598b7816aaca3a1b65447f1d627158f10791373))
+* **detect:** find secrets with OCR and review the boxes before covering ([#27](https://github.com/icaromol/shotmask/issues/27)) ([928c551](https://github.com/icaromol/shotmask/commit/928c5518a00ff526bd30749c645f81f0861d822e))
+
 ## [0.7.0](https://github.com/icaromol/shotmask/compare/v0.6.0...v0.7.0) (2026-12-07)
 
 
