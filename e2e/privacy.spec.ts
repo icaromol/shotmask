@@ -24,7 +24,8 @@ interface Seen {
 
 // Distinctive, so a hit in a URL or header can only come from the file name.
 const NAME = "secret-invoice";
-const names = [`${NAME}.png`, `${NAME}-redacted.png`];
+// The stem is a substring of both the input name and `${NAME}-redacted.png`.
+const names = [NAME];
 
 // Windows taken across the fixture's pixel data, so a partial or re-chunked
 // upload still matches. Offsets are multiples of 3 so the base64 forms line up.
@@ -41,6 +42,7 @@ function fingerprints(source: Buffer) {
     .map((raw) => ({
       raw,
       base64: raw.toString("base64"),
+      base64url: raw.toString("base64url"),
       hex: raw.toString("hex"),
     }));
 }
@@ -53,17 +55,23 @@ function findLeak(seen: Seen, marks = original): string | null {
     .map(([key, value]) => `${key}: ${value}`)
     .join("\n");
   const body = seen.body;
-  const text = body?.toString("latin1") ?? "";
-  for (const name of names) {
-    if (url.includes(name) || headers.includes(name)) return "file name";
+  const places = {
+    "the URL": url,
+    "the headers": headers,
+    "the body": body?.toString("latin1") ?? "",
+  };
+  for (const [where, text] of Object.entries(places)) {
+    if (names.some((name) => text.toLowerCase().includes(name))) {
+      return `file name in ${where}`;
+    }
+    for (const { base64, base64url, hex } of marks) {
+      if (text.includes(base64)) return `base64 in ${where}`;
+      if (text.includes(base64url)) return `base64url in ${where}`;
+      if (text.toLowerCase().includes(hex)) return `hex in ${where}`;
+    }
   }
-  for (const { raw, base64, hex } of marks) {
-    if (url.includes(base64)) return "base64 in the URL";
-    if (url.includes(hex)) return "hex in the URL";
-    if (headers.includes(base64) || headers.includes(hex)) return "headers";
+  for (const { raw } of marks) {
     if (body?.includes(raw)) return "raw bytes in the body";
-    if (text.includes(base64)) return "base64 in the body";
-    if (text.includes(hex)) return "hex in the body";
   }
   return null;
 }
@@ -155,29 +163,60 @@ for (const [name, load] of Object.entries(paths)) {
   });
 }
 
+type Mark = (typeof original)[number];
+
 const sample = original[0];
-if (!sample) throw new Error("The fixture is too small to fingerprint");
+// Needs a + or / in the base64 form, or the two encodings are the same string.
+const urlSafe = original.find((mark) => mark.base64url !== mark.base64);
+if (!sample || !urlSafe) {
+  throw new Error("The fixture has no window to build the controls from");
+}
 
 // Each request leaks one way; the check has to name that way, or it proves nothing.
 const controls: Record<
   string,
-  { reason: string; send: (base: { base64: string; hex: string }) => string }
+  { reason: string; mark?: Mark; send: (mark: Mark) => string }
 > = {
   "the input file name in the query": {
-    reason: "file name",
+    reason: "file name in the URL",
     send: () => `fetch("/?name=${NAME}.png")`,
   },
+  "the export file name in the query": {
+    reason: "file name in the URL",
+    send: () => `fetch("/?name=${NAME}-redacted.png")`,
+  },
+  "the bare file name stem in a header": {
+    reason: "file name in the headers",
+    send: () => `fetch("/", { headers: { "x-file": "${NAME}" } })`,
+  },
   "the export file name in a header": {
-    reason: "file name",
+    reason: "file name in the headers",
     send: () => `fetch("/", { headers: { "x-file": "${NAME}-redacted.png" } })`,
   },
   "base64 of the image in the query": {
     reason: "base64 in the URL",
     send: ({ base64 }) => `fetch("/?d=${encodeURIComponent(base64)}")`,
   },
+  "base64url of the image in the query": {
+    reason: "base64url in the URL",
+    mark: urlSafe,
+    send: ({ base64url }) => `fetch("/?d=${base64url}")`,
+  },
   "hex of the image in the query": {
     reason: "hex in the URL",
     send: ({ hex }) => `fetch("/?d=${hex}")`,
+  },
+  "uppercase hex of the image in the query": {
+    reason: "hex in the URL",
+    send: ({ hex }) => `fetch("/?d=${hex.toUpperCase()}")`,
+  },
+  "base64 of the image in a header": {
+    reason: "base64 in the headers",
+    send: ({ base64 }) => `fetch("/", { headers: { "x-d": "${base64}" } })`,
+  },
+  "hex of the image in a header": {
+    reason: "hex in the headers",
+    send: ({ hex }) => `fetch("/", { headers: { "x-d": "${hex}" } })`,
   },
   "raw image bytes in a POST body": {
     reason: "raw bytes in the body",
@@ -189,9 +228,20 @@ const controls: Record<
     send: ({ base64 }) =>
       `fetch("/upload", { method: "POST", body: "${base64}" })`,
   },
+  "base64url of the image in a POST body": {
+    reason: "base64url in the body",
+    mark: urlSafe,
+    send: ({ base64url }) =>
+      `fetch("/upload", { method: "POST", body: "${base64url}" })`,
+  },
   "hex of the image in a POST body": {
     reason: "hex in the body",
     send: ({ hex }) => `fetch("/upload", { method: "POST", body: "${hex}" })`,
+  },
+  "uppercase hex of the image in a POST body": {
+    reason: "hex in the body",
+    send: ({ hex }) =>
+      `fetch("/upload", { method: "POST", body: "${hex.toUpperCase()}" })`,
   },
 };
 
@@ -202,11 +252,9 @@ for (const [label, control] of Object.entries(controls)) {
     await loadViaPicker(page, `${NAME}.png`);
     const origin = new URL(page.url()).origin;
 
-    const code = control.send({
-      base64: sample.base64,
-      hex: sample.hex,
-    });
-    await page.evaluate(`${code}.catch(() => {})`);
+    await page.evaluate(
+      `${control.send(control.mark ?? sample)}.catch(() => {})`,
+    );
 
     await expect
       .poll(async () =>
