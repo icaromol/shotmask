@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { TOGGLES, type Toggle, toggleOf } from "../detect/categories";
 import type { Found } from "../detect/find";
 import { defaultLabels, useTranslation } from "../i18n";
 import type { LoadedImage } from "../input/load-image";
@@ -47,12 +48,14 @@ const coverType = ref<CoverType>(DEFAULT_COVER.type);
 const coverColor = ref(DEFAULT_COVER.color);
 const proposals = ref<Proposal[]>([]);
 const activeProposalId = ref<number | null>(null);
+const enabledKinds = ref<Toggle[]>([...TOGGLES]);
 const detecting = ref(false);
 // Null until the user types, so the default follows the language.
 const typedLabel = ref<string | null>(null);
 const coverLabel = computed(
   () => typedLabel.value ?? t("cover.defaultLabel"),
 );
+const detectionIncomplete = ref(false);
 const dragging = ref(false);
 const labelDropped = computed(() => {
   const operation = operations.value.operations.find(
@@ -97,6 +100,16 @@ function currentCover(): Cover {
     : solidCover(coverColor.value);
 }
 
+// Boxes of a kind that is switched off leave the list; switching it on needs a new search.
+watch(enabledKinds, (kinds) => {
+  const kept = proposals.value.filter((item) =>
+    kinds.includes(toggleOf(item.category)),
+  );
+  if (kept.length === proposals.value.length) return;
+  proposals.value = kept;
+  activeProposalId.value = null;
+});
+
 let lastNudge: Nudge | null = null;
 let nextProposalId = 1;
 
@@ -108,6 +121,7 @@ function onLoad(loaded: LoadedImage) {
   proposals.value = [];
   activeProposalId.value = null;
   detecting.value = false;
+  detectionIncomplete.value = false;
   lastNudge = null;
 }
 
@@ -117,7 +131,8 @@ function onAdd(region: Region) {
   lastNudge = null;
 }
 
-function onFound(found: Found[]) {
+function onFound(found: Found[], bitmap: ImageBitmap) {
+  if (bitmap !== image.value?.bitmap) return;
   const covers = operations.value.operations.map((item) => item.region);
   proposals.value = found
     .filter((item) => !isCovered(item.box, covers))
@@ -315,9 +330,11 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
           <ImageInput compact @load="onLoad" @dragging="dragging = $event" />
         </fieldset>
         <DetectPanel
+          v-model:enabled="enabledKinds"
           :bitmap="image.bitmap"
           :proposals="proposals"
           @running="detecting = $event"
+          @incomplete="detectionIncomplete = $event"
           @found="onFound"
           @accept="acceptProposal"
           @dismiss="dismissProposal"
@@ -377,6 +394,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
           :operations="operations.operations"
           :pending="proposals.length"
           :detecting="detecting"
+          :incomplete="detectionIncomplete"
         />
       </aside>
       <main class="stage">

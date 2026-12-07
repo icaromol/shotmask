@@ -14,6 +14,7 @@ const props = defineProps<{
   operations: Operation[];
   pending: number;
   detecting: boolean;
+  incomplete: boolean;
 }>();
 
 const { t } = useTranslation();
@@ -38,8 +39,10 @@ const canExport = computed(
     (!needsConfirmation.value || confirmed.value),
 );
 
+// A review confirmed before detection ran or proposals changed does not cover what came after.
 watch(
-  () => [props.bitmap, props.operations] as const,
+  () =>
+    [props.bitmap, props.operations, props.detecting, props.pending] as const,
   () => {
     confirmed.value = false;
     failed.value = false;
@@ -98,6 +101,9 @@ async function runExport() {
       <span>{{ t("export.confirm") }}</span>
     </label>
     <p v-else class="notice" role="status">{{ t("export.nothingCovered") }}</p>
+    <p v-if="incomplete" class="notice" role="status">
+      {{ t("export.incomplete") }}
+    </p>
     <p v-if="failed" class="error" role="alert">{{ t("export.error") }}</p>
   </fieldset>
 </template>

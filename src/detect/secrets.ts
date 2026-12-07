@@ -1,5 +1,6 @@
 import { shannonEntropy } from "./entropy";
 import { isLuhnValid } from "./luhn";
+import { overlaps } from "./match";
 
 export type SecretCategory =
   | "api-key"
@@ -108,10 +109,6 @@ function highEntropy(token: string): boolean {
     return token.length >= 32 && shannonEntropy(token) >= HEX_ENTROPY;
   }
   return shannonEntropy(token) >= BASE64_ENTROPY;
-}
-
-function overlaps(a: SecretMatch, b: SecretMatch): boolean {
-  return a.offset < b.offset + b.length && b.offset < a.offset + a.length;
 }
 
 export function detectSecrets(text: string): SecretMatch[] {

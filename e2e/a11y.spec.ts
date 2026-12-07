@@ -53,8 +53,21 @@ for (const locale of locales) {
         await expect(page.locator("html")).toHaveAttribute("lang", locale);
         await loadViaPicker(page, "ocr-sample.png", ocrPng);
         await expectNoSeriousViolations(page);
+        // The Portuguese model misreads the @ of the sample's e-mail address.
+        await page.locator("#detect-language").selectOption("eng");
         await findSecrets(page);
+        await expect(page.locator(".proposals li")).toHaveCount(2);
+        await expectNoSeriousViolations(page);
+
+        // One kind off drops its boxes; with none checked, Find is disabled and a notice shows.
+        const kinds = page
+          .getByRole("group", { name: /^(Look for|Procurar)$/ })
+          .getByRole("checkbox");
+        await kinds.first().uncheck();
         await expect(page.locator(".proposals li")).toHaveCount(1);
+        await expectNoSeriousViolations(page);
+        for (const box of await kinds.all()) await box.uncheck();
+        await expect(page.locator(".proposals li")).toHaveCount(0);
         await expectNoSeriousViolations(page);
       });
 

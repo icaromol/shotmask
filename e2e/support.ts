@@ -16,6 +16,44 @@ export const ocrPng = readFileSync(
   fileURLToPath(new URL("./fixtures/ocr-sample.png", import.meta.url)),
 );
 
+// Fake personal data, one kind per line (make-personal-fixture.ts).
+export const personalPng = readFileSync(
+  fileURLToPath(new URL("./fixtures/personal-sample.png", import.meta.url)),
+);
+
+// Reads pixels of an encoded image: single points, or the number of dark channel values in a band.
+export async function inspect(
+  page: Page,
+  bytes: Buffer,
+  points: [number, number][],
+  band: [number, number],
+) {
+  return page.evaluate(
+    async ({ base64, points, band }) => {
+      const data = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+      const bitmap = await createImageBitmap(new Blob([data]));
+      const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("The 2D canvas is not available");
+      context.drawImage(bitmap, 0, 0);
+      const [top = 0, bottom = 0] = band;
+      const rows = context.getImageData(
+        0,
+        top,
+        bitmap.width,
+        bottom - top,
+      ).data;
+      return {
+        points: points.map(([x, y]) =>
+          Array.from(context.getImageData(x, y, 1, 1).data),
+        ),
+        dark: Array.from(rows).filter((value) => value < 128).length,
+      };
+    },
+    { base64: bytes.toString("base64"), points, band },
+  );
+}
+
 export async function loadViaPicker(
   page: Page,
   name = "sample.png",

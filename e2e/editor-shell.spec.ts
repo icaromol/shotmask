@@ -79,7 +79,7 @@ test("the editor only offers the tools that work today", async ({ page }) => {
   await loadImage(page);
 
   const groups = page.getByRole("group");
-  await expect(groups).toHaveCount(5);
+  await expect(groups).toHaveCount(6);
   await expect(page.getByRole("group", { name: "Detection" })).toBeVisible();
   const covers = page.getByRole("radiogroup", { name: "Cover type" });
   await expect(covers.getByRole("radio")).toHaveCount(2);

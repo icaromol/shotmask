@@ -65,10 +65,14 @@ test("draws a region, undoes and redoes it, then deletes it", async ({
   await redo.click();
   await expect(count).toHaveText("Regions: 1");
 
+  // Clicking the buttons above may have scrolled the page, so measure the canvas again.
+  await canvas.scrollIntoViewIfNeeded();
+  const now = await canvas.boundingBox();
+  if (!now) throw new Error("The image canvas has no box");
   await drawRegion(
     page,
-    { x: box.x + 70, y: box.y + 5 },
-    { x: box.x + 90, y: box.y + 25 },
+    { x: now.x + 70, y: now.y + 5 },
+    { x: now.x + 90, y: now.y + 25 },
   );
   await expect(count).toHaveText("Regions: 2");
 
