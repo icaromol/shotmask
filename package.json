@@ -15,9 +15,12 @@
     "test:e2e": "playwright test --project=chromium",
     "build": "vite build",
     "preview": "vite preview",
-    "size": "size-limit"
+    "size": "size-limit",
+    "build:e2e": "vite build --outDir dist-e2e --emptyOutDir && vite build --config vite.e2e.config.ts",
+    "preview:e2e": "vite preview --outDir dist-e2e --port 4173 --strictPort"
   },
   "dependencies": {
+    "tesseract.js": "7.0.0",
     "vue": "^3.5.46",
     "vue-i18n": "^11.4.24"
   },
@@ -31,6 +34,7 @@
     "@vitejs/plugin-vue": "^6.0.11",
     "@vue/tsconfig": "^0.9.1",
     "size-limit": "^14.3.0",
+    "tesseract.js-core": "7.0.0",
     "typescript": "^6.0.3",
     "vite": "^8.3.8",
     "vitest": "^5.1.1",
@@ -46,6 +50,16 @@
       "name": "All JS",
       "path": "dist/assets/*.js",
       "limit": "195 kB"
+    },
+    {
+      "name": "OCR worker (on demand)",
+      "path": "dist/assets/ocr/*/worker.min.js",
+      "limit": "30 kB"
+    },
+    {
+      "name": "OCR core, one variant (on demand)",
+      "path": "dist/assets/ocr/*/tesseract-core-simd-lstm.wasm.js",
+      "limit": "1200 kB"
     }
   ]
 }

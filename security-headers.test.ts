@@ -16,7 +16,21 @@ describe("vercel.json", () => {
       key,
       value,
     }));
-    expect(vercel.headers).toEqual([{ source: "/(.*)", headers: expected }]);
+    expect(vercel.headers[0]).toEqual({ source: "/(.*)", headers: expected });
+  });
+
+  it("caches the content-hashed build assets as immutable", () => {
+    expect(vercel.headers.slice(1)).toEqual([
+      {
+        source: "/assets/(.*)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+    ]);
   });
 });
 
@@ -24,7 +38,17 @@ describe("page CSP", () => {
   const csp = pageHeaders["Content-Security-Policy"] ?? "";
 
   it("never allows eval, inline script or remote origins", () => {
-    expect(csp).not.toMatch(/unsafe-|wasm-unsafe-eval|https?:|\*/);
+    expect(csp).not.toMatch(/'unsafe-|https?:|\*/);
+  });
+
+  it("allows WebAssembly compilation for the OCR core, in script-src only", () => {
+    expect(csp).toContain("script-src 'self' 'wasm-unsafe-eval';");
+    expect(csp.match(/wasm-unsafe-eval/g)).toHaveLength(1);
+  });
+
+  it("keeps scripts, workers and fetches on the app's own origin", () => {
+    expect(csp).toContain("worker-src 'self'");
+    expect(csp).toContain("connect-src 'self'");
   });
 
   it("denies framing, plugins, form posts and base changes", () => {

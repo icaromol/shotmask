@@ -24,3 +24,4 @@ Thumbs.db
 .claude/settings.local.json
 
 smask_logos/
+dist-e2e/

@@ -3,7 +3,8 @@
 
 const contentSecurityPolicy = [
   "default-src 'none'",
-  "script-src 'self'",
+  // wasm-unsafe-eval only lets WebAssembly compile (the OCR core); it does not allow eval().
+  "script-src 'self' 'wasm-unsafe-eval'",
   "style-src 'self'",
   // blob: for the user's image, data: for canvas exports.
   "img-src 'self' blob: data:",
