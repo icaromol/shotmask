@@ -64,6 +64,17 @@ test("mobile shows one column with the stage before the controls", async ({
   expect(await columns(page)).toHaveLength(1);
 });
 
+test("the layout switches exactly at 900px", async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 900 });
+  await loadImage(page);
+  expect(await columns(page)).toHaveLength(2);
+
+  await page.setViewportSize({ width: 899, height: 900 });
+  await expect.poll(() => columns(page).then((c) => c.length)).toBe(1);
+  const { controls, stage } = await boxes(page);
+  expect(stage.y).toBeLessThan(controls.y);
+});
+
 test("the editor only offers the tools that work today", async ({ page }) => {
   await loadImage(page);
 

@@ -1,133 +1,147 @@
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { expect, type Page, test } from "@playwright/test";
+import {
+  type BrowserContext,
+  expect,
+  type Page,
+  type Request,
+  test,
+} from "@playwright/test";
+import {
+  canvasLabel,
+  drawRegion,
+  dropPng,
+  loadViaPicker,
+  pastePng,
+  png,
+} from "./support";
 
-const png = readFileSync(
-  fileURLToPath(new URL("./fixtures/sample.png", import.meta.url)),
-);
-
-interface TrackedRequest {
+interface Seen {
+  method: string;
   url: string;
   body: Buffer | null;
 }
 
-function trackRequests(page: Page): TrackedRequest[] {
-  const requests: TrackedRequest[] = [];
-  page.on("request", (request) => {
-    requests.push({ url: request.url(), body: request.postDataBuffer() });
-  });
-  return requests;
+// Windows taken across the fixture's pixel data, so a partial or re-chunked
+// upload still matches. Offsets are multiples of 3 so the base64 forms line up.
+const WINDOW = 48;
+
+function fingerprints(source: Buffer) {
+  // Spread over the file, but never past its end, where a window would be empty.
+  const offsets = [0.1, 0.35, 0.6, 0.85].map(
+    (share) => Math.floor((source.length * share) / 3) * 3,
+  );
+  return offsets
+    .map((offset) => source.subarray(offset, offset + WINDOW))
+    .filter((raw) => raw.length === WINDOW)
+    .map((raw) => ({
+      raw,
+      base64: raw.toString("base64"),
+      hex: raw.toString("hex"),
+    }));
 }
 
-function expectNothingLeftTheBrowser(
-  requests: TrackedRequest[],
-  origin = "http://localhost:4173",
+const original = fingerprints(png);
+
+function carriesImage(seen: Seen, marks = original): boolean {
+  const url = decodeURIComponent(seen.url);
+  const body = seen.body;
+  const text = body?.toString("latin1") ?? "";
+  return marks.some(
+    ({ raw, base64, hex }) =>
+      url.includes(base64) ||
+      url.includes(hex) ||
+      (body !== null &&
+        (body.includes(raw) || text.includes(base64) || text.includes(hex))),
+  );
+}
+
+function record(context: BrowserContext, page: Page) {
+  const seen: Seen[] = [];
+  const onRequest = (request: Request) => {
+    seen.push({
+      method: request.method(),
+      url: request.url(),
+      body: request.postDataBuffer(),
+    });
+  };
+  // The context sees every request: page, dedicated workers and service workers.
+  context.on("request", onRequest);
+  const sockets: string[] = [];
+  page.on("websocket", (socket) => sockets.push(socket.url()));
+  return { seen, sockets };
+}
+
+function expectNothingLeft(
+  log: { seen: Seen[]; sockets: string[] },
+  origin: string,
+  extra: Buffer[] = [],
 ) {
-  const signature = png.subarray(0, 8);
-  const base64 = png.toString("base64");
-  for (const request of requests) {
-    const internal =
-      request.url.startsWith(origin) ||
-      request.url.startsWith("blob:") ||
-      request.url.startsWith("data:");
-    expect(internal, `Unexpected network request: ${request.url}`).toBe(true);
-    expect(request.url).not.toContain("sample.png");
-    if (!request.body) continue;
-    expect(request.body.includes(signature)).toBe(false);
-    expect(request.body.includes(base64)).toBe(false);
+  expect(log.seen.length).toBeGreaterThan(0);
+  const marks = [...original, ...extra.flatMap((bytes) => fingerprints(bytes))];
+  for (const request of log.seen) {
+    const where = `${request.method} ${request.url}`;
+    expect(request.url.startsWith(`${origin}/`), where).toBe(true);
+    expect(["GET", "HEAD"], where).toContain(request.method);
+    expect(request.body, where).toBeNull();
+    expect(carriesImage(request, marks), where).toBe(false);
   }
+  expect(log.sockets).toEqual([]);
 }
 
-async function loadViaPicker(page: Page) {
-  await page.setInputFiles('input[type="file"]', {
-    name: "sample.png",
-    mimeType: "image/png",
-    buffer: png,
-  });
-  await expect(page.getByLabel("Image to mark regions on")).toBeVisible();
-}
-
-async function dropPng(page: Page, name: string) {
-  const dataTransfer = await page.evaluateHandle(
-    ({ base64, fileName }) => {
-      const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
-      const file = new File([bytes], fileName, { type: "image/png" });
-      const transfer = new DataTransfer();
-      transfer.items.add(file);
-      return transfer;
-    },
-    { base64: png.toString("base64"), fileName: name },
-  );
-  await page.dispatchEvent("body", "drop", { dataTransfer });
-}
-
-async function pastePng(page: Page, name: string) {
-  await page.evaluate(
-    ({ base64, fileName }) => {
-      const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
-      const file = new File([bytes], fileName, { type: "image/png" });
-      const transfer = new DataTransfer();
-      transfer.items.add(file);
-      const event = new ClipboardEvent("paste");
-      Object.defineProperty(event, "clipboardData", { value: transfer });
-      window.dispatchEvent(event);
-    },
-    { base64: png.toString("base64"), fileName: name },
-  );
-}
-
-async function drawRegion(page: Page) {
-  const box = await page.getByLabel("Image to mark regions on").boundingBox();
-  if (!box) throw new Error("The image canvas has no box");
-  await page.mouse.move(box.x + 10, box.y + 10);
-  await page.mouse.down();
-  await page.mouse.move(box.x + 60, box.y + 40, { steps: 5 });
-  await page.mouse.up();
-}
-
-test("loading a file never sends the image over the network", async ({
-  page,
-}) => {
-  const requests = trackRequests(page);
-  await page.goto("/");
-  await loadViaPicker(page);
-  expectNothingLeftTheBrowser(requests, new URL(page.url()).origin);
-});
-
-test("dropping a file never sends the image over the network", async ({
-  page,
-}) => {
-  const requests = trackRequests(page);
-  await page.goto("/");
-  await dropPng(page, "sample.png");
-  await expect(page.getByLabel("Image to mark regions on")).toBeVisible();
-  expectNothingLeftTheBrowser(requests, new URL(page.url()).origin);
-});
-
-test("pasting a file never sends the image over the network", async ({
-  page,
-}) => {
-  const requests = trackRequests(page);
-  await page.goto("/");
-  await pastePng(page, "sample.png");
-  await expect(page.getByLabel("Image to mark regions on")).toBeVisible();
-  expectNothingLeftTheBrowser(requests, new URL(page.url()).origin);
-});
-
-test("marking and exporting never sends the image over the network", async ({
-  page,
-}) => {
-  const requests = trackRequests(page);
-  await page.goto("/");
-  await loadViaPicker(page);
-
+async function exportMarked(page: Page, extra: Buffer[]) {
+  await expect(page.getByLabel(canvasLabel.en)).toBeVisible();
   await drawRegion(page);
   await page.getByLabel("I reviewed every marked region").check();
-
   const started = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download image" }).click();
   const download = await started;
-  expect(download.suggestedFilename()).toBe("sample-redacted.png");
+  const path = await download.path();
+  if (!path) throw new Error("The download has no file path");
+  extra.push(readFileSync(path));
+}
 
-  expectNothingLeftTheBrowser(requests, new URL(page.url()).origin);
+const paths = {
+  file: (page: Page) => loadViaPicker(page),
+  drop: (page: Page) => dropPng(page),
+  paste: (page: Page) => pastePng(page),
+};
+
+for (const [name, load] of Object.entries(paths)) {
+  test(`${name}: nothing carrying the image leaves the browser, through export`, async ({
+    page,
+    context,
+  }) => {
+    const log = record(context, page);
+    await page.goto("/");
+    await load(page);
+
+    const exported: Buffer[] = [];
+    await exportMarked(page, exported);
+    // Anything fired late (beacons, delayed fetches) shows up before the quiet window ends.
+    await page.waitForLoadState("networkidle");
+
+    expect(context.serviceWorkers()).toEqual([]);
+    expectNothingLeft(log, new URL(page.url()).origin, exported);
+  });
+}
+
+test("the detector flags a request that does carry the image", async ({
+  page,
+  context,
+}) => {
+  const log = record(context, page);
+  await page.goto("/");
+  await loadViaPicker(page);
+
+  await page.evaluate(async (base64) => {
+    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+    await fetch("/upload", { method: "POST", body: bytes }).catch(() => {});
+  }, png.toString("base64"));
+
+  await expect
+    .poll(() => log.seen.some((request) => request.method === "POST"))
+    .toBe(true);
+  const posted = log.seen.find((request) => request.method === "POST");
+  expect(posted && carriesImage(posted)).toBe(true);
+  expect(() => expectNothingLeft(log, new URL(page.url()).origin)).toThrow();
 });
