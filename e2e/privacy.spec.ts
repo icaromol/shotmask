@@ -10,7 +10,9 @@ import {
   canvasLabel,
   drawRegion,
   dropPng,
+  findSecrets,
   loadViaPicker,
+  ocrPng,
   pastePng,
   png,
 } from "./support";
@@ -162,6 +164,37 @@ for (const [name, load] of Object.entries(paths)) {
     await expectNothingLeft(log, origin, exported);
   });
 }
+
+test("running detection sends no image data anywhere: only same-origin GETs of the OCR assets", async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(150_000);
+  const log = record(context, page);
+  await page.goto("/");
+  const origin = new URL(page.url()).origin;
+  await loadViaPicker(page, `${NAME}.png`, ocrPng);
+  await findSecrets(page);
+  await page.getByRole("button", { name: "Accept all" }).click();
+  await page.waitForTimeout(1000);
+  await page.goto("about:blank");
+
+  // The OCR files were fetched, so the run really happened; and none of it carried the image.
+  const urls = (await log.settled()).map(
+    (request) => new URL(request.url).pathname,
+  );
+  for (const file of ["/worker.min.js", "/eng.traineddata.gz"]) {
+    expect(
+      urls.some((path) => path.endsWith(file)),
+      file,
+    ).toBe(true);
+  }
+  expect(
+    urls.some((path) => /\/tesseract-core-.*lstm\.wasm\.js$/.test(path)),
+  ).toBe(true);
+  expect(context.serviceWorkers()).toEqual([]);
+  await expectNothingLeft(log, origin, [ocrPng]);
+});
 
 type Mark = (typeof original)[number];
 

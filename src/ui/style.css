@@ -331,3 +331,40 @@ figcaption {
     min-height: 44px;
   }
 }
+
+.field {
+  display: grid;
+  gap: 4px;
+}
+
+progress {
+  width: 100%;
+}
+
+.review {
+  display: grid;
+  gap: 12px;
+}
+
+.proposals {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.proposals li {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 8px 8px 8px 10px;
+  border-left: 4px solid #ffb300;
+  border-radius: 4px;
+  background: color-mix(in srgb, #ffb300 12%, var(--surface));
+}
+
+.proposal-name {
+  grid-column: 1 / -1;
+  font-weight: 600;
+}

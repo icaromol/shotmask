@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import type { Found } from "../detect/find";
 import { useTranslation } from "../i18n";
 import type { LoadedImage } from "../input/load-image";
 import CoverPanel from "./CoverPanel.vue";
+import DetectPanel from "./DetectPanel.vue";
 import EditorHeader from "./EditorHeader.vue";
 import ExportPanel from "./ExportPanel.vue";
 import ImageInput from "./ImageInput.vue";
@@ -30,12 +32,16 @@ import {
   solidCover,
   undo,
 } from "./operations";
+import { addOperations, isCovered, type Proposal } from "./proposals";
 
 const { t } = useTranslation();
 const image = ref<LoadedImage | null>(null);
 const operations = ref<OperationsState>(createOperationsState());
 const selectedId = ref<number | null>(null);
 const coverColor = ref(DEFAULT_COVER.color);
+const proposals = ref<Proposal[]>([]);
+const activeProposalId = ref<number | null>(null);
+const detecting = ref(false);
 const dragging = ref(false);
 const preview = ref<InstanceType<typeof ImagePreview> | null>(null);
 
@@ -59,12 +65,16 @@ watch(selectedColor, (color) => {
 });
 
 let lastNudge: Nudge | null = null;
+let nextProposalId = 1;
 
 function onLoad(loaded: LoadedImage) {
   image.value?.bitmap.close();
   image.value = loaded;
   operations.value = createOperationsState();
   selectedId.value = null;
+  proposals.value = [];
+  activeProposalId.value = null;
+  detecting.value = false;
   lastNudge = null;
 }
 
@@ -75,6 +85,44 @@ function onAdd(region: Region) {
     solidCover(coverColor.value),
   );
   selectedId.value = operations.value.operations.at(-1)?.id ?? null;
+  lastNudge = null;
+}
+
+function onFound(found: Found[]) {
+  const covers = operations.value.operations.map((item) => item.region);
+  proposals.value = found
+    .filter((item) => !isCovered(item.box, covers))
+    .map((item) => ({
+      id: nextProposalId++,
+      category: item.category,
+      region: item.box,
+    }));
+  activeProposalId.value = null;
+}
+
+function acceptProposal(id: number) {
+  const proposal = proposals.value.find((item) => item.id === id);
+  if (!proposal) return;
+  operations.value = addOperation(
+    operations.value,
+    proposal.region,
+    solidCover(coverColor.value),
+  );
+  proposals.value = proposals.value.filter((item) => item.id !== id);
+  lastNudge = null;
+}
+
+function dismissProposal(id: number) {
+  proposals.value = proposals.value.filter((item) => item.id !== id);
+}
+
+function acceptAllProposals() {
+  operations.value = addOperations(
+    operations.value,
+    proposals.value.map((item) => item.region),
+    solidCover(coverColor.value),
+  );
+  proposals.value = [];
   lastNudge = null;
 }
 
@@ -223,6 +271,17 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
           <legend>{{ t("editor.image") }}</legend>
           <ImageInput compact @load="onLoad" @dragging="dragging = $event" />
         </fieldset>
+        <DetectPanel
+          :bitmap="image.bitmap"
+          :proposals="proposals"
+          @running="detecting = $event"
+          @found="onFound"
+          @accept="acceptProposal"
+          @dismiss="dismissProposal"
+          @accept-all="acceptAllProposals"
+          @dismiss-all="proposals = []"
+          @highlight="activeProposalId = $event"
+        />
         <fieldset class="group">
           <legend>{{ t("editor.regions") }}</legend>
           <button type="button" @click="addCentered">
@@ -268,6 +327,8 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
           :bitmap="image.bitmap"
           :name="image.name"
           :operations="operations.operations"
+          :pending="proposals.length"
+          :detecting="detecting"
         />
       </aside>
       <main class="stage">
@@ -277,6 +338,8 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
             :bitmap="image.bitmap"
             :operations="operations.operations"
             :selected-id="selectedId"
+            :proposals="proposals"
+            :active-proposal-id="activeProposalId"
             @add="onAdd"
             @select="selectedId = $event"
             @move="onMove"

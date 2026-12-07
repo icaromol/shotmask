@@ -52,6 +52,11 @@
       "limit": "195 kB"
     },
     {
+      "name": "OCR engine, Tesseract.js client (on demand)",
+      "path": "dist/assets/ocr/engine-*.js",
+      "limit": "8 kB"
+    },
+    {
       "name": "OCR worker (on demand)",
       "path": "dist/assets/ocr/*/worker.min.js",
       "limit": "30 kB"

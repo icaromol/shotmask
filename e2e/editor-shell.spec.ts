@@ -79,7 +79,8 @@ test("the editor only offers the tools that work today", async ({ page }) => {
   await loadImage(page);
 
   const groups = page.getByRole("group");
-  await expect(groups).toHaveCount(4);
+  await expect(groups).toHaveCount(5);
+  await expect(page.getByRole("group", { name: "Detection" })).toBeVisible();
   await expect(page.getByRole("group", { name: "Cover" })).toContainText(
     "Solid",
   );
