@@ -14,6 +14,7 @@ import {
   moveOperation,
   moveRegionBy,
   NUDGE_WINDOW_MS,
+  type Nudge,
   redo,
   regionFromPoints,
   resizeOperation,
@@ -181,13 +182,14 @@ describe("applyNudge", () => {
   function nudge(
     state: ReturnType<typeof createOperationsState>,
     dx: number,
-    previous: { id: number; at: number } | null,
+    previous: Nudge | null,
     now: number,
   ) {
     return applyNudge(
       state,
       moveOperation(state, 1, dx, 0, bounds),
       1,
+      "move",
       previous,
       now,
     );
@@ -217,10 +219,34 @@ describe("applyNudge", () => {
       first.state,
       moveOperation(first.state, 1, 1, 0, bounds),
       2,
+      "move",
       first.nudge,
       10,
     );
     expect(other.state.past).toHaveLength(3);
+  });
+
+  it("keeps edits of a different kind on the same region as separate undo steps", () => {
+    const start = addOperation(createOperationsState(), region);
+    const moved = nudge(start, 1, null, 0);
+    const labelled = applyNudge(
+      moved.state,
+      setCover(moved.state, 1, labelCover("#000000", "A")),
+      1,
+      "label",
+      moved.nudge,
+      10,
+    );
+    expect(labelled.state.past).toHaveLength(3);
+    const typed = applyNudge(
+      labelled.state,
+      setCover(labelled.state, 1, labelCover("#000000", "AB")),
+      1,
+      "label",
+      labelled.nudge,
+      20,
+    );
+    expect(typed.state.past).toHaveLength(3);
   });
 
   it("does not arm the window on a nudge that changes nothing", () => {
@@ -238,7 +264,14 @@ describe("applyNudge", () => {
   it("keeps an armed window across a nudge that changes nothing", () => {
     const start = addOperation(createOperationsState(), edge);
     const first = nudge(start, 1, null, 0);
-    const blocked = applyNudge(first.state, first.state, 1, first.nudge, 50);
+    const blocked = applyNudge(
+      first.state,
+      first.state,
+      1,
+      "move",
+      first.nudge,
+      50,
+    );
     expect(blocked.nudge).toBe(first.nudge);
   });
 });

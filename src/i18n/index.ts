@@ -30,6 +30,13 @@ export async function loadLocale(locale: Locale): Promise<void> {
   if (load) i18n.global.setLocaleMessage(locale, (await load()).default);
 }
 
+// The default label of every loaded language, so a stored default does not pin the language.
+export function defaultLabels(): string[] {
+  return i18n.global.availableLocales.map((locale) =>
+    i18n.global.t("cover.defaultLabel", {}, { locale }),
+  );
+}
+
 let latestSelection = 0;
 
 // A locale file that fails to load leaves the current locale in place, so the page still mounts.

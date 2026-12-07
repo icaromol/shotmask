@@ -31,13 +31,14 @@
     "label": "Label bar",
     "labelText": "Label text",
     "defaultLabel": "REDACTED",
+    "labelDropped": "This label is too long or the box too small to read, so the selected bar has no text. Shorten the label or enlarge the box.",
     "color": "Cover colour",
     "black": "Black",
     "white": "White",
     "custom": "Custom",
     "customColor": "Custom colour",
     "applyAll": "Apply cover to all regions",
-    "hint": "Choosing a cover covers the selected region and sets the cover for new regions. The bar is always fully opaque. A label too long or a box too small to read is left off the bar."
+    "hint": "Choosing a cover covers the selected region and sets the cover for new regions. The bar is always fully opaque."
   },
   "operations": {
     "canvas": "Image to mark regions on",
@@ -232,7 +233,7 @@
       },
       "ready": {
         "q": "Is it ready?",
-        "a": "Not fully: finding secrets with OCR, marking by hand, solid covers and export work today. Searching for your own words and personal data is still in progress."
+        "a": "Not fully: finding secrets with OCR, marking by hand, solid and label covers and export work today. Searching for your own words and personal data is still in progress."
       },
       "recover": {
         "q": "Is blur the same as redaction?",

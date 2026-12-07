@@ -253,3 +253,63 @@ test("the label controls and default label are in Portuguese", async ({
   await page.getByRole("radio", { name: "Barra de rótulo" }).check();
   await expect(page.getByLabel("Texto do rótulo")).toHaveValue("OCULTO");
 });
+
+test("the default label follows the language until the user types one", async ({
+  page,
+}) => {
+  await addRegion(page);
+  await chooseLabelBar(page);
+  await expect(page.getByLabel("Label text")).toHaveValue("REDACTED");
+
+  await page.getByLabel("Language").selectOption("pt-BR");
+  await page.getByRole("button", { name: "Adicionar região" }).click();
+  await expect(page.getByLabel("Texto do rótulo")).toHaveValue("OCULTO");
+});
+
+test("a typed label stays when the language changes", async ({ page }) => {
+  await addRegion(page);
+  await chooseLabelBar(page);
+  await page.getByLabel("Label text").fill("API KEY");
+
+  await page.getByLabel("Language").selectOption("pt-BR");
+  await page.getByRole("button", { name: "Adicionar região" }).click();
+  await expect(page.getByLabel("Texto do rótulo")).toHaveValue("API KEY");
+});
+
+test("typing a label and then moving the region are separate undo steps", async ({
+  page,
+}) => {
+  await addRegion(page);
+  await chooseLabelBar(page);
+  await page.getByLabel("Label text").fill("API KEY");
+  await page.getByLabel(canvasLabel.en).focus();
+  await page.keyboard.press("ArrowRight");
+
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByLabel("Label text")).toHaveValue("API KEY");
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByLabel("Label text")).toHaveValue("REDACTED");
+});
+
+test("the panel says when the text is left off a bar", async ({ page }) => {
+  await addRegion(page);
+  await chooseLabelBar(page);
+  const note = page.getByText(/too long or the box too small/);
+  await expect(note).toBeVisible();
+
+  await page.getByLabel(canvasLabel.en).focus();
+  await growRegion(page);
+  await expect(note).toHaveCount(0);
+
+  await page.getByLabel("Label text").fill("");
+  await expect(note).toHaveCount(0);
+});
+
+test("the note is in Portuguese", async ({ page }) => {
+  await page.getByLabel("Language").selectOption("pt-BR");
+  await page.getByRole("button", { name: "Adicionar região" }).click();
+  await page.getByRole("radio", { name: "Barra de rótulo" }).check();
+  await expect(
+    page.getByText(/longo demais ou a caixa é pequena/),
+  ).toBeVisible();
+});

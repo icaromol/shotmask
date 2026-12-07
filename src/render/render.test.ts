@@ -171,7 +171,7 @@ describe("coverPixels with a label bar", () => {
               x === Math.floor(width / 3) ? 128 : 255;
           }
         }
-        return mask;
+        return { x: 0, y: 0, width, height, data: mask };
       },
     };
     return { calls, text };
@@ -253,6 +253,41 @@ describe("coverPixels with a label bar", () => {
     );
     expect(calls).toHaveLength(1);
     expect(calls[0]).toMatchObject({ text: "KEY", width: 20, height: 20 });
+  });
+
+  it("never writes outside the region when the text box spills past its edges", () => {
+    const original = noisy(80, 50);
+    const pixels = { ...original, data: original.data.slice() };
+    const text: TextRenderer = {
+      measure,
+      mask() {
+        const data = new Uint8ClampedArray(12 * 12 * 4).fill(255);
+        return { x: -4, y: -4, width: 12, height: 12, data };
+      },
+    };
+    coverPixels(
+      pixels,
+      [
+        {
+          id: 1,
+          region: { x: 10, y: 6, width: 40, height: 20 },
+          cover: labelCover("#000000", "KEY"),
+        },
+      ],
+      text,
+    );
+    for (let y = 0; y < 50; y += 1) {
+      for (let x = 0; x < 80; x += 1) {
+        const inRegion = x >= 10 && x < 50 && y >= 6 && y < 26;
+        const ink = x >= 10 && x < 18 && y >= 6 && y < 14;
+        const expected = ink
+          ? [255, 255, 255, 255]
+          : inRegion
+            ? [0, 0, 0, 255]
+            : pixelAt(original, x, y);
+        expect(pixelAt(pixels, x, y)).toEqual(expected);
+      }
+    }
   });
 
   it("draws a fully opaque bar without text when the box is too small", () => {

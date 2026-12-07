@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import type { Found } from "../detect/find";
-import { useTranslation } from "../i18n";
+import { defaultLabels, useTranslation } from "../i18n";
 import type { LoadedImage } from "../input/load-image";
+import { canvasText, labelFontSize } from "../render/render";
 import CoverPanel from "./CoverPanel.vue";
 import DetectPanel from "./DetectPanel.vue";
 import EditorHeader from "./EditorHeader.vue";
@@ -25,6 +26,7 @@ import {
   MIN_REGION_SIZE,
   moveOperation,
   type Nudge,
+  type NudgeKind,
   type OperationsState,
   type Point,
   type Region,
@@ -52,6 +54,17 @@ const coverLabel = computed(
   () => typedLabel.value ?? t("cover.defaultLabel"),
 );
 const dragging = ref(false);
+const labelDropped = computed(() => {
+  const operation = operations.value.operations.find(
+    (item) => item.id === selectedId.value,
+  );
+  if (operation?.cover.type !== "label") return false;
+  const text = operation.cover.text.trim();
+  return (
+    text !== "" &&
+    labelFontSize(text, operation.region, canvasText.measure) === 0
+  );
+});
 const preview = ref<InstanceType<typeof ImagePreview> | null>(null);
 
 const canUndoState = computed(() => canUndo(operations.value));
@@ -73,7 +86,9 @@ watch(selectedCover, (cover) => {
   if (!cover) return;
   coverType.value = cover.type;
   coverColor.value = cover.color;
-  if (cover.type === "label") typedLabel.value = cover.text;
+  if (cover.type === "label") {
+    typedLabel.value = defaultLabels().includes(cover.text) ? null : cover.text;
+  }
 });
 
 function currentCover(): Cover {
@@ -157,14 +172,21 @@ function addCentered() {
 
 function edit(
   id: number,
-  nudge: boolean,
+  nudge: NudgeKind | null,
   change: (state: OperationsState, bounds: ImageBitmap) => OperationsState,
 ) {
   if (!image.value) return;
   const before = operations.value;
   const after = change(before, image.value.bitmap);
   if (nudge) {
-    const result = applyNudge(before, after, id, lastNudge, performance.now());
+    const result = applyNudge(
+      before,
+      after,
+      id,
+      nudge,
+      lastNudge,
+      performance.now(),
+    );
     operations.value = result.state;
     lastNudge = result.nudge;
     return;
@@ -174,16 +196,16 @@ function edit(
 }
 
 function onMove(id: number, dx: number, dy: number, nudge = false) {
-  edit(id, nudge, (state, bounds) => moveOperation(state, id, dx, dy, bounds));
+  edit(id, nudge ? "move" : null, (state, bounds) => moveOperation(state, id, dx, dy, bounds));
 }
 
 function onResize(id: number, handle: Handle, point: Point, nudge = false) {
-  edit(id, nudge, (state, bounds) =>
+  edit(id, nudge ? "resize" : null, (state, bounds) =>
     resizeOperation(state, id, handle, point, bounds),
   );
 }
 
-function applyCover(nudge = false) {
+function applyCover(nudge: NudgeKind | null = null) {
   const id = selectedId.value;
   if (id === null) return;
   edit(id, nudge, (state) => setCover(state, id, currentCover()));
@@ -202,7 +224,7 @@ function chooseColor(color: string) {
 // Typing in one burst on one region shares an undo entry.
 function changeLabel(text: string) {
   typedLabel.value = text;
-  applyCover(true);
+  applyCover("label");
 }
 
 function applyToAll() {
@@ -342,6 +364,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
           :type="coverType"
           :color="coverColor"
           :label="coverLabel"
+          :label-dropped="labelDropped"
           :region-count="operations.operations.length"
           @choose-type="chooseType"
           @choose="chooseColor"

@@ -289,19 +289,23 @@ export function deleteOperation(
   );
 }
 
+export type NudgeKind = "move" | "resize" | "label";
+
 export interface Nudge {
   id: number;
+  kind: NudgeKind;
   at: number;
 }
 
 export const NUDGE_WINDOW_MS = 500;
 
-// Key presses on one region inside the window share a single undo entry. Only an edit that
-// changed something arms the window; a no-op leaves it as it was.
+// Edits of one kind on one region inside the window share a single undo entry. Only an edit
+// that changed something arms the window; a no-op leaves it as it was.
 export function applyNudge(
   before: OperationsState,
   after: OperationsState,
   id: number,
+  kind: NudgeKind,
   previous: Nudge | null,
   now: number,
 ): { state: OperationsState; nudge: Nudge | null } {
@@ -309,10 +313,11 @@ export function applyNudge(
   const merge =
     previous !== null &&
     previous.id === id &&
+    previous.kind === kind &&
     now - previous.at < NUDGE_WINDOW_MS;
   return {
     state: merge ? { ...after, past: before.past } : after,
-    nudge: { id, at: now },
+    nudge: { id, kind, at: now },
   };
 }
 

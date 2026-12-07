@@ -7,6 +7,7 @@ const props = defineProps<{
   type: CoverType;
   color: string;
   label: string;
+  labelDropped: boolean;
   regionCount: number;
 }>();
 
@@ -115,6 +116,9 @@ function pickCustom(event: Event) {
         />
       </div>
     </div>
+    <p v-if="type === 'label' && labelDropped" class="hint" role="status">
+      {{ t("cover.labelDropped") }}
+    </p>
     <button
       type="button"
       :disabled="regionCount === 0"

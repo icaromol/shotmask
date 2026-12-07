@@ -46,20 +46,22 @@ function clipped(region: Region, width: number, height: number): Region {
   };
 }
 
+// RGBA of the box around the text, placed relative to the region; the alpha is the coverage.
+export interface TextMask extends Region {
+  data: Uint8ClampedArray;
+}
+
 export interface TextRenderer {
   measure(text: string, size: number): number;
-  // RGBA of a width x height box with the text centred in it; the alpha is the coverage.
-  mask(
-    text: string,
-    size: number,
-    width: number,
-    height: number,
-  ): Uint8ClampedArray;
+  // Text centred in a width x height region, rasterised only inside its own bounding box.
+  mask(text: string, size: number, width: number, height: number): TextMask;
 }
 
 const FONT_FAMILY = "system-ui, sans-serif";
 const LINE_HEIGHT = 1.15;
 const REFERENCE_SIZE = 100;
+// Anti-aliasing can spill a pixel or two past the measured text.
+const INK_PAD = 2;
 
 // Below this a label cannot be read, so the bar is drawn without it.
 export const MIN_LABEL_FONT_SIZE = 8;
@@ -89,18 +91,26 @@ export const canvasText: TextRenderer = {
   },
   mask(text, size, width, height) {
     const context = scratchContext();
-    context.canvas.width = width;
-    context.canvas.height = height;
+    context.font = font(size);
+    const metrics = context.measureText(text);
+    const ascent = Math.ceil(metrics.actualBoundingBoxAscent);
+    const descent = Math.ceil(metrics.actualBoundingBoxDescent);
+    const boxWidth = Math.ceil(metrics.width) + 2 * INK_PAD;
+    const boxHeight = ascent + descent + 2 * INK_PAD;
+    context.canvas.width = boxWidth;
+    context.canvas.height = boxHeight;
+    // Resizing the canvas resets its state.
     context.font = font(size);
     context.fillStyle = "#ffffff";
-    context.textAlign = "center";
     context.textBaseline = "alphabetic";
-    const metrics = context.measureText(text);
-    const baseline =
-      height / 2 +
-      (metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2;
-    context.fillText(text, width / 2, baseline);
-    return context.getImageData(0, 0, width, height).data;
+    context.fillText(text, INK_PAD, INK_PAD + ascent);
+    return {
+      x: Math.round((width - metrics.width) / 2) - INK_PAD,
+      y: Math.round((height - ascent - descent) / 2) - INK_PAD,
+      width: boxWidth,
+      height: boxHeight,
+      data: context.getImageData(0, 0, boxWidth, boxHeight).data,
+    };
   },
 };
 
@@ -134,7 +144,7 @@ function labelMask(
   cover: LabelCover,
   region: Region,
   text: TextRenderer,
-): Uint8ClampedArray | undefined {
+): TextMask | undefined {
   const label = cover.text.trim();
   const size = labelFontSize(label, region, text.measure);
   if (size === 0) return undefined;
@@ -155,22 +165,32 @@ export function coverPixels(
     const { cover } = operation;
     const [red, green, blue] = parseColor(cover.color);
     const region = clipped(operation.region, width, height);
-    const mask =
-      cover.type === "label" ? labelMask(cover, region, text) : undefined;
-    const [inkRed, inkGreen, inkBlue] = mask
-      ? parseColor(textColorFor(cover.color))
-      : [red, green, blue];
     const right = region.x + region.width;
     const bottom = region.y + region.height;
     for (let y = region.y; y < bottom; y += 1) {
       for (let x = region.x; x < right; x += 1) {
         const index = (y * width + x) * 4;
+        data[index] = red;
+        data[index + 1] = green;
+        data[index + 2] = blue;
+        data[index + 3] = 255;
+      }
+    }
+    const mask = cover.type === "label" ? labelMask(cover, region, text) : null;
+    if (!mask) continue;
+    const [inkRed, inkGreen, inkBlue] = parseColor(textColorFor(cover.color));
+    const fromX = Math.max(0, mask.x);
+    const fromY = Math.max(0, mask.y);
+    const toX = Math.min(region.width, mask.x + mask.width);
+    const toY = Math.min(region.height, mask.y + mask.height);
+    for (let y = fromY; y < toY; y += 1) {
+      for (let x = fromX; x < toX; x += 1) {
         const coverage =
-          mask?.[((y - region.y) * region.width + (x - region.x)) * 4 + 3] ?? 0;
+          mask.data[((y - mask.y) * mask.width + (x - mask.x)) * 4 + 3] ?? 0;
+        const index = ((region.y + y) * width + region.x + x) * 4;
         data[index] = mix(red, inkRed, coverage);
         data[index + 1] = mix(green, inkGreen, coverage);
         data[index + 2] = mix(blue, inkBlue, coverage);
-        data[index + 3] = 255;
       }
     }
   }
