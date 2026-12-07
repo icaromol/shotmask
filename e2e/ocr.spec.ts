@@ -25,6 +25,7 @@ interface Seen {
 function watch(page: Page) {
   const requests: Seen[] = [];
   const problems: string[] = [];
+  const pageErrors: string[] = [];
   const csp: string[] = [];
   page.context().on("request", (request) => {
     requests.push({
@@ -41,8 +42,11 @@ function watch(page: Page) {
   page.on("console", (message) => {
     if (message.type() === "error") problems.push(message.text());
   });
-  page.on("pageerror", (error) => problems.push(error.message));
-  return { requests, problems, csp };
+  page.on("pageerror", (error) => {
+    problems.push(error.message);
+    pageErrors.push(error.message);
+  });
+  return { requests, problems, pageErrors, csp };
 }
 
 function runOcr(page: Page): Promise<OcrResult> {
@@ -101,7 +105,7 @@ test.describe("OCR worker", () => {
     const urls = seen.requests.map((r) => r.url);
     for (const request of seen.requests) {
       expect(
-        request.url.startsWith(origin) || request.url.startsWith("blob:"),
+        request.url.startsWith(origin),
         `Unexpected request: ${request.url}`,
       ).toBe(true);
       expect(request.method).toBe("GET");
@@ -124,9 +128,10 @@ test.describe("OCR worker", () => {
     expect(seen.problems).toEqual([]);
   });
 
-  test("aborting stops the call and the next one starts a fresh worker", async ({
+  test("aborting while the worker loads leaves one worker and no page error", async ({
     page,
   }) => {
+    const seen = watch(page);
     await page.goto(HARNESS);
     const outcome = await page.evaluate(
       (b64) =>
@@ -134,12 +139,46 @@ test.describe("OCR worker", () => {
           window as unknown as {
             runOcrAborted: (b: string, ms: number) => Promise<string>;
           }
-        ).runOcrAborted(b64, 100),
+        ).runOcrAborted(b64, 50),
       base64,
     );
     expect(outcome).toBe("AbortError");
 
     const result = await runOcr(page);
     expect(result.text).toContain("password=hunter2");
+
+    // One worker script and one fetch of each language file: no second worker was started.
+    const count = (name: string) =>
+      seen.requests.filter((r) => new URL(r.url).pathname.endsWith(name))
+        .length;
+    expect(count("/worker.min.js")).toBe(1);
+    expect(count("/eng.traineddata.gz")).toBe(1);
+    expect(count("/por.traineddata.gz")).toBe(1);
+    expect(seen.pageErrors).toEqual([]);
+    expect(seen.problems).toEqual([]);
+  });
+
+  test("aborting during recognition starts a fresh worker for the next call", async ({
+    page,
+  }) => {
+    const seen = watch(page);
+    await page.goto(HARNESS);
+    const warm = await runOcr(page);
+    expect(warm.text).toContain("password=hunter2");
+
+    const outcome = await page.evaluate(
+      (b64) =>
+        (
+          window as unknown as {
+            runOcrAborted: (b: string, ms: number) => Promise<string>;
+          }
+        ).runOcrAborted(b64, 20),
+      base64,
+    );
+    expect(outcome).toBe("AbortError");
+
+    const result = await runOcr(page);
+    expect(result.text).toContain("password=hunter2");
+    expect(seen.pageErrors).toEqual([]);
   });
 });
