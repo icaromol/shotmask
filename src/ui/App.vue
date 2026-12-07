@@ -28,6 +28,7 @@ const image = ref<LoadedImage | null>(null);
 const operations = ref<OperationsState>(createOperationsState());
 const selectedId = ref<number | null>(null);
 const dragging = ref(false);
+const preview = ref<InstanceType<typeof ImagePreview> | null>(null);
 
 const canUndoState = computed(() => canUndo(operations.value));
 const canRedoState = computed(() => canRedo(operations.value));
@@ -42,6 +43,20 @@ function onLoad(loaded: LoadedImage) {
 function onAdd(region: Region) {
   operations.value = addOperation(operations.value, region);
   selectedId.value = operations.value.operations.at(-1)?.id ?? null;
+}
+
+function addCentered() {
+  if (!image.value) return;
+  const { width, height } = image.value.bitmap;
+  const w = Math.round(width / 5);
+  const h = Math.round(height / 5);
+  onAdd({
+    x: Math.round((width - w) / 2),
+    y: Math.round((height - h) / 2),
+    width: w,
+    height: h,
+  });
+  preview.value?.focus();
 }
 
 function onMove(id: number, dx: number, dy: number) {
@@ -135,6 +150,9 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
         </fieldset>
         <fieldset class="group">
           <legend>{{ t("editor.regions") }}</legend>
+          <button type="button" @click="addCentered">
+            {{ t("operations.add") }}
+          </button>
           <div class="row">
             <button type="button" :disabled="!canUndoState" @click="doUndo">
               {{ t("operations.undo") }}
@@ -169,6 +187,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
       <main class="stage">
         <figure>
           <ImagePreview
+            ref="preview"
             :bitmap="image.bitmap"
             :operations="operations.operations"
             :selected-id="selectedId"

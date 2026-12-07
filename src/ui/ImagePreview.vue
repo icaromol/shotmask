@@ -188,6 +188,29 @@ function onPointerUp(event: PointerEvent) {
   emit("resize", active.id, active.handle, point);
 }
 
+function onKeydown(event: KeyboardEvent) {
+  const selected = props.operations.find(
+    (operation) => operation.id === props.selectedId,
+  );
+  const step = Math.ceil(Math.max(props.bitmap.width, props.bitmap.height) / 100);
+  const { key } = event;
+  const dx = (Number(key === "ArrowRight") - Number(key === "ArrowLeft")) * step;
+  const dy = (Number(key === "ArrowDown") - Number(key === "ArrowUp")) * step;
+  if (!selected || !(dx || dy) || event.ctrlKey || event.metaKey || event.altKey) return;
+  event.preventDefault();
+  const { x, y, width, height } = selected.region;
+  if (!event.shiftKey) emit("move", selected.id, dx, dy);
+  else if (width + dx >= MIN_REGION_SIZE && height + dy >= MIN_REGION_SIZE) {
+    emit("resize", selected.id, "se", { x: x + width + dx, y: y + height + dy });
+  }
+}
+
+function focus() {
+  canvas.value?.focus();
+}
+
+defineExpose({ focus });
+
 function drawRegion(
   context: CanvasRenderingContext2D,
   region: Region,
@@ -273,7 +296,9 @@ watchEffect(draw);
   <canvas
     ref="canvas"
     class="preview"
+    tabindex="0"
     :aria-label="t('operations.canvas')"
+    @keydown="onKeydown"
     @pointerdown="onPointerDown"
     @pointermove="onPointerMove"
     @pointerup="onPointerUp"
