@@ -9,7 +9,8 @@ import {
   loadImage,
 } from "../input/load-image";
 
-const emit = defineEmits<{ load: [image: LoadedImage] }>();
+defineProps<{ compact?: boolean }>();
+const emit = defineEmits<{ load: [image: LoadedImage]; dragging: [value: boolean] }>();
 const { t } = useTranslation();
 
 const picker = ref<HTMLInputElement | null>(null);
@@ -55,16 +56,21 @@ function onPaste(event: ClipboardEvent) {
   void loadFile(file);
 }
 
+function setDragging(value: boolean) {
+  dragging.value = value;
+  emit("dragging", value);
+}
+
 function onDragEnter() {
   dragDepth += 1;
-  dragging.value = true;
+  setDragging(true);
 }
 
 function onDragLeave() {
   dragDepth -= 1;
   if (dragDepth <= 0) {
     dragDepth = 0;
-    dragging.value = false;
+    setDragging(false);
   }
 }
 
@@ -75,7 +81,7 @@ function onDragOver(event: DragEvent) {
 function onDrop(event: DragEvent) {
   event.preventDefault();
   dragDepth = 0;
-  dragging.value = false;
+  setDragging(false);
   const file = firstFile(event.dataTransfer);
   if (file) void loadFile(file);
 }
@@ -98,11 +104,14 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="input" :class="{ dragging }">
-    <button type="button" class="drop-zone" @click="openPicker">
+  <section class="input" :class="{ dragging, compact }">
+    <button v-if="compact" type="button" @click="openPicker">
+      {{ t("input.chooseAnother") }}
+    </button>
+    <button v-else type="button" class="drop-zone" @click="openPicker">
       {{ t("input.dropZone") }}
     </button>
-    <p class="hint">{{ t("input.pasteHint") }}</p>
+    <p v-if="!compact" class="hint">{{ t("input.pasteHint") }}</p>
     <input
       ref="picker"
       type="file"

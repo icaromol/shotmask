@@ -90,11 +90,52 @@ a {
   color: var(--accent);
 }
 
-.editor {
+.layout {
   display: grid;
-  gap: 1.5rem;
+  gap: 1rem;
+  padding-block: 1rem;
+}
+
+.controls {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.stage {
+  display: grid;
+  gap: 12px;
   justify-items: center;
-  padding: 1rem;
+  align-content: start;
+  min-width: 0;
+}
+
+.layout.editing .stage {
+  order: -1;
+}
+
+@media (min-width: 900px) {
+  .layout.editing {
+    grid-template-columns: 300px 1fr;
+  }
+
+  .layout.editing .stage {
+    order: 0;
+  }
+}
+
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  border: 4px dashed var(--accent);
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  color: var(--text);
+  font-size: 1.5rem;
+  font-weight: 600;
+  pointer-events: none;
 }
 
 .input {
@@ -119,10 +160,91 @@ a {
   background: color-mix(in srgb, var(--accent) 10%, transparent);
 }
 
+.input.compact {
+  justify-items: stretch;
+  text-align: left;
+}
+
+button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
 .hint {
   margin: 0;
   font-size: 0.9rem;
   color: var(--text-muted);
+}
+
+.group {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.group legend {
+  padding: 0 4px;
+  font-weight: 600;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+}
+
+.row > * {
+  flex: 1;
+}
+
+.grow {
+  flex: 2;
+}
+
+.segmented {
+  display: flex;
+  gap: 4px;
+}
+
+.segmented > * {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.segmented .selected,
+.segmented [aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  font-weight: 600;
+}
+
+.slider {
+  display: grid;
+  gap: 4px;
+}
+
+.slider span {
+  display: flex;
+  justify-content: space-between;
+}
+
+.slider input {
+  width: 100%;
+  accent-color: var(--accent);
 }
 
 .error {
@@ -151,23 +273,15 @@ figure {
   touch-action: none;
 }
 
-.operations {
-  display: grid;
-  gap: 0.5rem;
-  justify-items: center;
-}
-
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
-  justify-content: center;
-}
-
 .count {
+  margin: 0;
   font-size: 0.9rem;
   color: var(--text-muted);
+}
+
+.cover-line {
+  margin: 0;
+  font-weight: 600;
 }
 
 figcaption {
