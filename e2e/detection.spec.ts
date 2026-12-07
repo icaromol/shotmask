@@ -92,7 +92,7 @@ test("finds the password, shows it as a proposal, and covers it only once accept
   await findSecrets(page);
 
   await expect(page.getByTestId("detect-status")).toContainText(
-    "Possible secrets found: 1",
+    "Boxes found: 1",
   );
   await expect(page.getByTestId("proposal-count")).toHaveText(
     "Waiting for review: 1",
@@ -255,7 +255,7 @@ test("keyboard: dismiss, find again, accept all as one undo step", async ({
   // Running it again does not propose what is already covered.
   await find(page).click();
   await expect(page.getByTestId("detect-status")).toContainText(
-    "No secrets found",
+    "Everything found is already under a region",
     {
       timeout: 30_000,
     },
@@ -302,17 +302,81 @@ test("cancel stops detection and leaves the editor usable", async ({
   );
   await expect(find(page)).toBeFocused();
   await expect(find(page)).toBeEnabled();
+  await expect(
+    page.getByText("Detection did not finish, so some text may not be marked."),
+  ).toBeVisible();
   await drawRegion(page);
   await expect(regions(page)).toHaveText("Regions: 1");
   await expect(page.locator(".proposals")).toHaveCount(0);
 });
 
+test("Dismiss all does not bring back the export without a new confirmation", async ({
+  page,
+}) => {
+  await open(page);
+  await drawRegion(page);
+  const confirm = page.getByLabel("I reviewed every marked region");
+  const download = page.getByRole("button", { name: "Download image" });
+  await confirm.check();
+  await expect(download).toBeEnabled();
+
+  await findSecrets(page);
+  await page.getByRole("button", { name: "Dismiss all" }).click();
+  await expect(page.locator(".proposals")).toHaveCount(0);
+  await expect(confirm).not.toBeChecked();
+  await expect(download).toBeDisabled();
+  await confirm.check();
+  await expect(download).toBeEnabled();
+});
+
+test("loading another image during a run drops the result of the first one", async ({
+  page,
+}) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/*.traineddata.gz", async (route) => {
+    await held;
+    await route.continue().catch(() => {});
+  });
+  await open(page);
+  await find(page).click();
+  await expect(page.getByRole("progressbar")).toBeVisible();
+
+  await loadViaPicker(page);
+  await expect(page.getByRole("figure")).toContainText("sample.png");
+  await expect(page.getByRole("progressbar")).toHaveCount(0);
+  release();
+
+  // Run again on the new image: its own result is the only one that can appear.
+  await find(page).click();
+  await expect(page.getByTestId("detect-status")).toContainText(
+    "Nothing found",
+    { timeout: 90_000 },
+  );
+  await expect(page.locator(".proposals")).toHaveCount(0);
+  await expect(page.getByTestId("proposal-count")).toHaveCount(0);
+  await expect(regions(page)).toHaveText("Regions: 0");
+});
+
 test.describe("when the model cannot be loaded", () => {
   for (const [locale, messages] of [
-    ["en", { find: "Find sensitive text", error: "Detection did not work" }],
+    [
+      "en",
+      {
+        find: "Find sensitive text",
+        error: "Detection did not work",
+        reminder: "Detection did not finish",
+      },
+    ],
     [
       "pt-BR",
-      { find: "Encontrar texto sensível", error: "A detecção não funcionou" },
+      {
+        find: "Encontrar texto sensível",
+        error: "A detecção não funcionou",
+        reminder: "A detecção não terminou",
+      },
     ],
   ] as const) {
     test.describe(locale, () => {
@@ -331,6 +395,7 @@ test.describe("when the model cannot be loaded", () => {
           page.getByRole("button", { name: messages.find }),
         ).toBeEnabled();
         await expect(page.getByRole("progressbar")).toHaveCount(0);
+        await expect(page.getByText(messages.reminder)).toBeVisible();
         await drawRegion(page, canvasLabel[locale]);
         await expect(page.getByText(/^(Regions|Regiões): 1$/)).toBeVisible();
       });

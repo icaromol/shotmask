@@ -10,7 +10,8 @@ const props = defineProps<{ bitmap: ImageBitmap; proposals: Proposal[] }>();
 
 const emit = defineEmits<{
   running: [running: boolean];
-  found: [found: Found[]];
+  found: [found: Found[], bitmap: ImageBitmap];
+  incomplete: [incomplete: boolean];
   accept: [id: number];
   dismiss: [id: number];
   acceptAll: [];
@@ -36,6 +37,7 @@ const LANGUAGES: Record<Choice, OcrLanguage[]> = {
 const { t, locale } = useTranslation();
 const phase = ref<Phase>("idle");
 const progress = ref(0);
+const foundCount = ref(0);
 const resultCount = ref(0);
 const chosen = ref<Choice | null>(null);
 const findButton = ref<HTMLButtonElement | null>(null);
@@ -62,15 +64,20 @@ const status = computed(() => {
     case "cancelled":
       return t("detect.cancelled");
     case "done":
+      if (foundCount.value === 0) return t("detect.none");
       return resultCount.value > 0
         ? t("detect.found", { count: resultCount.value })
-        : t("detect.none");
+        : t("detect.covered");
     default:
       return "";
   }
 });
 
 watch(running, (value) => emit("running", value));
+watch(
+  () => phase.value === "cancelled" || phase.value === "failed",
+  (value) => emit("incomplete", value),
+);
 
 // The run in progress; a cancelled or superseded run no longer matches and is ignored.
 let current: AbortController | null = null;
@@ -88,6 +95,7 @@ function restoreFocus() {
 async function run() {
   stop();
   const controller = new AbortController();
+  const bitmap = props.bitmap;
   current = controller;
   phase.value = "loading";
   progress.value = 0;
@@ -95,7 +103,7 @@ async function run() {
   cancelButton.value?.focus();
   try {
     const { findSecrets } = await import("../detect/find");
-    const found = await findSecrets(props.bitmap, {
+    const found = await findSecrets(bitmap, {
       languages: LANGUAGES[language.value],
       signal: controller.signal,
       onProgress: (update) => {
@@ -105,8 +113,9 @@ async function run() {
       },
     });
     if (current !== controller) return;
-    emit("found", found);
+    emit("found", found, bitmap);
     await nextTick();
+    foundCount.value = found.length;
     resultCount.value = props.proposals.length;
     phase.value = "done";
   } catch {

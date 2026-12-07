@@ -64,8 +64,9 @@
     "loading": "Loading the text recognition model…",
     "recognizing": "Reading the text in the image…",
     "cancelled": "Detection cancelled. You can still mark regions by hand.",
-    "found": "Possible secrets found: {count}. Review each box before anything is covered.",
-    "none": "No secrets found. Detection can miss things, so look at the whole image and mark anything else by hand.",
+    "found": "Boxes found: {count}. Review each one before anything is covered.",
+    "none": "Nothing found. Detection can miss things, so look at the whole image and mark anything else by hand.",
+    "covered": "Everything found is already under a region. Detection can miss things, so look at the whole image and mark anything else by hand.",
     "error": "Detection did not work. Check your connection to this site and try again. You can still mark regions by hand."
   },
   "review": {
@@ -106,7 +107,8 @@
     "nothingCovered": "No regions are marked, so nothing was covered in this image.",
     "error": "The image could not be exported. Try another format.",
     "pending": "Boxes waiting for review: {count}. Accept or dismiss each one before downloading.",
-    "detecting": "Detection is still running. Wait for it to finish, or cancel it, before downloading."
+    "detecting": "Detection is still running. Wait for it to finish, or cancel it, before downloading.",
+    "incomplete": "Detection did not finish, so some text may not be marked. Look at the whole image and mark the rest by hand before downloading."
   },
   "landing": {
     "hero": {

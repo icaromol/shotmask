@@ -53,6 +53,7 @@ const typedLabel = ref<string | null>(null);
 const coverLabel = computed(
   () => typedLabel.value ?? t("cover.defaultLabel"),
 );
+const detectionIncomplete = ref(false);
 const dragging = ref(false);
 const labelDropped = computed(() => {
   const operation = operations.value.operations.find(
@@ -108,6 +109,7 @@ function onLoad(loaded: LoadedImage) {
   proposals.value = [];
   activeProposalId.value = null;
   detecting.value = false;
+  detectionIncomplete.value = false;
   lastNudge = null;
 }
 
@@ -117,7 +119,8 @@ function onAdd(region: Region) {
   lastNudge = null;
 }
 
-function onFound(found: Found[]) {
+function onFound(found: Found[], bitmap: ImageBitmap) {
+  if (bitmap !== image.value?.bitmap) return;
   const covers = operations.value.operations.map((item) => item.region);
   proposals.value = found
     .filter((item) => !isCovered(item.box, covers))
@@ -318,6 +321,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
           :bitmap="image.bitmap"
           :proposals="proposals"
           @running="detecting = $event"
+          @incomplete="detectionIncomplete = $event"
           @found="onFound"
           @accept="acceptProposal"
           @dismiss="dismissProposal"
@@ -377,6 +381,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
           :operations="operations.operations"
           :pending="proposals.length"
           :detecting="detecting"
+          :incomplete="detectionIncomplete"
         />
       </aside>
       <main class="stage">

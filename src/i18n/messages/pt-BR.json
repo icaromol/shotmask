@@ -64,8 +64,9 @@
     "loading": "Carregando o modelo de reconhecimento de texto…",
     "recognizing": "Lendo o texto da imagem…",
     "cancelled": "Detecção cancelada. Você ainda pode marcar regiões à mão.",
-    "found": "Possíveis segredos encontrados: {count}. Revise cada caixa antes de cobrir qualquer coisa.",
-    "none": "Nenhum segredo encontrado. A detecção pode deixar coisas passar, então olhe a imagem inteira e marque o resto à mão.",
+    "found": "Caixas encontradas: {count}. Revise cada uma antes de cobrir qualquer coisa.",
+    "none": "Nada encontrado. A detecção pode deixar coisas passar, então olhe a imagem inteira e marque o resto à mão.",
+    "covered": "Tudo o que foi encontrado já está sob uma região. A detecção pode deixar coisas passar, então olhe a imagem inteira e marque o resto à mão.",
     "error": "A detecção não funcionou. Verifique sua conexão com este site e tente de novo. Você ainda pode marcar regiões à mão."
   },
   "review": {
@@ -106,7 +107,8 @@
     "nothingCovered": "Nenhuma região está marcada, então nada foi coberto nesta imagem.",
     "error": "Não foi possível exportar a imagem. Tente outro formato.",
     "pending": "Caixas aguardando revisão: {count}. Aceite ou descarte cada uma antes de baixar.",
-    "detecting": "A detecção ainda está rodando. Espere terminar, ou cancele, antes de baixar."
+    "detecting": "A detecção ainda está rodando. Espere terminar, ou cancele, antes de baixar.",
+    "incomplete": "A detecção não terminou, então algum texto pode não estar marcado. Olhe a imagem inteira e marque o resto à mão antes de baixar."
   },
   "landing": {
     "hero": {
