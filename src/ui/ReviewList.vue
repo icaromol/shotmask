@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { nextTick, ref } from "vue";
-import type { SecretCategory } from "../detect/secrets";
+import type { Category } from "../detect/categories";
 import { type MessageKey, useTranslation } from "../i18n";
 import type { Proposal } from "./proposals";
 
@@ -19,7 +19,7 @@ const { t } = useTranslation();
 const list = ref<HTMLElement | null>(null);
 const announcement = ref("");
 
-const categoryLabels: Record<SecretCategory, MessageKey> = {
+const categoryLabels: Record<Category, MessageKey> = {
   "api-key": "category.apiKey",
   "high-entropy": "category.highEntropy",
   password: "category.password",
@@ -27,6 +27,11 @@ const categoryLabels: Record<SecretCategory, MessageKey> = {
   "private-key": "category.privateKey",
   "connection-string": "category.connectionString",
   card: "category.card",
+  email: "category.email",
+  phone: "category.phone",
+  "cpf-cnpj": "category.cpfCnpj",
+  iban: "category.iban",
+  ip: "category.ip",
 };
 
 function label(proposal: Proposal): string {

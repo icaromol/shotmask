@@ -52,7 +52,18 @@
   },
   "detect": {
     "title": "Detecção",
-    "hint": "Lê o texto da imagem no seu dispositivo e procura senhas, chaves de API, tokens e outras credenciais. Na primeira vez, carrega o modelo de reconhecimento de texto deste site, alguns MB. A detecção pode deixar texto passar, então olhe a imagem inteira.",
+    "hint": "Lê o texto da imagem no seu dispositivo e procura os tipos abaixo: credenciais como senhas, chaves de API e tokens, e dados pessoais. Na primeira vez, carrega o modelo de reconhecimento de texto deste site, alguns MB. A detecção pode deixar texto passar, então olhe a imagem inteira.",
+    "kindsTitle": "Procurar",
+    "kinds": {
+      "secrets": "Senhas, chaves e tokens",
+      "email": "Endereços de e-mail",
+      "phone": "Telefones",
+      "cpfCnpj": "CPF e CNPJ",
+      "iban": "IBANs",
+      "ip": "Endereços IP"
+    },
+    "kindsHint": "Desmarcar um tipo remove as caixas dele da lista. Marcar de novo vale na próxima busca.",
+    "noKind": "Escolha pelo menos um tipo de texto para procurar.",
     "language": "Texto escrito em",
     "languages": {
       "eng": "Inglês",
@@ -91,7 +102,12 @@
     "jwt": "JWT",
     "privateKey": "Chave privada",
     "connectionString": "Connection string",
-    "card": "Número de cartão"
+    "card": "Número de cartão",
+    "email": "Endereço de e-mail",
+    "phone": "Telefone",
+    "cpfCnpj": "CPF ou CNPJ",
+    "iban": "IBAN",
+    "ip": "Endereço IP"
   },
   "export": {
     "title": "Exportar",
@@ -114,7 +130,7 @@
     "hero": {
       "title": "Esconda segredos em capturas de tela, no seu dispositivo",
       "lede": "Carregue uma captura de tela, marque as senhas, chaves e dados pessoais que precisam sumir, cubra cada um com uma caixa sólida e exporte uma imagem limpa no tamanho original.",
-      "status": "Em desenvolvimento: encontrar segredos e credenciais com OCR funciona e você revisa cada caixa. Suas próprias palavras e dados pessoais ainda não estão prontos. Carregar, marcar, cobrir com caixa sólida ou barra de rótulo e exportar funcionam hoje."
+      "status": "Em desenvolvimento: encontrar segredos, credenciais e dados pessoais comuns com OCR funciona e você revisa cada caixa. Procurar suas próprias palavras ainda não está pronto. Carregar, marcar, cobrir com caixa sólida ou barra de rótulo e exportar funcionam hoje."
     },
     "glance": {
       "title": "Em resumo",
@@ -139,7 +155,7 @@
     "useCases": {
       "title": "O que as pessoas escondem",
       "intro": "As partes de uma captura de tela que nunca deveriam sair da sua equipe:",
-      "manualNote": "Senhas, chaves e tokens podem ser encontrados para você. O resto você marca à mão hoje.",
+      "manualNote": "Senhas, chaves, tokens e dados pessoais comuns (e-mail, telefone, CPF/CNPJ, IBAN, IP) podem ser encontrados para você, mas o OCR pode deixar texto passar. O resto você marca à mão hoje.",
       "token": {
         "title": "Uma chave de API num relatório de bug",
         "body": "Um stack trace ou um log de requisição com um token válido. Marque o valor e cubra antes de anexar o relatório ao sistema."
@@ -150,7 +166,7 @@
       },
       "personal": {
         "title": "Dados de cliente num painel",
-        "body": "Um e-mail, um telefone ou um CPF. Cubra cada campo que você não pode compartilhar."
+        "body": "Um e-mail, um telefone, um CPF ou um endereço IP. A busca encontra, você confere cada caixa e marca à mão o que ela deixou passar."
       },
       "env": {
         "title": "Um bloco .env numa captura de código",
@@ -171,8 +187,8 @@
       },
       "find": {
         "title": "Encontrar",
-        "summary": "O OCR encontra senhas, chaves e tokens; você revisa cada caixa.",
-        "detail": "Escolha Encontrar texto sensível com uma imagem aberta. O OCR roda no seu dispositivo e carrega sob demanda, alguns MB deste site. As regras procuram chaves de API e tokens, strings de alta entropia, linhas de senha, JWTs, chaves privadas, connection strings e números de cartão (Luhn). Cada ocorrência vira uma caixa que você aceita ou descarta, e nada é coberto até você aceitar. O OCR pode deixar texto passar, então desenhe uma região à mão sobre o resto. Procurar suas próprias palavras e dados pessoais, como e-mails, ainda não foi construído."
+        "summary": "O OCR encontra segredos e dados pessoais comuns; você revisa cada caixa.",
+        "detail": "Escolha Encontrar texto sensível com uma imagem aberta, depois de ligar ou desligar cada tipo. O OCR roda no seu dispositivo e carrega sob demanda, alguns MB deste site. As regras procuram chaves de API e tokens, strings de alta entropia, linhas de senha, JWTs, chaves privadas, connection strings e números de cartão (Luhn), e dados pessoais: e-mails, telefones (formatos internacional e brasileiro), CPF, CNPJ e IBAN (dígitos verificadores validados) e endereços IP (IPv4 e IPv6). Cada ocorrência vira uma caixa que você aceita ou descarta, e nada é coberto até você aceitar. O OCR pode ler errado e as regras podem deixar passar algum formato, então desenhe uma região à mão sobre o resto. Procurar suas próprias palavras ainda não foi construído."
       },
       "cover": {
         "title": "Cobrir",
@@ -235,7 +251,7 @@
       },
       "ready": {
         "q": "Ele está pronto?",
-        "a": "Não por completo: encontrar segredos com OCR, marcar à mão, cobrir com caixa sólida ou barra de rótulo e exportar funcionam hoje. Procurar suas próprias palavras e dados pessoais ainda está em andamento."
+        "a": "Não por completo: encontrar segredos e dados pessoais comuns com OCR, marcar à mão, cobrir com caixa sólida ou barra de rótulo e exportar funcionam hoje. Procurar suas próprias palavras ainda está em andamento."
       },
       "recover": {
         "q": "Desfoque é o mesmo que redação?",

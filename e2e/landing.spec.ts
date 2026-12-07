@@ -11,7 +11,7 @@ test("the landing shows the hero and translates to pt-BR", async ({ page }) => {
   ).toBeVisible();
   await expect(
     page.getByText(
-      "In development: finding secrets and credentials with OCR works",
+      "In development: finding secrets, credentials and common personal data with OCR works",
     ),
   ).toBeVisible();
   await expect(
@@ -31,7 +31,7 @@ test("the landing shows the hero and translates to pt-BR", async ({ page }) => {
   ).toBeVisible();
   await expect(
     page.getByText(
-      "Em desenvolvimento: encontrar segredos e credenciais com OCR funciona",
+      "Em desenvolvimento: encontrar segredos, credenciais e dados pessoais comuns com OCR funciona",
     ),
   ).toBeVisible();
   await expect(

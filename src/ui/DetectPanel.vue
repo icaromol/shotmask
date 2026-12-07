@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
+import { TOGGLES, type Toggle } from "../detect/categories";
 import type { Found } from "../detect/find";
-import { useTranslation } from "../i18n";
+import { type MessageKey, useTranslation } from "../i18n";
 import type { OcrLanguage } from "../ocr/types";
 import type { Proposal } from "./proposals";
 import ReviewList from "./ReviewList.vue";
 
 const props = defineProps<{ bitmap: ImageBitmap; proposals: Proposal[] }>();
+
+const enabled = defineModel<Toggle[]>("enabled", { required: true });
 
 const emit = defineEmits<{
   running: [running: boolean];
@@ -27,6 +30,15 @@ type Phase =
   | "cancelled"
   | "failed";
 type Choice = "eng" | "por" | "both";
+
+const KIND_LABELS: Record<Toggle, MessageKey> = {
+  secrets: "detect.kinds.secrets",
+  email: "detect.kinds.email",
+  phone: "detect.kinds.phone",
+  "cpf-cnpj": "detect.kinds.cpfCnpj",
+  iban: "detect.kinds.iban",
+  ip: "detect.kinds.ip",
+};
 
 const LANGUAGES: Record<Choice, OcrLanguage[]> = {
   eng: ["eng"],
@@ -105,6 +117,7 @@ async function run() {
     const { findSecrets } = await import("../detect/find");
     const found = await findSecrets(bitmap, {
       languages: LANGUAGES[language.value],
+      enabled: [...enabled.value],
       signal: controller.signal,
       onProgress: (update) => {
         if (current !== controller) return;
@@ -150,6 +163,19 @@ onBeforeUnmount(stop);
   <fieldset class="group">
     <legend>{{ t("detect.title") }}</legend>
     <p class="hint">{{ t("detect.hint") }}</p>
+    <fieldset class="kinds">
+      <legend>{{ t("detect.kindsTitle") }}</legend>
+      <label v-for="toggle in TOGGLES" :key="toggle">
+        <input
+          v-model="enabled"
+          type="checkbox"
+          :value="toggle"
+          :disabled="running"
+        />
+        <span>{{ t(KIND_LABELS[toggle]) }}</span>
+      </label>
+      <p class="hint">{{ t("detect.kindsHint") }}</p>
+    </fieldset>
     <div class="field">
       <label for="detect-language">{{ t("detect.language") }}</label>
       <select id="detect-language" v-model="language" :disabled="running">
@@ -163,7 +189,7 @@ onBeforeUnmount(stop);
         ref="findButton"
         type="button"
         class="primary grow"
-        :disabled="running"
+        :disabled="running || enabled.length === 0"
         @click="run"
       >
         {{ t("detect.find") }}
@@ -172,6 +198,9 @@ onBeforeUnmount(stop);
         {{ t("detect.cancel") }}
       </button>
     </div>
+    <p v-if="enabled.length === 0" class="notice" role="status">
+      {{ t("detect.noKind") }}
+    </p>
     <progress
       v-if="running"
       :aria-label="status"

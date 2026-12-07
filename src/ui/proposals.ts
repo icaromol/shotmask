@@ -1,4 +1,4 @@
-import type { SecretCategory } from "../detect/secrets";
+import type { Category } from "../detect/categories";
 import {
   addOperation,
   type Cover,
@@ -10,7 +10,7 @@ import {
 // pixels or exported until the user accepts it.
 export interface Proposal {
   id: number;
-  category: SecretCategory;
+  category: Category;
   region: Region;
 }
 

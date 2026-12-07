@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { TOGGLES, type Toggle, toggleOf } from "../detect/categories";
 import type { Found } from "../detect/find";
 import { defaultLabels, useTranslation } from "../i18n";
 import type { LoadedImage } from "../input/load-image";
@@ -47,6 +48,7 @@ const coverType = ref<CoverType>(DEFAULT_COVER.type);
 const coverColor = ref(DEFAULT_COVER.color);
 const proposals = ref<Proposal[]>([]);
 const activeProposalId = ref<number | null>(null);
+const enabledKinds = ref<Toggle[]>([...TOGGLES]);
 const detecting = ref(false);
 // Null until the user types, so the default follows the language.
 const typedLabel = ref<string | null>(null);
@@ -97,6 +99,16 @@ function currentCover(): Cover {
     ? labelCover(coverColor.value, coverLabel.value)
     : solidCover(coverColor.value);
 }
+
+// Boxes of a kind that is switched off leave the list; switching it on needs a new search.
+watch(enabledKinds, (kinds) => {
+  const kept = proposals.value.filter((item) =>
+    kinds.includes(toggleOf(item.category)),
+  );
+  if (kept.length === proposals.value.length) return;
+  proposals.value = kept;
+  activeProposalId.value = null;
+});
 
 let lastNudge: Nudge | null = null;
 let nextProposalId = 1;
@@ -318,6 +330,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
           <ImageInput compact @load="onLoad" @dragging="dragging = $event" />
         </fieldset>
         <DetectPanel
+          v-model:enabled="enabledKinds"
           :bitmap="image.bitmap"
           :proposals="proposals"
           @running="detecting = $event"

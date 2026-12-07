@@ -4,6 +4,7 @@ import {
   canvasLabel,
   drawRegion,
   findSecrets,
+  inspect,
   loadViaPicker,
   ocrPng,
 } from "./support";
@@ -25,6 +26,8 @@ async function open(page: Page) {
   await page.goto("/");
   await loadViaPicker(page, "ocr-sample.png", ocrPng);
   await expect(page.getByLabel(canvasLabel.en)).toBeVisible();
+  // The sample also has an e-mail line; these tests are about the password line.
+  await page.getByLabel("Email addresses").uncheck();
 }
 
 // Counts amber-tinted pixels (the proposal overlay on a white background) in a band of rows.
@@ -49,39 +52,6 @@ function tinted(page: Page, top: number, bottom: number): Promise<number> {
       return count;
     },
     [top, bottom] as const,
-  );
-}
-
-// Reads pixels of an encoded image: single points, or the number of dark channel values in a band.
-async function inspect(
-  page: Page,
-  bytes: Buffer,
-  points: [number, number][],
-  band: [number, number],
-) {
-  return page.evaluate(
-    async ({ base64, points, band }) => {
-      const data = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
-      const bitmap = await createImageBitmap(new Blob([data]));
-      const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
-      const context = canvas.getContext("2d");
-      if (!context) throw new Error("The 2D canvas is not available");
-      context.drawImage(bitmap, 0, 0);
-      const [top = 0, bottom = 0] = band;
-      const rows = context.getImageData(
-        0,
-        top,
-        bitmap.width,
-        bottom - top,
-      ).data;
-      return {
-        points: points.map(([x, y]) =>
-          Array.from(context.getImageData(x, y, 1, 1).data),
-        ),
-        dark: Array.from(rows).filter((value) => value < 128).length,
-      };
-    },
-    { base64: bytes.toString("base64"), points, band },
   );
 }
 

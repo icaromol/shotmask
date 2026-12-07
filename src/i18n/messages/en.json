@@ -52,7 +52,18 @@
   },
   "detect": {
     "title": "Detection",
-    "hint": "Reads the text in the image on your device and looks for passwords, API keys, tokens and other credentials. The first run loads the text recognition model from this site, a few MB. Detection can miss text, so look at the whole image.",
+    "hint": "Reads the text in the image on your device and looks for the kinds below: credentials such as passwords, API keys and tokens, and personal data. The first run loads the text recognition model from this site, a few MB. Detection can miss text, so look at the whole image.",
+    "kindsTitle": "Look for",
+    "kinds": {
+      "secrets": "Passwords, keys and tokens",
+      "email": "Email addresses",
+      "phone": "Phone numbers",
+      "cpfCnpj": "CPF and CNPJ numbers",
+      "iban": "IBANs",
+      "ip": "IP addresses"
+    },
+    "kindsHint": "Unchecking a kind removes its boxes from the list. Checking it again takes effect the next time you search.",
+    "noKind": "Choose at least one kind of text to look for.",
     "language": "Text written in",
     "languages": {
       "eng": "English",
@@ -91,7 +102,12 @@
     "jwt": "JWT",
     "privateKey": "Private key",
     "connectionString": "Connection string",
-    "card": "Card number"
+    "card": "Card number",
+    "email": "Email address",
+    "phone": "Phone number",
+    "cpfCnpj": "CPF or CNPJ",
+    "iban": "IBAN",
+    "ip": "IP address"
   },
   "export": {
     "title": "Export",
@@ -114,7 +130,7 @@
     "hero": {
       "title": "Hide secrets in screenshots, on your device",
       "lede": "Load a screenshot, mark the passwords, keys and personal details that must disappear, cover each one with a solid box and export a clean image at its original size.",
-      "status": "In development: finding secrets and credentials with OCR works and you review every box. Your own words and personal data are not ready yet. Loading, marking, solid and label covers and export work today."
+      "status": "In development: finding secrets, credentials and common personal data with OCR works and you review every box. Searching for your own words is not ready yet. Loading, marking, solid and label covers and export work today."
     },
     "glance": {
       "title": "At a glance",
@@ -139,7 +155,7 @@
     "useCases": {
       "title": "What people hide",
       "intro": "The parts of a screenshot that should never leave your team:",
-      "manualNote": "Passwords, keys and tokens can be found for you. Everything else you mark by hand today.",
+      "manualNote": "Passwords, keys, tokens and common personal data (email, phone, CPF/CNPJ, IBAN, IP) can be found for you, but OCR can miss text. Everything else you mark by hand today.",
       "token": {
         "title": "An API key in a bug report",
         "body": "A stack trace or a request log with a live token. Mark the value and cover it before the report goes into the tracker."
@@ -150,7 +166,7 @@
       },
       "personal": {
         "title": "Customer data in a dashboard",
-        "body": "An email address, a phone number or an ID. Cover each field you must not share."
+        "body": "An email address, a phone number, a CPF or an IP address. Search finds them, you check each box and mark by hand what it missed."
       },
       "env": {
         "title": "A .env block in a code screenshot",
@@ -171,8 +187,8 @@
       },
       "find": {
         "title": "Find",
-        "summary": "OCR finds passwords, keys and tokens; you review every box.",
-        "detail": "Choose Find sensitive text once an image is open. The OCR runs on your device and loads on demand, a few MB from this site. Rules look for API keys and tokens, high-entropy strings, password lines, JWTs, private keys, connection strings and card numbers (Luhn). Each match is a box you accept or dismiss, and nothing is covered until you accept it. OCR can miss text, so draw a region by hand over anything else. Searching for your own words and for personal data such as e-mail addresses is not built yet."
+        "summary": "OCR finds secrets and common personal data; you review every box.",
+        "detail": "Choose Find sensitive text once an image is open, and switch each kind on or off first. The OCR runs on your device and loads on demand, a few MB from this site. Rules look for API keys and tokens, high-entropy strings, password lines, JWTs, private keys, connection strings and card numbers (Luhn), and for personal data: email addresses, phone numbers (international and Brazilian formats), CPF and CNPJ and IBAN (check digits validated) and IP addresses (IPv4 and IPv6). Each match is a box you accept or dismiss, and nothing is covered until you accept it. OCR can misread text and the rules can miss a format, so draw a region by hand over anything else. Searching for your own words is not built yet."
       },
       "cover": {
         "title": "Cover",
@@ -235,7 +251,7 @@
       },
       "ready": {
         "q": "Is it ready?",
-        "a": "Not fully: finding secrets with OCR, marking by hand, solid and label covers and export work today. Searching for your own words and personal data is still in progress."
+        "a": "Not fully: finding secrets and common personal data with OCR, marking by hand, solid and label covers and export work today. Searching for your own words is still in progress."
       },
       "recover": {
         "q": "Is blur the same as redaction?",
