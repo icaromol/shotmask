@@ -2,7 +2,7 @@
 
 Single source of truth for work items. Layers set the **build order, not scope**: everything in the README enters v1. Statuses: `Idea`, `Ready`, `In progress`, `Review` (committed on a branch), `Done` (merged to `main`), `Blocked`. Decisions in [decisions.md](decisions.md), state in [status.md](status.md).
 
-Last synced: 2026-12-02.
+Last synced: 2026-12-07.
 
 ## Layer 0: repo and foundation
 
@@ -21,9 +21,9 @@ Load an image, mark a rectangle by hand, solid-box cover, export PNG.
 | --- | --- | --- | --- | --- |
 | SM-010 | Input: file, drag and drop, paste. Merged to `main` (`dee0c8b`), PR #4 merged | ui | Done | SM-002, SM-004 |
 | SM-011 | Operations list (region + cover), undo/redo. Merged to `main` (`55c9016`, PR #7), released in `v0.3.0` (`4da8fa5`) | ui | Done | SM-010 |
-| SM-012 | Solid-box cover written into the pixels. Committed on `feat/sm-012-solid-cover` (`f3ac4ad`), pushed to `origin`, no PR yet | ui | Review | SM-011 |
-| SM-013 | Export PNG/JPG/WebP, no EXIF | ui | Ready | SM-012 |
-| SM-014 | e2e, a11y and network test (nothing leaves the browser) | quality | Ready | SM-013 |
+| SM-012 | Solid-box cover written into the pixels. Merged to `main` (`de2c25f`, PR #11), released in `v0.4.0` (`7cb8a42`) | ui | Done | SM-011 |
+| SM-013 | Export PNG/JPG/WebP, no EXIF. Merged on the SM-012 branch (`9898d8d`, PR #13), reached `main` in PR #11 (`de2c25f`), released in `v0.4.0` (`7cb8a42`) | ui | Done | SM-012 |
+| SM-014 | e2e, a11y and network test (nothing leaves the browser). Uncommitted work in the `feat/sm-014-tests` worktree, no PR yet | quality | In progress | SM-013 |
 
 ## Layer 2: detection
 
@@ -58,9 +58,11 @@ Load an image, mark a rectangle by hand, solid-box cover, export PNG.
 | SM-044 | MCP for rules and text only, never images (D-006) | server | Idea | Layers 1 to 3 working end to end |
 | SM-045 | Analytics only on the hosted site, with true text | server + ui | Idea | SM-003 |
 | SM-046 | Dockerfile and portable Node entry. Proposed, not approved by the maintainer (Q-011); stays out of v1 until the maintainer says yes | server | Idea | SM-003 |
-| SM-047 | Favicon set: copy the 7 files from `smask_logos/favicon/` into `public/` and declare the 6 head elements once in `index.html` (D-013) | ui | Ready | SM-002 |
-| SM-048 | Brand system and app topbar: palette tokens from the kit, `system-ui`/`ui-monospace` fonts, spacing, light/dark theme (`theme-init.js` + persisted `ThemeSelect`), light/dark horizontal logo in the topbar with accessible name "shotmask", GitHub link (D-013, D-015) | ui | Ready | SM-002 |
-| SM-049 | Landing page at the root of `shotmask.vercel.app`, built from the Blur My Image LP as a template: the app embedded in the hero, the LP sections adapted to shotmask (at a glance, how it works, covers, privacy, "Blur is not redaction", FAQ, closing, footer), vertical logo at the closing, copy in en and pt-BR (D-013, D-014, D-015) | ui + marketing | Ready | SM-047, SM-048, SM-010 |
+| SM-047 | Favicon set: copy the 7 files from `smask_logos/favicon/` into `public/` and declare the 6 head elements once in `index.html` (D-013). Merged to `main` (`df29b15`, PR #9) | ui | Done | SM-002 |
+| SM-048 | Brand system and app topbar: palette tokens from the kit, `system-ui`/`ui-monospace` fonts, spacing, light/dark theme (`theme-init.js` + persisted `ThemeSelect`), light/dark horizontal logo in the topbar with accessible name "shotmask", GitHub link (D-013, D-015). Merged to `main` (`df29b15`, PR #9) | ui | Done | SM-002 |
+| SM-049 | Landing page at the root of `shotmask.vercel.app`, built from the Blur My Image LP as a template: the app embedded in the hero, the LP sections adapted to shotmask (at a glance, how it works, covers, privacy, "Blur is not redaction", FAQ, closing, footer), vertical logo at the closing, copy in en and pt-BR (D-013, D-014, D-015). Merged to `main` (`df29b15`, PR #9); refined in PR #16 (`e49045a`), copy, sections and design aligned with Blur My Image, included in `v0.5.0` (PR #17 open) | ui + marketing | Done | SM-047, SM-048, SM-010 |
+| SM-050 | Editor workspace shell and control panels mirroring Blur My Image: when an image is loaded, a two-column layout (300px controls sidebar + image stage) at 900px and above, stage-first single column below; `EditorHeader` kept as the topbar; controls grouped as Blur My Image-style `fieldset.group` panels (Image, Regions, Cover, Export); full-viewport drag overlay; shared control utilities ported from the Blur My Image stylesheet; copy in en and pt-BR; no unbuilt tool announced (D-016) | ui | Ready | SM-012, SM-013, SM-048, SM-049 |
+| SM-051 | e2e for the editor workspace shell: asserts the two-column layout on desktop and the stage-first order on mobile, and that the load, mark, export and privacy paths still pass after the restyle | quality | Ready | SM-050 |
 
 ## Acceptance criteria (Ready and Review items)
 
@@ -141,8 +143,31 @@ As a visitor I want to understand shotmask and try it on the landing page so tha
 - [ ] An e2e test covers the landing.
 - [ ] `pnpm check`, `pnpm test`, `pnpm build` and `pnpm test:e2e` green.
 
+### SM-050 Editor workspace shell and control panels (M)
+As a user I want the editor to look and work like Blur My Image so that shotmask feels like the same product family with its own tools.
+- [ ] With an image loaded, `min-width: 900px` renders two columns: a 300px `aside.controls` on the left and `main.stage` on the right.
+- [ ] Below 900px the layout is one column with the stage first and the controls after.
+- [ ] With no image the current `LandingPage` stays; the editor shell renders only after an image is loaded.
+- [ ] `EditorHeader` stays the topbar (logo, theme, language, GitHub); no regression of SM-048.
+- [ ] Controls are `fieldset.group` panels: Image (`ImageInput` in compact mode), Regions (undo, redo, delete selected, region count, hint), Cover (the solid box shown as the current cover in a short line, no fake controls), Export (format select, confirmation checkbox, primary download button; reuse `ExportPanel` logic).
+- [ ] Full-viewport drag overlay with i18n text while a file is dragged.
+- [ ] Shared control utilities ported from the Blur My Image stylesheet: `.group`, `.group legend`, `.row`, `.grow`, `.segmented`, `.segmented .selected` / `[aria-pressed="true"]`, `.slider`, `button.primary`; the old `.editor` / `.operations` / `.toolbar` centering rules removed; the `--line` token and the 44px mobile touch target kept.
+- [ ] Every new string is in `en` and `pt-BR`; existing `operations.*`, `export.*` and `input.*` keys are reused where they exist.
+- [ ] No unbuilt tool or cover is announced as ready (SM-030..SM-035, SM-040 and SM-020..SM-025 stay out).
+- [ ] `pnpm check`, `pnpm test`, `pnpm build` and `pnpm test:e2e` green.
+
+### SM-051 e2e for the editor workspace shell (S)
+As the maintainer I want e2e tests for the new shell so that the layout and the existing paths stay proven after the restyle.
+- [ ] e2e asserts the two-column layout on desktop (900px and above).
+- [ ] e2e asserts the stage-first order on mobile (below 900px).
+- [ ] The load, mark, export and privacy paths still pass after the restyle.
+- [ ] Runs in CI on every push and pull request.
+
 ## Release note
 
+- PR #16 (`feat/sm-075-landing`) is merged to `main` in `e49045a`; it refines the SM-049 landing (copy, sections and design aligned with Blur My Image). SM-049 stays `Done`. Release 0.5.0 (PR #17) is open and not merged yet.
+- PR #10 `release 0.4.0` is merged to `main` in `7cb8a42`. The release covers SM-012 and SM-013: SM-012 merged in `de2c25f` (PR #11), and SM-013 merged on the SM-012 branch in `9898d8d` (PR #13) and reached `main` in PR #11. Both move to `Done`.
+- PR #9 (`df29b15`) is merged to `main`. It covers SM-047, SM-048 and SM-049; all three move to `Done`.
 - PR #8 `release 0.3.0` is merged to `main` in `4da8fa5`. The release covers SM-011 (`55c9016`, PR #7); SM-011 moves to `Done`.
 - PR #5 `release 0.2.0` is merged to `main` in `c8a9b59`, and the tag `v0.2.0` was created on it. The release covers SM-010 (`dee0c8b`) and SM-021 (`2d0002b`, PR #6). No item changes beyond SM-021 to `Done`.
 
