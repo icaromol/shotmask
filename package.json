@@ -42,13 +42,40 @@
   },
   "size-limit": [
     {
-      "name": "Initial JS",
-      "path": "dist/assets/index-*.js",
-      "limit": "51.7 kB"
+      "name": "Landing first load JS, en",
+      "path": "dist/assets/*.js",
+      "limit": "46 kB"
+    },
+    {
+      "name": "Landing first load JS, pt-BR",
+      "path": [
+        "dist/assets/*.js",
+        "dist/assets/locales/pt-BR-*.js"
+      ],
+      "limit": "50.6 kB"
+    },
+    {
+      "name": "Editor first load JS, pt-BR (landing plus editor chunk)",
+      "path": [
+        "dist/assets/*.js",
+        "dist/assets/locales/pt-BR-*.js",
+        "dist/assets/editor/*.js"
+      ],
+      "limit": "59.9 kB"
+    },
+    {
+      "name": "Detection code (on demand)",
+      "path": "dist/assets/detect/*.js",
+      "limit": "3.7 kB"
     },
     {
       "name": "All JS",
-      "path": "dist/assets/*.js",
+      "path": [
+        "dist/assets/*.js",
+        "dist/assets/editor/*.js",
+        "dist/assets/detect/*.js",
+        "dist/assets/locales/*.js"
+      ],
       "limit": "195 kB"
     },
     {

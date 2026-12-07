@@ -24,15 +24,37 @@ export default defineConfig({
   build: {
     rolldownOptions: {
       output: {
-        // The on-demand OCR code gets its own folder, so the `dist/assets/*.js` budget
-        // (initial JS) never counts it.
-        chunkFileNames: (chunk) =>
-          chunk.moduleIds.some(
-            (id) =>
-              id.includes("tesseract.js") || id.includes("/src/ocr/engine"),
-          )
-            ? "assets/ocr/[name]-[hash].js"
-            : "assets/[name]-[hash].js",
+        // Chunks that load on demand get their own folder, so the size budgets can tell them
+        // from the first-load files without guessing at file names: the editor, the detection
+        // code, the non-default locales and the OCR code.
+        chunkFileNames: (chunk) => {
+          if (
+            chunk.moduleIds.some(
+              (id) =>
+                id.includes("tesseract.js") || id.includes("/src/ocr/engine"),
+            ) ||
+            chunk.moduleIds.every((id) => id.includes("/src/ocr/"))
+          ) {
+            return "assets/ocr/[name]-[hash].js";
+          }
+          const entry = chunk.facadeModuleId ?? "";
+          // The categories module is shared by the editor and the detection code.
+          if (
+            entry.endsWith("/src/ui/App.vue") ||
+            chunk.moduleIds.every((id) =>
+              id.endsWith("/src/detect/categories.ts"),
+            )
+          ) {
+            return "assets/editor/[name]-[hash].js";
+          }
+          if (entry.endsWith("/src/detect/find.ts")) {
+            return "assets/detect/[name]-[hash].js";
+          }
+          if (entry.includes("/src/i18n/messages/")) {
+            return "assets/locales/[name]-[hash].js";
+          }
+          return "assets/[name]-[hash].js";
+        },
       },
     },
   },

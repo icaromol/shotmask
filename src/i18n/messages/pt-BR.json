@@ -1,7 +1,9 @@
 {
   "app": {
     "title": "shotmask",
-    "github": "Ver o código no GitHub"
+    "github": "Ver o código no GitHub",
+    "loading": "Carregando o editor…",
+    "loadError": "Não foi possível carregar o editor. Verifique a conexão e solte a imagem de novo."
   },
   "language": {
     "label": "Idioma"
