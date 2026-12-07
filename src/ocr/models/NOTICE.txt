@@ -1,0 +1,11 @@
+eng.traineddata.gz and por.traineddata.gz are the unmodified `eng.traineddata` and
+`por.traineddata` files of tesseract-ocr/tessdata_fast (the fast integer LSTM models),
+compressed with `gzip -9 -n`.
+
+Source:  https://github.com/tesseract-ocr/tessdata_fast
+Commit:  87416418657359cb625c412a48b6e1d6d41c29bd
+License: Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+
+SHA-256 of the uncompressed files:
+7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2  eng.traineddata
+c4932b937207a9514b7514d518b931a99938c02a28a5a5a553f8599ed58b7deb  por.traineddata

@@ -3,3 +3,5 @@
 # locale files; ours are JSON, so its binary download stays off.
 allowBuilds:
   esbuild: false
+  # tesseract.js only runs opencollective-postinstall (a donation banner); not needed.
+  tesseract.js: false
