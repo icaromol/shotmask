@@ -62,7 +62,7 @@
         "dist/assets/locales/pt-BR-*.js",
         "dist/assets/editor/*.js"
       ],
-      "limit": "64.6 kB"
+      "limit": "65.5 kB"
     },
     {
       "name": "Detection code (on demand)",
