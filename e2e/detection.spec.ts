@@ -192,6 +192,60 @@ test("accept all uses the chosen label bar, as one undo step", async ({
   await expect(regions(page)).toHaveText("Regions: 0");
 });
 
+// Under a hatch in #2563eb no black from the sample text may stay: only blue and white.
+async function expectHatchExport(page: Page) {
+  await page.getByLabel("I reviewed every marked region").check();
+  const started = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download image" }).click();
+  const path = await (await started).path();
+  if (!path) throw new Error("The download has no file path");
+  const pixels = await page.evaluate(async (base64) => {
+    const data = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+    const bitmap = await createImageBitmap(new Blob([data]));
+    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("The 2D canvas is not available");
+    context.drawImage(bitmap, 0, 0);
+    const rows = context.getImageData(0, 92, bitmap.width, 32).data;
+    let blue = 0;
+    let white = 0;
+    let darkest = 255;
+    for (let i = 0; i < rows.length; i += 4) {
+      const [r = 0, g = 0, b = 0] = [rows[i], rows[i + 1], rows[i + 2]];
+      darkest = Math.min(darkest, r);
+      if (r === 37 && g === 99 && b === 235) blue += 1;
+      if (r === 255 && g === 255 && b === 255) white += 1;
+    }
+    return { blue, white, darkest };
+  }, readFileSync(path).toString("base64"));
+  expect(pixels.blue).toBeGreaterThan(1000);
+  expect(pixels.white).toBeGreaterThan(1000);
+  expect(pixels.darkest).toBeGreaterThanOrEqual(37);
+}
+
+test("an accepted box takes the chosen hatch", async ({ page }) => {
+  await open(page);
+  await page.getByRole("radio", { name: "Hatch" }).check();
+  await page.getByLabel("Custom colour").fill("#2563eb");
+  await findSecrets(page);
+  await accept(page).click();
+  await expect(regions(page)).toHaveText("Regions: 1");
+  await expectHatchExport(page);
+});
+
+test("accept all uses the chosen hatch, as one undo step", async ({ page }) => {
+  await open(page);
+  await page.getByRole("radio", { name: "Hatch" }).check();
+  await page.getByLabel("Custom colour").fill("#2563eb");
+  await findSecrets(page);
+  await page.getByRole("button", { name: "Accept all" }).click();
+  await expect(regions(page)).toHaveText("Regions: 1");
+  await expectHatchExport(page);
+
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(regions(page)).toHaveText("Regions: 0");
+});
+
 test("keyboard: dismiss, find again, accept all as one undo step", async ({
   page,
 }) => {

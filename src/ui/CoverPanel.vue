@@ -21,7 +21,7 @@ const emit = defineEmits<{
 const { t } = useTranslation();
 const custom = ref("#2563eb");
 
-const types = ["solid", "label"] as const;
+const types = ["solid", "label", "hatch"] as const;
 
 const COLORS = { black: BLACK, white: WHITE } as const;
 const presets = ["black", "white"] as const;

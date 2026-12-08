@@ -151,6 +151,12 @@ function labelMask(
   return text.mask(label, size, region.width, region.height);
 }
 
+// Diagonal stripes in the cover colour and its contrast, never thinner than 4 px; the width grows
+// with the image so the pattern looks the same on a large screenshot.
+function stripeWidth(width: number, height: number): number {
+  return Math.max(4, Math.round(Math.max(width, height) / 200));
+}
+
 function mix(bar: number, ink: number, coverage: number): number {
   return Math.round(bar + ((ink - bar) * coverage) / 255);
 }
@@ -165,14 +171,21 @@ export function coverPixels(
     const { cover } = operation;
     const [red, green, blue] = parseColor(cover.color);
     const region = clipped(operation.region, width, height);
+    const stripe = stripeWidth(width, height);
+    const [otherRed, otherGreen, otherBlue] =
+      cover.type === "hatch"
+        ? parseColor(textColorFor(cover.color))
+        : [red, green, blue];
     const right = region.x + region.width;
     const bottom = region.y + region.height;
     for (let y = region.y; y < bottom; y += 1) {
       for (let x = region.x; x < right; x += 1) {
         const index = (y * width + x) * 4;
-        data[index] = red;
-        data[index + 1] = green;
-        data[index + 2] = blue;
+        const other =
+          cover.type === "hatch" && Math.floor((x + y) / stripe) % 2 === 1;
+        data[index] = other ? otherRed : red;
+        data[index + 1] = other ? otherGreen : green;
+        data[index + 2] = other ? otherBlue : blue;
         data[index + 3] = 255;
       }
     }

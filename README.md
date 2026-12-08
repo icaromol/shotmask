@@ -26,7 +26,7 @@ One job, four steps.
 | **Solid box** (black, white or a colour) | Opaque rectangle on top | Default. Real redaction: the original pixels are gone |
 | **Label bar** | Solid box with a label ("REDACTED", "PASSWORD", free text) | Text is fitted to one line in the box, black or white for contrast; a box too small to read gets the bar without text |
 | **Replacement text** | Erases and writes fake text of the same size (`••••••••`, `hunter2`) | |
-| **Stripes / hatch** | Opaque pattern | Cosmetic only, as safe as the box |
+| **Stripes / hatch** | Opaque diagonal stripes in the chosen colour and black or white | Every pixel is overwritten; cosmetic only, as safe as the box |
 | **Pixelate / blur** | The Blur My Image effects | **Not redaction**: the app warns, and it is never the default |
 
 More cover types become new backlog items; none of the five above is dropped.

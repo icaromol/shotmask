@@ -26,7 +26,12 @@ export interface LabelCover {
   text: string;
 }
 
-export type Cover = SolidCover | LabelCover;
+export interface HatchCover {
+  type: "hatch";
+  color: string;
+}
+
+export type Cover = SolidCover | LabelCover | HatchCover;
 export type CoverType = Cover["type"];
 
 export interface Operation {
@@ -57,6 +62,10 @@ export function solidCover(color: string): SolidCover {
 
 export function labelCover(color: string, text: string): LabelCover {
   return { type: "label", color, text };
+}
+
+export function hatchCover(color: string): HatchCover {
+  return { type: "hatch", color };
 }
 
 export function createOperationsState(): OperationsState {

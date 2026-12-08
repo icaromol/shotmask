@@ -31,6 +31,7 @@
     "type": "Cover type",
     "solid": "Solid box",
     "label": "Label bar",
+    "hatch": "Hatch",
     "labelText": "Label text",
     "defaultLabel": "REDACTED",
     "labelDropped": "This label is too long or the box too small to read, so the selected bar has no text. Shorten the label or enlarge the box.",
@@ -40,7 +41,7 @@
     "custom": "Custom",
     "customColor": "Custom colour",
     "applyAll": "Apply cover to all regions",
-    "hint": "Choosing a cover covers the selected region and sets the cover for new regions. The bar is always fully opaque."
+    "hint": "Choosing a cover covers the selected region and sets the cover for new regions. The cover is always fully opaque."
   },
   "operations": {
     "canvas": "Image to mark regions on",
@@ -133,7 +134,7 @@
     "hero": {
       "title": "Hide secrets in screenshots, on your device",
       "lede": "Load a screenshot, mark the passwords, keys and personal details that must disappear, cover each one with a solid box and export a clean image at its original size.",
-      "status": "In development: finding secrets, credentials and common personal data with OCR works and you review every box. Searching for your own words is not ready yet. Loading, marking, solid and label covers and export work today."
+      "status": "In development: finding secrets, credentials and common personal data with OCR works and you review every box. Searching for your own words is not ready yet. Loading, marking, solid, label and hatch covers and export work today."
     },
     "glance": {
       "title": "At a glance",
@@ -195,8 +196,8 @@
       },
       "cover": {
         "title": "Cover",
-        "summary": "A solid box or a label bar replaces the original pixels.",
-        "detail": "Each marked region gets an opaque box that overwrites the pixels under it. You can use a solid box or a label bar with your own text."
+        "summary": "A solid box, a label bar or a hatch replaces the original pixels.",
+        "detail": "Each marked region gets an opaque box that overwrites the pixels under it. You can use a solid box, a label bar with your own text or a diagonal hatch."
       },
       "export": {
         "title": "Export",
@@ -223,7 +224,7 @@
       },
       "stripes": {
         "title": "Stripes or hatch",
-        "body": "An opaque pattern. Cosmetic only; as safe as the solid box."
+        "body": "An opaque diagonal pattern in two colours. Cosmetic only; as safe as the solid box."
       },
       "blur": {
         "title": "Pixelate or blur",
@@ -254,11 +255,11 @@
       },
       "ready": {
         "q": "Is it ready?",
-        "a": "Not fully: finding secrets and common personal data with OCR, marking by hand, solid and label covers and export work today. Searching for your own words is still in progress."
+        "a": "Not fully: finding secrets and common personal data with OCR, marking by hand, solid, label and hatch covers and export work today. Searching for your own words is still in progress."
       },
       "recover": {
         "q": "Is blur the same as redaction?",
-        "a": "No. Blur and pixelation can sometimes be reversed; a solid box removes the pixels. shotmask only offers opaque covers: the solid box and the label bar."
+        "a": "No. Blur and pixelation can sometimes be reversed; a solid box removes the pixels. shotmask only offers opaque covers: the solid box, the label bar and the hatch."
       },
       "open": {
         "q": "Is it open source?",
