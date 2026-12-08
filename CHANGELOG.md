@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.10.0](https://github.com/icaromol/shotmask/compare/v0.9.0...v0.10.0) (2026-12-08)
+
+
+### Features
+
+* **cover:** add a hatch cover ([#35](https://github.com/icaromol/shotmask/issues/35)) ([f5d8024](https://github.com/icaromol/shotmask/commit/f5d8024eb26efc40da834c168fd4497e732e8ef5))
+* **cover:** add a replacement text cover ([#38](https://github.com/icaromol/shotmask/issues/38)) ([18b295d](https://github.com/icaromol/shotmask/commit/18b295d7c7a323ade8b92695e17a57f65aee3026))
+* **cover:** add pixelate and blur covers with a not-redaction warning ([#40](https://github.com/icaromol/shotmask/issues/40)) ([7ef269a](https://github.com/icaromol/shotmask/commit/7ef269a88821a21a22f70ab5e49351951ef88b78))
+* **detect:** hide text the user types, words, phrases and regex ([#36](https://github.com/icaromol/shotmask/issues/36)) ([d7f4be5](https://github.com/icaromol/shotmask/commit/d7f4be5e2654f6809ee131513a230be6afade421))
+* **input:** load an image by URL with a direct browser fetch ([#39](https://github.com/icaromol/shotmask/issues/39)) ([c577ced](https://github.com/icaromol/shotmask/commit/c577ced659f2bd1d32dab6a37decd438e8a997c7))
+
+
+### Bug Fixes
+
+* **cover:** correct the blur card copy, pin blur to a reference and keep undo on the slider ([#41](https://github.com/icaromol/shotmask/issues/41)) ([b50e479](https://github.com/icaromol/shotmask/commit/b50e4797488c112f1d96b8f15be811eb74da287e))
+
 ## [0.9.0](https://github.com/icaromol/shotmask/compare/v0.8.0...v0.9.0) (2026-12-08)
 
 
