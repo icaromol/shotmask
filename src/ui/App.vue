@@ -4,7 +4,7 @@ import { TOGGLES, type Toggle, toggleOf } from "../detect/categories";
 import type { Found } from "../detect/find";
 import { defaultLabels, useTranslation } from "../i18n";
 import type { LoadedImage } from "../input/load-image";
-import { canvasText, labelFontSize } from "../render/render";
+import { canvasText, textFontSize } from "../render/render";
 import CoverPanel from "./CoverPanel.vue";
 import DetectPanel from "./DetectPanel.vue";
 import ExportPanel from "./ExportPanel.vue";
@@ -13,6 +13,7 @@ import ImagePreview from "./ImagePreview.vue";
 import {
   addOperation,
   applyNudge,
+  BULLETS,
   type Cover,
   type CoverType,
   canRedo,
@@ -31,6 +32,7 @@ import {
   type Point,
   type Region,
   redo,
+  replaceCover,
   resizeOperation,
   setAllCovers,
   setCover,
@@ -56,17 +58,20 @@ const typedLabel = ref<string | null>(null);
 const coverLabel = computed(
   () => typedLabel.value ?? t("cover.defaultLabel"),
 );
+const replacement = ref(BULLETS);
 const detectionIncomplete = ref(false);
 const dragging = ref(false);
-const labelDropped = computed(() => {
+const textDropped = computed(() => {
   const operation = operations.value.operations.find(
     (item) => item.id === selectedId.value,
   );
-  if (operation?.cover.type !== "label") return false;
-  const text = operation.cover.text.trim();
+  const cover = operation?.cover;
+  if (!operation || (cover?.type !== "label" && cover?.type !== "replace")) {
+    return false;
+  }
   return (
-    text !== "" &&
-    labelFontSize(text, operation.region, canvasText.measure) === 0
+    cover.text.trim() !== "" &&
+    textFontSize(cover, operation.region, canvasText.measure) === 0
   );
 });
 const preview = ref<InstanceType<typeof ImagePreview> | null>(null);
@@ -93,6 +98,7 @@ watch(selectedCover, (cover) => {
   if (cover.type === "label") {
     typedLabel.value = defaultLabels().includes(cover.text) ? null : cover.text;
   }
+  if (cover.type === "replace") replacement.value = cover.text;
 });
 
 function currentCover(): Cover {
@@ -101,6 +107,8 @@ function currentCover(): Cover {
       return labelCover(coverColor.value, coverLabel.value);
     case "hatch":
       return hatchCover(coverColor.value);
+    case "replace":
+      return replaceCover(coverColor.value, replacement.value);
     default:
       return solidCover(coverColor.value);
   }
@@ -247,6 +255,17 @@ function changeLabel(text: string) {
   applyCover("label");
 }
 
+function chooseReplacement(text: string) {
+  replacement.value = text;
+  applyCover();
+}
+
+// Typing in one burst on one region shares an undo entry.
+function changeReplacement(text: string) {
+  replacement.value = text;
+  applyCover("replace");
+}
+
 function applyToAll() {
   operations.value = setAllCovers(operations.value, currentCover());
   lastNudge = null;
@@ -382,11 +401,14 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
         :type="coverType"
         :color="coverColor"
         :label="coverLabel"
-        :label-dropped="labelDropped"
+        :replacement="replacement"
+        :text-dropped="textDropped"
         :region-count="operations.operations.length"
         @choose-type="chooseType"
         @choose="chooseColor"
         @change-label="changeLabel"
+        @choose-replacement="chooseReplacement"
+        @change-replacement="changeReplacement"
         @apply-all="applyToAll"
       />
       <ExportPanel

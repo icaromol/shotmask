@@ -18,6 +18,7 @@ import {
   type Nudge,
   redo,
   regionFromPoints,
+  replaceCover,
   resizeOperation,
   resizeRegionFromHandle,
   setAllCovers,
@@ -403,6 +404,47 @@ describe("covers", () => {
       expect(after.past).toHaveLength(before.past.length + 1);
       expect(undo(after).operations).toEqual(before.operations);
       expect(setAllCovers(after, hatchCover("#336699"))).toBe(after);
+    });
+  });
+
+  describe("replacement text covers", () => {
+    it("holds a colour and the text to write", () => {
+      const state = addOperation(
+        createOperationsState(),
+        region,
+        replaceCover("#ffffff", "hunter2"),
+      );
+      expect(state.operations[0]?.cover).toEqual({
+        type: "replace",
+        color: "#ffffff",
+        text: "hunter2",
+      });
+    });
+
+    it("treats a change of text, colour or type as a change, and the same cover as none", () => {
+      const state = setCover(twoRegions(), 1, replaceCover("#000000", "A"));
+      expect(setCover(state, 1, replaceCover("#000000", "A"))).toBe(state);
+      expect(setCover(state, 1, replaceCover("#000000", "B"))).not.toBe(state);
+      expect(setCover(state, 1, replaceCover("#ffffff", "A"))).not.toBe(state);
+      expect(setCover(state, 1, labelCover("#000000", "A"))).not.toBe(state);
+      expect(setCover(state, 1, DEFAULT_COVER)).not.toBe(state);
+    });
+
+    it("applies one replacement to every region as a single undo step", () => {
+      const before = setCover(twoRegions(), 1, labelCover("#000000", "A"));
+      const after = setAllCovers(before, replaceCover("#336699", "••••••••"));
+      expect(after.operations.map((operation) => operation.cover)).toEqual([
+        replaceCover("#336699", "••••••••"),
+        replaceCover("#336699", "••••••••"),
+      ]);
+      expect(after.past).toHaveLength(before.past.length + 1);
+      expect(undo(after).operations).toEqual(before.operations);
+      expect(setAllCovers(after, replaceCover("#336699", "••••••••"))).toBe(
+        after,
+      );
+      expect(setAllCovers(after, replaceCover("#336699", "hunter2"))).not.toBe(
+        after,
+      );
     });
   });
 });

@@ -1,4 +1,9 @@
-import type { LabelCover, Operation, Region } from "../ui/operations";
+import type {
+  LabelCover,
+  Operation,
+  Region,
+  ReplaceCover,
+} from "../ui/operations";
 
 export interface PixelBuffer {
   data: Uint8ClampedArray;
@@ -63,8 +68,13 @@ const REFERENCE_SIZE = 100;
 // Anti-aliasing can spill a pixel or two past the measured text.
 const INK_PAD = 2;
 
-// Below this a label cannot be read, so the bar is drawn without it.
+// Below this a text cannot be read, so the box is drawn without it.
 export const MIN_LABEL_FONT_SIZE = 8;
+
+// Margin around the text, as a share of the region height: a label sits in a bar with room to
+// spare, a replacement fills the line the original text was on.
+const LABEL_MARGIN = 0.1;
+const REPLACEMENT_MARGIN = 0.05;
 
 function font(size: number): string {
   return `bold ${size}px ${FONT_FAMILY}`;
@@ -125,13 +135,14 @@ export function textColorFor(color: string): string {
 }
 
 // One line that fits the box with a margin; 0 when the text would be too small to read.
-export function labelFontSize(
+function fitFontSize(
   text: string,
   box: { width: number; height: number },
   measure: TextRenderer["measure"],
+  marginShare: number,
 ): number {
   if (text === "") return 0;
-  const margin = Math.round(box.height * 0.1);
+  const margin = Math.round(box.height * marginShare);
   const width = box.width - 2 * margin;
   const height = box.height - 2 * margin;
   if (width <= 0 || height <= 0) return 0;
@@ -140,15 +151,40 @@ export function labelFontSize(
   return size >= MIN_LABEL_FONT_SIZE ? size : 0;
 }
 
-function labelMask(
-  cover: LabelCover,
+export function labelFontSize(
+  text: string,
+  box: { width: number; height: number },
+  measure: TextRenderer["measure"],
+): number {
+  return fitFontSize(text, box, measure, LABEL_MARGIN);
+}
+
+export function replacementFontSize(
+  text: string,
+  box: { width: number; height: number },
+  measure: TextRenderer["measure"],
+): number {
+  return fitFontSize(text, box, measure, REPLACEMENT_MARGIN);
+}
+
+// 0 when the trimmed text is empty or cannot be read in the region.
+export function textFontSize(
+  cover: LabelCover | ReplaceCover,
+  box: { width: number; height: number },
+  measure: TextRenderer["measure"],
+): number {
+  const sizeOf = cover.type === "label" ? labelFontSize : replacementFontSize;
+  return sizeOf(cover.text.trim(), box, measure);
+}
+
+function textMask(
+  cover: LabelCover | ReplaceCover,
   region: Region,
   text: TextRenderer,
 ): TextMask | undefined {
-  const label = cover.text.trim();
-  const size = labelFontSize(label, region, text.measure);
+  const size = textFontSize(cover, region, text.measure);
   if (size === 0) return undefined;
-  return text.mask(label, size, region.width, region.height);
+  return text.mask(cover.text.trim(), size, region.width, region.height);
 }
 
 // Diagonal stripes in the cover colour and its contrast, never thinner than 4 px; the width grows
@@ -189,7 +225,10 @@ export function coverPixels(
         data[index + 3] = 255;
       }
     }
-    const mask = cover.type === "label" ? labelMask(cover, region, text) : null;
+    const mask =
+      cover.type === "label" || cover.type === "replace"
+        ? textMask(cover, region, text)
+        : null;
     if (!mask) continue;
     const [inkRed, inkGreen, inkBlue] = parseColor(textColorFor(cover.color));
     const fromX = Math.max(0, mask.x);

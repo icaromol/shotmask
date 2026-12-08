@@ -31,7 +31,13 @@ export interface HatchCover {
   color: string;
 }
 
-export type Cover = SolidCover | LabelCover | HatchCover;
+export interface ReplaceCover {
+  type: "replace";
+  color: string;
+  text: string;
+}
+
+export type Cover = SolidCover | LabelCover | HatchCover | ReplaceCover;
 export type CoverType = Cover["type"];
 
 export interface Operation {
@@ -54,6 +60,9 @@ export const MIN_REGION_SIZE = 2;
 export const BLACK = "#000000";
 export const WHITE = "#ffffff";
 
+export const BULLETS = "••••••••";
+export const FAKE_PASSWORD = "hunter2";
+
 export const DEFAULT_COVER: Cover = { type: "solid", color: BLACK };
 
 export function solidCover(color: string): SolidCover {
@@ -66,6 +75,10 @@ export function labelCover(color: string, text: string): LabelCover {
 
 export function hatchCover(color: string): HatchCover {
   return { type: "hatch", color };
+}
+
+export function replaceCover(color: string, text: string): ReplaceCover {
+  return { type: "replace", color, text };
 }
 
 export function createOperationsState(): OperationsState {
@@ -87,9 +100,8 @@ function sameRegion(a: Region, b: Region): boolean {
 }
 
 function sameCover(a: Cover, b: Cover): boolean {
-  if (a.color !== b.color) return false;
-  if (a.type === "label" && b.type === "label") return a.text === b.text;
-  return a.type === b.type;
+  if (a.color !== b.color || a.type !== b.type) return false;
+  return "text" in a && "text" in b ? a.text === b.text : true;
 }
 
 export function regionFromPoints(
@@ -298,7 +310,7 @@ export function deleteOperation(
   );
 }
 
-export type NudgeKind = "move" | "resize" | "label";
+export type NudgeKind = "move" | "resize" | "label" | "replace";
 
 export interface Nudge {
   id: number;

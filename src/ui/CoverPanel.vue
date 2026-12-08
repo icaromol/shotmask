@@ -1,13 +1,20 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
 import { useTranslation } from "../i18n";
-import { BLACK, type CoverType, WHITE } from "./operations";
+import {
+  BLACK,
+  BULLETS,
+  type CoverType,
+  FAKE_PASSWORD,
+  WHITE,
+} from "./operations";
 
 const props = defineProps<{
   type: CoverType;
   color: string;
   label: string;
-  labelDropped: boolean;
+  replacement: string;
+  textDropped: boolean;
   regionCount: number;
 }>();
 
@@ -15,13 +22,15 @@ const emit = defineEmits<{
   chooseType: [type: CoverType];
   choose: [color: string];
   changeLabel: [text: string];
+  chooseReplacement: [text: string];
+  changeReplacement: [text: string];
   applyAll: [];
 }>();
 
 const { t } = useTranslation();
 const custom = ref("#2563eb");
 
-const types = ["solid", "label", "hatch"] as const;
+const types = ["solid", "label", "hatch", "replace"] as const;
 
 const COLORS = { black: BLACK, white: WHITE } as const;
 const presets = ["black", "white"] as const;
@@ -43,6 +52,42 @@ watch(
     if (choice.value === "custom") custom.value = color;
   },
 );
+
+const TEXTS = { bullets: BULLETS, fake: FAKE_PASSWORD } as const;
+const textPresets = ["bullets", "fake"] as const;
+
+type TextChoice = (typeof textPresets)[number] | "free";
+
+function textChoiceOf(text: string): TextChoice {
+  return textPresets.find((preset) => TEXTS[preset] === text) ?? "free";
+}
+
+// Explicit like the colour: a free text can equal a preset and must still show as free.
+const textChoice = ref<TextChoice>(textChoiceOf(props.replacement));
+let typed = props.replacement;
+
+watch(
+  () => props.replacement,
+  (text) => {
+    if (textChoice.value === "free" && text === typed) return;
+    textChoice.value = textChoiceOf(text);
+  },
+);
+
+function chooseText(preset: (typeof textPresets)[number]) {
+  textChoice.value = preset;
+  emit("chooseReplacement", TEXTS[preset]);
+}
+
+function chooseFree() {
+  textChoice.value = "free";
+  typed = props.replacement;
+}
+
+function typeText(event: Event) {
+  typed = (event.target as HTMLInputElement).value;
+  emit("changeReplacement", typed);
+}
 
 function choosePreset(preset: (typeof presets)[number]) {
   choice.value = preset;
@@ -83,6 +128,40 @@ function pickCustom(event: Event) {
         @input="emit('changeLabel', ($event.target as HTMLInputElement).value)"
       />
     </label>
+    <div
+      v-if="type === 'replace'"
+      class="segmented wrap-items"
+      role="radiogroup"
+      :aria-label="t('cover.replaceWith')"
+    >
+      <label
+        v-for="preset in textPresets"
+        :key="preset"
+        :class="{ selected: textChoice === preset }"
+      >
+        <input
+          type="radio"
+          name="cover-replacement"
+          :checked="textChoice === preset"
+          @change="chooseText(preset)"
+        />
+        {{ preset === "bullets" ? t("cover.replaceBullets") : TEXTS.fake }}
+        <span v-if="preset === 'bullets'" aria-hidden="true">{{ TEXTS.bullets }}</span>
+      </label>
+      <label :class="{ selected: textChoice === 'free' }">
+        <input
+          type="radio"
+          name="cover-replacement"
+          :checked="textChoice === 'free'"
+          @change="chooseFree"
+        />
+        {{ t("cover.replaceFree") }}
+      </label>
+    </div>
+    <label v-if="type === 'replace' && textChoice === 'free'" class="field">
+      {{ t("cover.replaceText") }}
+      <input type="text" maxlength="64" :value="replacement" @input="typeText" />
+    </label>
     <div class="segmented wrap-items" role="radiogroup" :aria-label="t('cover.color')">
       <label
         v-for="preset in presets"
@@ -116,8 +195,8 @@ function pickCustom(event: Event) {
         />
       </div>
     </div>
-    <p v-if="type === 'label' && labelDropped" class="hint" role="status">
-      {{ t("cover.labelDropped") }}
+    <p v-if="textDropped" class="hint" role="status">
+      {{ t(type === "label" ? "cover.labelDropped" : "cover.replaceDropped") }}
     </p>
     <button
       type="button"

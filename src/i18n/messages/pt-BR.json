@@ -32,6 +32,12 @@
     "solid": "Caixa sólida",
     "label": "Barra de rótulo",
     "hatch": "Hachura",
+    "replace": "Texto de substituição",
+    "replaceWith": "Texto falso",
+    "replaceBullets": "Bolinhas",
+    "replaceFree": "Texto livre",
+    "replaceText": "Texto a escrever",
+    "replaceDropped": "Este texto é longo demais ou a caixa é pequena demais para ler, então a caixa selecionada fica sem texto. Encurte o texto ou aumente a caixa.",
     "labelText": "Texto do rótulo",
     "defaultLabel": "OCULTO",
     "labelDropped": "Este rótulo é longo demais ou a caixa é pequena demais para ler, então a barra selecionada fica sem texto. Encurte o rótulo ou aumente a caixa.",
@@ -158,7 +164,7 @@
     "hero": {
       "title": "Esconda segredos em capturas de tela, no seu dispositivo",
       "lede": "Carregue uma captura de tela, marque as senhas, chaves e dados pessoais que precisam sumir, cubra cada um com uma caixa sólida e exporte uma imagem limpa no tamanho original.",
-      "status": "Em desenvolvimento: encontrar segredos, credenciais e dados pessoais comuns com OCR funciona e você revisa cada caixa. Digitar suas próprias palavras e padrões a esconder também funciona. Carregar, marcar, cobrir com caixa sólida, barra de rótulo ou hachura e exportar funcionam hoje."
+      "status": "Em desenvolvimento: encontrar segredos, credenciais e dados pessoais comuns com OCR funciona e você revisa cada caixa. Digitar suas próprias palavras e padrões a esconder também funciona. Carregar, marcar, cobrir com caixa sólida, barra de rótulo, hachura ou texto de substituição e exportar funcionam hoje."
     },
     "glance": {
       "title": "Em resumo",
@@ -220,8 +226,8 @@
       },
       "cover": {
         "title": "Cobrir",
-        "summary": "Uma caixa sólida, uma barra de rótulo ou uma hachura substitui os pixels originais.",
-        "detail": "Cada região marcada recebe uma caixa opaca que sobrescreve os pixels embaixo dela. Você pode usar uma caixa sólida, uma barra de rótulo com o seu texto ou uma hachura diagonal."
+        "summary": "Uma caixa sólida, uma barra de rótulo, uma hachura ou um texto falso substitui os pixels originais.",
+        "detail": "Cada região marcada recebe uma caixa opaca que sobrescreve os pixels embaixo dela. Você pode usar uma caixa sólida, uma barra de rótulo com o seu texto uma hachura diagonal ou um texto falso do mesmo tamanho."
       },
       "export": {
         "title": "Exportar",
@@ -279,11 +285,11 @@
       },
       "ready": {
         "q": "Ele está pronto?",
-        "a": "Não por completo: encontrar segredos e dados pessoais comuns com OCR, marcar à mão, cobrir com caixa sólida, barra de rótulo ou hachura e exportar funcionam hoje. Digitar suas próprias palavras e padrões a esconder também funciona."
+        "a": "Não por completo: encontrar segredos e dados pessoais comuns com OCR, marcar à mão, cobrir com caixa sólida, barra de rótulo, hachura ou texto de substituição e exportar funcionam hoje. Digitar suas próprias palavras e padrões a esconder também funciona."
       },
       "recover": {
         "q": "Desfoque é o mesmo que redação?",
-        "a": "Não. Desfoque e pixelização às vezes podem ser revertidos; uma caixa sólida remove os pixels. O shotmask só oferece coberturas opacas: a caixa sólida, a barra de rótulo e a hachura."
+        "a": "Não. Desfoque e pixelização às vezes podem ser revertidos; uma caixa sólida remove os pixels. O shotmask só oferece coberturas opacas: a caixa sólida, a barra de rótulo, a hachura e o texto de substituição."
       },
       "open": {
         "q": "É open source?",
