@@ -6,7 +6,7 @@ const { t } = useTranslation();
 const covers = [
   { key: "solid", available: true },
   { key: "label", available: true },
-  { key: "replacement", available: false },
+  { key: "replacement", available: true },
   { key: "stripes", available: true },
   { key: "blur", available: false },
 ] as const;

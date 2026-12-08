@@ -1,13 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { hatchCover, labelCover, type Operation } from "../ui/operations";
+import {
+  hatchCover,
+  labelCover,
+  type Operation,
+  replaceCover,
+} from "../ui/operations";
 import {
   coverPixels,
   labelFontSize,
   MIN_LABEL_FONT_SIZE,
   type PixelBuffer,
   parseColor,
+  replacementFontSize,
   type TextRenderer,
   textColorFor,
+  textFontSize,
 } from "./render";
 
 function buffer(width: number, height: number, value: number): PixelBuffer {
@@ -413,5 +420,219 @@ describe("coverPixels with a hatch", () => {
     );
     // 1000 px wide: stripes of round(1000 / 200) = 5 px.
     expect(new Set(row.slice(990, 995)).size).toBe(1);
+  });
+});
+
+describe("replacementFontSize", () => {
+  it("follows the region height, a little larger than the label in the same bar", () => {
+    const box = { width: 600, height: 40 };
+    expect(replacementFontSize("hunter2", box, measure)).toBe(
+      Math.floor((40 - 4) / 1.15),
+    );
+    expect(replacementFontSize("hunter2", box, measure)).toBeGreaterThan(
+      labelFontSize("hunter2", box, measure),
+    );
+  });
+
+  it("scales with the height of the text line it replaces", () => {
+    const small = replacementFontSize(
+      "hunter2",
+      { width: 600, height: 20 },
+      measure,
+    );
+    const large = replacementFontSize(
+      "hunter2",
+      { width: 600, height: 60 },
+      measure,
+    );
+    expect(large).toBeGreaterThan(small * 2);
+  });
+
+  it("shrinks long text until it fits the width", () => {
+    const box = { width: 120, height: 40 };
+    const size = replacementFontSize("a very long replacement", box, measure);
+    expect(size).toBeGreaterThan(0);
+    expect(size).toBeLessThan(Math.floor((40 - 4) / 1.15));
+    expect(measure("a very long replacement", size)).toBeLessThanOrEqual(
+      120 - 4,
+    );
+  });
+
+  it("is 0 for empty text, for a tiny box and for text that would be unreadable", () => {
+    expect(replacementFontSize("", { width: 400, height: 40 }, measure)).toBe(
+      0,
+    );
+    expect(
+      replacementFontSize("hunter2", { width: 6, height: 6 }, measure),
+    ).toBe(0);
+    expect(
+      replacementFontSize("hunter2", { width: 400, height: 1 }, measure),
+    ).toBe(0);
+    expect(
+      replacementFontSize("x".repeat(64), { width: 60, height: 30 }, measure),
+    ).toBe(0);
+  });
+
+  it("is picked by cover type and ignores surrounding blanks", () => {
+    const box = { width: 600, height: 40 };
+    expect(
+      textFontSize(replaceCover("#000000", "  hunter2 "), box, measure),
+    ).toBe(replacementFontSize("hunter2", box, measure));
+    expect(textFontSize(labelCover("#000000", " hunter2"), box, measure)).toBe(
+      labelFontSize("hunter2", box, measure),
+    );
+  });
+});
+
+describe("coverPixels with replacement text", () => {
+  const box = { x: 4, y: 3, width: 60, height: 20 };
+
+  function noisy(width: number, height: number): PixelBuffer {
+    const pixels = buffer(width, height, 0);
+    for (let index = 0; index < pixels.data.length; index += 1) {
+      pixels.data[index] = (index * 37 + 11) % 251;
+    }
+    return pixels;
+  }
+
+  function recorder() {
+    const calls: {
+      text: string;
+      size: number;
+      width: number;
+      height: number;
+    }[] = [];
+    const text: TextRenderer = {
+      measure,
+      mask(shown, size, width, height) {
+        calls.push({ text: shown, size, width, height });
+        const data = new Uint8ClampedArray(width * height * 4);
+        // Ink in the middle third of every row.
+        for (let y = 0; y < height; y += 1) {
+          for (
+            let x = Math.floor(width / 3);
+            x < Math.ceil((2 * width) / 3);
+            x += 1
+          ) {
+            data[(y * width + x) * 4 + 3] = 255;
+          }
+        }
+        return { x: 0, y: 0, width, height, data };
+      },
+    };
+    return { calls, text };
+  }
+
+  it("leaves only the cover colour and the text colour, none of a noisy original", () => {
+    const original = noisy(80, 30);
+    const pixels = { ...original, data: original.data.slice() };
+    const { text } = recorder();
+    coverPixels(
+      pixels,
+      [{ id: 1, region: box, cover: replaceCover("#2563eb", "hunter2") }],
+      text,
+    );
+
+    const seen = new Set<string>();
+    for (let y = 0; y < pixels.height; y += 1) {
+      for (let x = 0; x < pixels.width; x += 1) {
+        const inside =
+          x >= box.x &&
+          x < box.x + box.width &&
+          y >= box.y &&
+          y < box.y + box.height;
+        const value = pixelAt(pixels, x, y);
+        if (inside) seen.add(value.join());
+        else expect(value).toEqual(pixelAt(original, x, y));
+      }
+    }
+    expect([...seen].sort()).toEqual(["255,255,255,255", "37,99,235,255"]);
+  });
+
+  it("writes the text in black on a light cover", () => {
+    const pixels = noisy(80, 30);
+    const { text } = recorder();
+    coverPixels(
+      pixels,
+      [{ id: 1, region: box, cover: replaceCover("#ffffff", "hunter2") }],
+      text,
+    );
+    const seen = new Set<string>();
+    for (let y = box.y; y < box.y + box.height; y += 1) {
+      for (let x = box.x; x < box.x + box.width; x += 1) {
+        seen.add(pixelAt(pixels, x, y).join());
+      }
+    }
+    expect([...seen].sort()).toEqual(["0,0,0,255", "255,255,255,255"]);
+  });
+
+  it("asks for the trimmed text at the size taken from the region", () => {
+    const pixels = noisy(80, 30);
+    const { calls, text } = recorder();
+    coverPixels(
+      pixels,
+      [{ id: 1, region: box, cover: replaceCover("#000000", "  ••••••  ") }],
+      text,
+    );
+    expect(calls).toEqual([
+      {
+        text: "••••••",
+        size: replacementFontSize("••••••", box, measure),
+        width: 60,
+        height: 20,
+      },
+    ]);
+  });
+
+  it("draws a fully opaque box without text when the region is tiny or the text empty", () => {
+    const pixels = noisy(40, 30);
+    const { calls, text } = recorder();
+    coverPixels(
+      pixels,
+      [
+        {
+          id: 1,
+          region: { x: 2, y: 2, width: 10, height: 6 },
+          cover: replaceCover("#336699", "hunter2"),
+        },
+        {
+          id: 2,
+          region: { x: 2, y: 12, width: 30, height: 10 },
+          cover: replaceCover("#336699", "   "),
+        },
+        {
+          id: 3,
+          region: { x: 20, y: 2, width: 15, height: 8 },
+          cover: replaceCover("#336699", "x".repeat(64)),
+        },
+      ],
+      text,
+    );
+    expect(calls).toEqual([]);
+    for (const [left, top, columns, rows] of [
+      [2, 2, 10, 6],
+      [2, 12, 30, 10],
+      [20, 2, 15, 8],
+    ] as const) {
+      for (let y = top; y < top + rows; y += 1) {
+        for (let x = left; x < left + columns; x += 1) {
+          expect(pixelAt(pixels, x, y)).toEqual([51, 102, 153, 255]);
+        }
+      }
+    }
+  });
+
+  it("is deterministic, so the preview and the export match", () => {
+    const original = noisy(80, 30);
+    const render = () => {
+      const pixels = { ...original, data: original.data.slice() };
+      coverPixels(
+        pixels,
+        [{ id: 1, region: box, cover: replaceCover("#000000", "hunter2") }],
+        recorder().text,
+      );
+      return pixels;
+    };
+    expect(render().data).toEqual(render().data);
   });
 });

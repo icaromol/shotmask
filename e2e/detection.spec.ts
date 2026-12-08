@@ -132,8 +132,8 @@ test("an accepted box takes the chosen cover colour", async ({ page }) => {
   expect((await inspect(page, readFileSync(path), [], [90, 126])).dark).toBe(0);
 });
 
-// Under a label bar in #2563eb with white text no pixel may stay black, as the sample text is.
-async function expectLabelBarExport(page: Page) {
+// Under a bar in #2563eb with white text no pixel may stay black, as the sample text is.
+async function expectBlueBarExport(page: Page) {
   await page.getByLabel("I reviewed every marked region").check();
   const started = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download image" }).click();
@@ -175,7 +175,7 @@ test("an accepted box takes the chosen label bar", async ({ page }) => {
   await findSecrets(page);
   await accept(page).click();
   await expect(regions(page)).toHaveText("Regions: 1");
-  await expectLabelBarExport(page);
+  await expectBlueBarExport(page);
 });
 
 test("accept all uses the chosen label bar, as one undo step", async ({
@@ -186,7 +186,36 @@ test("accept all uses the chosen label bar, as one undo step", async ({
   await findSecrets(page);
   await page.getByRole("button", { name: "Accept all" }).click();
   await expect(regions(page)).toHaveText("Regions: 1");
-  await expectLabelBarExport(page);
+  await expectBlueBarExport(page);
+
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(regions(page)).toHaveText("Regions: 0");
+});
+
+async function chooseReplacementInBlue(page: Page) {
+  await page.getByRole("radio", { name: "Replacement text" }).check();
+  await page.getByRole("radio", { name: "hunter2" }).check();
+  await page.getByLabel("Custom colour").fill("#2563eb");
+}
+
+test("an accepted box takes the chosen replacement text", async ({ page }) => {
+  await open(page);
+  await chooseReplacementInBlue(page);
+  await findSecrets(page);
+  await accept(page).click();
+  await expect(regions(page)).toHaveText("Regions: 1");
+  await expectBlueBarExport(page);
+});
+
+test("accept all uses the chosen replacement text, as one undo step", async ({
+  page,
+}) => {
+  await open(page);
+  await chooseReplacementInBlue(page);
+  await findSecrets(page);
+  await page.getByRole("button", { name: "Accept all" }).click();
+  await expect(regions(page)).toHaveText("Regions: 1");
+  await expectBlueBarExport(page);
 
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(regions(page)).toHaveText("Regions: 0");

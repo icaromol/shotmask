@@ -32,6 +32,12 @@ const termLabels = {
     regex: "Padrão (regex)",
   },
 };
+const replaceName = {
+  en: "Replacement text",
+  "pt-BR": "Texto de substituição",
+};
+const freeTextName = { en: "Free text", "pt-BR": "Texto livre" };
+const textToWrite = { en: "Text to write", "pt-BR": "Texto a escrever" };
 const schemes = ["light", "dark"] as const;
 
 for (const locale of locales) {
@@ -128,6 +134,25 @@ for (const locale of locales) {
         await expect(
           page.getByRole("radio", { name: hatchName[locale] }),
         ).toBeChecked();
+        await expectNoSeriousViolations(page);
+      });
+
+      test("the editor with a replacement text selected has no serious or critical violations", async ({
+        page,
+      }) => {
+        await page.goto("/");
+        await expect(page.locator("html")).toHaveAttribute("lang", locale);
+        await loadViaPicker(page);
+        await drawRegion(page, canvasLabel[locale]);
+        await page.getByRole("radio", { name: replaceName[locale] }).check();
+        await expect(
+          page.getByRole("radio", { name: replaceName[locale] }),
+        ).toBeChecked();
+        await expectNoSeriousViolations(page);
+        await page.getByRole("radio", { name: freeTextName[locale] }).check();
+        await expect(
+          page.getByRole("textbox", { name: textToWrite[locale] }),
+        ).toBeVisible();
         await expectNoSeriousViolations(page);
       });
     });
