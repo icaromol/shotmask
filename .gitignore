@@ -25,3 +25,5 @@ Thumbs.db
 
 smask_logos/
 dist-e2e/
+
+corpus/generated/

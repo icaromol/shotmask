@@ -1,0 +1,31 @@
+{
+  "id": "card-en-1",
+  "scene": "card",
+  "language": "en",
+  "theme": "light",
+  "fonts": "Liberation Mono / Liberation Sans",
+  "fontSize": 16,
+  "degradation": {
+    "scale": 1
+  },
+  "image": "card-en-1.png",
+  "width": 640,
+  "height": 316,
+  "secrets": [
+    {
+      "category": "card",
+      "text": [
+        "6011 1",
+        "192 6876 5692"
+      ],
+      "boxes": [
+        {
+          "x": 36.2,
+          "y": 100.5,
+          "width": 153.3,
+          "height": 17
+        }
+      ]
+    }
+  ]
+}

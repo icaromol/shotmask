@@ -1,0 +1,107 @@
+{
+  "id": "env-pt-1",
+  "scene": "env",
+  "language": "pt",
+  "theme": "dark",
+  "fonts": "DejaVu Sans Mono / DejaVu Sans",
+  "fontSize": 16,
+  "degradation": {
+    "jpeg": 70,
+    "scale": 1
+  },
+  "image": "env-pt-1.jpg",
+  "width": 877,
+  "height": 256,
+  "secrets": [
+    {
+      "category": "password",
+      "text": [
+        "qwerty",
+        "123456"
+      ],
+      "boxes": [
+        {
+          "x": 81.8,
+          "y": 94,
+          "width": 115.6,
+          "height": 19
+        }
+      ]
+    },
+    {
+      "category": "password",
+      "text": [
+        "Vermel",
+        "ho#77"
+      ],
+      "boxes": [
+        {
+          "x": 110.7,
+          "y": 118,
+          "width": 106,
+          "height": 19
+        }
+      ]
+    },
+    {
+      "category": "api-key",
+      "text": [
+        "sk_tes",
+        "t_UJitTQc5Xr72Lf1ReITWQVId"
+      ],
+      "boxes": [
+        {
+          "x": 130,
+          "y": 142,
+          "width": 308.3,
+          "height": 19
+        }
+      ]
+    },
+    {
+      "category": "api-key",
+      "text": [
+        "SG.6J-",
+        "UPLR5jBznUg9rKIMDoM.sFXCak-2T-3am5lFtvlutMHw4dobEDaxXmvFZbIeqU6"
+      ],
+      "boxes": [
+        {
+          "x": 187.8,
+          "y": 166,
+          "width": 664.7,
+          "height": 19
+        }
+      ]
+    },
+    {
+      "category": "high-entropy",
+      "text": [
+        "58353c",
+        "d6310991839bfdb20e808a45ecf067772c"
+      ],
+      "boxes": [
+        {
+          "x": 178.1,
+          "y": 190,
+          "width": 385.3,
+          "height": 19
+        }
+      ]
+    },
+    {
+      "category": "connection-string",
+      "text": [
+        "mongod",
+        "b://app:7fXlm7AD8YND@db8.example.com:5432/main"
+      ],
+      "boxes": [
+        {
+          "x": 149.2,
+          "y": 214,
+          "width": 500.9,
+          "height": 19
+        }
+      ]
+    }
+  ]
+}

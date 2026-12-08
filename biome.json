@@ -12,6 +12,7 @@
       "!**/*.md",
       "!.claude",
       "!docs",
+      "!corpus/subset",
       "!public/*.svg",
       "!public/*.webmanifest"
     ]

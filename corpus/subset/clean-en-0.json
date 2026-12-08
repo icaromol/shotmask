@@ -1,0 +1,15 @@
+{
+  "id": "clean-en-0",
+  "scene": "clean",
+  "language": "en",
+  "theme": "light",
+  "fonts": "Liberation Mono / Liberation Serif",
+  "fontSize": 20,
+  "degradation": {
+    "scale": 0.85
+  },
+  "image": "clean-en-0.png",
+  "width": 727,
+  "height": 234,
+  "secrets": []
+}
