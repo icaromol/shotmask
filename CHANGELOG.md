@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.9.0](https://github.com/icaromol/shotmask/compare/v0.8.0...v0.9.0) (2026-12-08)
+
+
+### Features
+
+* add a Dockerfile to self-host Shotmask ([#34](https://github.com/icaromol/shotmask/issues/34)) ([3936a3b](https://github.com/icaromol/shotmask/commit/3936a3bc1f67c3575a9a30e35224372bf8c4af34))
+* **detect:** find personal data with a toggle per category ([#31](https://github.com/icaromol/shotmask/issues/31)) ([b9a0275](https://github.com/icaromol/shotmask/commit/b9a02756ec76485659256ffd4404afa14f97cccc))
+
 ## [0.8.0](https://github.com/icaromol/shotmask/compare/v0.7.0...v0.8.0) (2026-12-07)
 
 
