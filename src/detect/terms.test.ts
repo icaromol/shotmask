@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_TERM_LENGTH, type Term } from "./categories";
+import { MAX_TERM_LENGTH, MAX_TERMS, type Term } from "./categories";
 import {
   checkTerm,
   detectTerms,
@@ -121,8 +121,15 @@ describe("detectTerms", () => {
     expect(found).toHaveLength(MAX_MATCHES_PER_TERM);
   });
 
-  it("counts empty matches against the cap, so a pattern that matches everywhere ends", () => {
-    expect(detectTerms("b".repeat(50_000), [regex("a*")])).toEqual([]);
+  it("does not let empty matches use up the cap", () => {
+    const input = `${"x".repeat(MAX_MATCHES_PER_TERM * 3)}123`;
+    expect(spans(detectTerms(input, [regex("\\d*")]))).toEqual([
+      [MAX_MATCHES_PER_TERM * 3, 3],
+    ]);
+  });
+
+  it("ends when a pattern only matches the empty string", () => {
+    expect(detectTerms("b".repeat(MAX_TEXT_LENGTH), [regex("a*")])).toEqual([]);
   });
 
   it("searches only the first part of an enormous text", () => {
@@ -132,6 +139,34 @@ describe("detectTerms", () => {
     expect(spans(detectTerms(near, [text("needle")]))).toEqual([
       [MAX_TEXT_LENGTH - 6, 6],
     ]);
+  });
+
+  it("searches across CRLF and other line breaks", () => {
+    expect(
+      spans(detectTerms("api\r\nkey\r\n\r\nvalue", [text("api key value")])),
+    ).toEqual([[0, 17]]);
+    expect(spans(detectTerms("a\r\nb", [regex("a.b")]))).toEqual([]);
+    expect(spans(detectTerms("a\r\nb", [regex("a\\r\\nb")]))).toEqual([[0, 4]]);
+  });
+
+  it("reports UTF-16 offsets, so a dot over an emoji is two units", () => {
+    expect(spans(detectTerms("a😀b", [regex("a.b")]))).toEqual([[0, 4]]);
+    expect(spans(detectTerms("😀😀 x", [regex(".")]))).toEqual([
+      [0, 2],
+      [2, 2],
+      [4, 1],
+      [5, 1],
+    ]);
+  });
+
+  it("takes a literal word with regex metacharacters or quote markers as it is", () => {
+    const literals = ["a\\Eb", "\\Qab", "a\\Q.*\\Eb", "(x|y)[z]^$?+{2}|\\"];
+    for (const literal of literals) {
+      const input = `no ${literal} here, plus axb`;
+      expect(spans(detectTerms(input, [text(literal)])), literal).toEqual([
+        [3, literal.length],
+      ]);
+    }
   });
 
   it("handles a very long text in a short time", () => {
@@ -191,6 +226,20 @@ describe("checkTerm", () => {
 
   it.each(cases)("%s", (_name, term, expected) => {
     expect(checkTerm(term)).toBe(expected);
+  });
+
+  it("takes up to MAX_TERMS entries and refuses the next one", () => {
+    const entries = Array.from({ length: MAX_TERMS }, (_, i) => text(`w${i}`));
+    expect(checkTerm(text("next"), entries.slice(1))).toBeNull();
+    expect(checkTerm(text("next"), entries)).toBe("limit");
+  });
+
+  it("refuses the same text in the same mode, however it is spaced", () => {
+    const existing = [text("acme"), regex("a+")];
+    expect(checkTerm(text(" acme "), existing)).toBe("duplicate");
+    expect(checkTerm(regex("a+"), existing)).toBe("duplicate");
+    expect(checkTerm(regex("acme"), existing)).toBeNull();
+    expect(checkTerm(text("a+"), existing)).toBeNull();
   });
 
   it("keeps a pattern under the size limit that is far from it", () => {

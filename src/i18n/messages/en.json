@@ -76,7 +76,7 @@
         "text": "Words or phrase",
         "regex": "Pattern (regex)"
       },
-      "patternHint": "Ignores case. RE2 syntax: no lookahead, lookbehind or backreferences.",
+      "patternHint": "Ignores case. RE2 syntax: no lookahead or backreferences, \\w and \\b are ASCII only, ^ and $ match the whole text unless you start with (?m).",
       "add": "Add",
       "remove": "Remove",
       "removeTerm": "Remove {kind} {term}",

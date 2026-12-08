@@ -1,5 +1,5 @@
 import { RE2JS } from "re2js";
-import { MAX_TERM_LENGTH, type Term } from "./categories";
+import { MAX_TERM_LENGTH, MAX_TERMS, type Term } from "./categories";
 
 export interface TermMatch {
   offset: number;
@@ -8,13 +8,19 @@ export interface TermMatch {
   ruleId: string;
 }
 
-export type TermProblem = "empty" | "too-long" | "invalid" | "too-complex";
+export type TermProblem =
+  | "empty"
+  | "too-long"
+  | "invalid"
+  | "too-complex"
+  | "limit"
+  | "duplicate";
 
 // Patterns run on RE2, which matches in time proportional to the text and never backtracks,
 // so a pattern like (a+)+$ cannot freeze the page. Its cost still grows with the size of the
 // compiled program, the text and the number of matches, so each of those is capped.
 export const MAX_PROGRAM_SIZE = 1000;
-export const MAX_TEXT_LENGTH = 100_000;
+export const MAX_TEXT_LENGTH = 50_000;
 export const MAX_MATCHES_PER_TERM = 500;
 
 // A phrase matches across any run of whitespace, since OCR may break or space a line differently.
@@ -38,9 +44,20 @@ function compile(term: Term): RE2JS | TermProblem {
   }
 }
 
-export function checkTerm(term: Term): TermProblem | null {
+// Why a term cannot be added to the existing ones, or null when it can.
+export function checkTerm(
+  term: Term,
+  existing: readonly Term[] = [],
+): TermProblem | null {
   const compiled = compile(term);
-  return typeof compiled === "string" ? compiled : null;
+  if (typeof compiled === "string") return compiled;
+  if (existing.length >= MAX_TERMS) return "limit";
+  const value = term.value.trim();
+  return existing.some(
+    (item) => item.mode === term.mode && item.value.trim() === value,
+  )
+    ? "duplicate"
+    : null;
 }
 
 // Every non-overlapping occurrence of each term, by offset. A term that is empty or does not
@@ -52,13 +69,19 @@ export function detectTerms(text: string, terms: readonly Term[]): TermMatch[] {
     const compiled = compile(term);
     if (typeof compiled === "string") continue;
     const matcher = compiled.matcher(searched);
+    // Empty finds do not count toward the cap, but each one moves on by a character, so the
+    // total is bounded by the text length.
+    let found = 0;
     for (
-      let finds = 0;
-      finds < MAX_MATCHES_PER_TERM && matcher.find();
-      finds++
+      let steps = 0;
+      found < MAX_MATCHES_PER_TERM &&
+      steps <= searched.length + MAX_MATCHES_PER_TERM &&
+      matcher.find();
+      steps++
     ) {
       const length = matcher.end() - matcher.start();
       if (length === 0) continue;
+      found++;
       matches.push({
         offset: matcher.start(),
         length,

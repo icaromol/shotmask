@@ -133,6 +133,34 @@ test("Enter adds a term and Delete on its row removes it", async ({ page }) => {
   await expect(input).toBeFocused();
 });
 
+test("a second Enter while the first add is loading, and an Enter that ends a composition, add nothing extra", async ({
+  page,
+}) => {
+  await open(page);
+  const input = page.getByLabel("Word, phrase or pattern");
+  await input.fill("acme");
+  await input.press("Enter");
+  await input.press("Enter");
+  await expect(termList(page).locator("li")).toHaveCount(1);
+  await expect(termError(page)).toHaveCount(0);
+
+  await input.fill("café");
+  await input.evaluate((element) => {
+    element.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Enter",
+        isComposing: true,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+  });
+  await expect(termList(page).locator("li")).toHaveCount(1);
+  await expect(input).toHaveValue("café");
+  await input.press("Enter");
+  await expect(termList(page).locator("li")).toHaveCount(2);
+});
+
 test("an invalid, too complex or repeated entry shows an inline error and adds nothing", async ({
   page,
 }) => {

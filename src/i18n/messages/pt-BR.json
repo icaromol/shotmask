@@ -76,7 +76,7 @@
         "text": "Palavras ou frase",
         "regex": "Padrão (regex)"
       },
-      "patternHint": "Ignora maiúsculas. Sintaxe RE2: sem lookahead, lookbehind nem referências anteriores.",
+      "patternHint": "Ignora maiúsculas. Sintaxe RE2: sem lookahead nem referências anteriores, \\w e \\b só valem para ASCII, ^ e $ valem para o texto todo, a menos que comece com (?m).",
       "add": "Adicionar",
       "remove": "Remover",
       "removeTerm": "Remover {kind} {term}",

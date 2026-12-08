@@ -45,7 +45,7 @@
     {
       "name": "Landing first load JS, en",
       "path": "dist/assets/*.js",
-      "limit": "46.8 kB"
+      "limit": "47 kB"
     },
     {
       "name": "Landing first load JS, pt-BR",
@@ -53,7 +53,7 @@
         "dist/assets/*.js",
         "dist/assets/locales/pt-BR-*.js"
       ],
-      "limit": "51.9 kB"
+      "limit": "52.2 kB"
     },
     {
       "name": "Editor first load JS, pt-BR (landing plus editor chunk)",
@@ -62,7 +62,7 @@
         "dist/assets/locales/pt-BR-*.js",
         "dist/assets/editor/*.js"
       ],
-      "limit": "62.1 kB"
+      "limit": "62.5 kB"
     },
     {
       "name": "Detection code (on demand)",

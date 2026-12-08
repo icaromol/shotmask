@@ -58,6 +58,8 @@ const PROBLEM_MESSAGES = {
   "too-long": "detect.terms.errors.tooLong",
   invalid: "detect.terms.errors.invalid",
   "too-complex": "detect.terms.errors.tooComplex",
+  limit: "detect.terms.errors.limit",
+  duplicate: "detect.terms.errors.duplicate",
 } as const;
 
 const { t, locale } = useTranslation();
@@ -93,20 +95,26 @@ const nothingToLookFor = computed(
 );
 
 // The matching code, with its regex engine, loads when the first entry is checked or searched.
+let adding = false;
+
+// Enter that confirms an IME or dead-key composition (keyCode 229 on some browsers) is not an add.
+function onEnter(event: KeyboardEvent) {
+  if (event.isComposing || event.keyCode === 229) return;
+  event.preventDefault();
+  void addTerm();
+}
+
 async function addTerm() {
   const value = draft.value.trim();
-  if (value === "" || running.value) return;
+  if (value === "" || running.value || adding) return;
   const term: Term = { mode: draftMode.value, value };
-  const { checkTerm } = await import("../detect/terms");
-  const problem = checkTerm(term);
+  adding = true;
+  const { checkTerm } = await import("../detect/terms").finally(() => {
+    adding = false;
+  });
+  const problem = checkTerm(term, terms.value);
   if (problem) {
     draftError.value = PROBLEM_MESSAGES[problem];
-  } else if (terms.value.length >= MAX_TERMS) {
-    draftError.value = "detect.terms.errors.limit";
-  } else if (
-    terms.value.some((item) => item.mode === term.mode && item.value === value)
-  ) {
-    draftError.value = "detect.terms.errors.duplicate";
   } else {
     terms.value = [...terms.value, term];
     // The input may have changed while the matching code was loading.
@@ -259,7 +267,7 @@ onBeforeUnmount(stop);
           :aria-invalid="draftError !== null"
           :aria-describedby="draftError ? 'term-error' : undefined"
           @input="draftError = null"
-          @keydown.enter.prevent="addTerm"
+          @keydown.enter="onEnter"
         />
       </div>
       <div class="field">
