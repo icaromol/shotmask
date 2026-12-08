@@ -305,6 +305,83 @@ describe("blur", () => {
   });
 });
 
+// A brute-force reference: three box passes per axis (rows, then columns), each output the
+// mean of the 2r+1 samples around it with the first and last pixel repeated past the ends,
+// rounded half up. Written as a plain double loop so it shares no code or trick with blur().
+function referenceBlur(
+  pixels: PixelBuffer,
+  region: { x: number; y: number; width: number; height: number },
+  radius: number,
+): PixelBuffer {
+  const out = copy(pixels);
+  const size = 2 * radius + 1;
+  const pass = (
+    length: number,
+    index: (line: number, i: number, channel: number) => number,
+    lines: number,
+  ) => {
+    for (let line = 0; line < lines; line += 1) {
+      for (let channel = 0; channel < 4; channel += 1) {
+        const before: number[] = [];
+        for (let i = 0; i < length; i += 1) {
+          before.push(out.data[index(line, i, channel)] ?? 0);
+        }
+        for (let i = 0; i < length; i += 1) {
+          let sum = 0;
+          for (let k = -radius; k <= radius; k += 1) {
+            sum += before[Math.min(Math.max(i + k, 0), length - 1)] ?? 0;
+          }
+          out.data[index(line, i, channel)] = Math.floor(
+            (2 * sum + size) / (2 * size),
+          );
+        }
+      }
+    }
+  };
+  const row = (line: number, i: number, channel: number) =>
+    ((region.y + line) * pixels.width + region.x + i) * 4 + channel;
+  const column = (line: number, i: number, channel: number) =>
+    ((region.y + i) * pixels.width + region.x + line) * 4 + channel;
+  for (let n = 0; n < 3; n += 1) pass(region.width, row, region.height);
+  for (let n = 0; n < 3; n += 1) pass(region.height, column, region.width);
+  return out;
+}
+
+describe("blur against a brute-force reference", () => {
+  const shapes: [string, number, number, number][] = [
+    ["12x9", 12, 9, 2],
+    ["1x6", 1, 6, 3],
+    ["7x1", 7, 1, 9],
+    ["5x5", 5, 5, 1],
+    ["20x13", 20, 13, 7],
+    ["3x2", 3, 2, 25],
+  ];
+  for (const [name, width, height, radius] of shapes) {
+    it(`matches byte for byte on ${name} with radius ${radius}`, () => {
+      const original = noise(width, height, width * 31 + height);
+      const pixels = copy(original);
+      const region = { x: 0, y: 0, width, height };
+      blur(pixels, region, radius);
+      expect(Array.from(pixels.data)).toEqual(
+        Array.from(referenceBlur(original, region, radius).data),
+      );
+    });
+  }
+
+  it("matches byte for byte on a region inside a larger buffer, leaving the rest alone", () => {
+    const original = noise(30, 22, 7);
+    const region = { x: 5, y: 4, width: 17, height: 11 };
+    for (const radius of [1, 3, 8]) {
+      const pixels = copy(original);
+      blur(pixels, region, radius);
+      expect(Array.from(pixels.data)).toEqual(
+        Array.from(referenceBlur(original, region, radius).data),
+      );
+      expectOutsideUntouched(original, pixels, region);
+    }
+  });
+});
+
 describe("cost", () => {
   it("handles a 4000x3000 region in time linear in its pixels, whatever the strength", () => {
     const pixels = noise(4000, 3000);

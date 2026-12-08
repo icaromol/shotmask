@@ -83,7 +83,7 @@
   },
   "detect": {
     "title": "Detection",
-    "hint": "Reads the text in the image on your device and looks for the kinds below: credentials such as passwords, API keys and tokens, and personal data. The first run loads the text recognition model from this site, a few MB. Detection can miss text, so look at the whole image.",
+    "hint": "Reads the text in the image on your device and looks for the kinds below: credentials such as passwords, API keys and tokens, and personal data. The first run loads the text recognition model from this site, a few MB.",
     "kindsTitle": "Look for",
     "kinds": {
       "secrets": "Passwords, keys and tokens",
@@ -130,9 +130,9 @@
     "recognizing": "Reading the text in the image…",
     "cancelled": "Detection cancelled. You can still mark regions by hand.",
     "found": "Boxes found: {count}. Review each one before anything is covered.",
-    "none": "Nothing found. Detection can miss things, so look at the whole image and mark anything else by hand.",
-    "reviewed": "No boxes are waiting for review. Detection can miss things, so look at the whole image and mark anything else by hand.",
-    "covered": "Everything found is already under a region. Detection can miss things, so look at the whole image and mark anything else by hand.",
+    "none": "Nothing found does not mean nothing is there. Look over the image and mark anything else by hand.",
+    "reviewed": "No boxes are waiting for review.",
+    "covered": "Everything found is already under a region.",
     "error": "Detection did not work. Check your connection to this site and try again. You can still mark regions by hand."
   },
   "review": {
@@ -173,6 +173,8 @@
       "jpeg": "JPG",
       "webp": "WebP"
     },
+    "reviewTitle": "Review before you share",
+    "reviewNotice": "Automatic detection can miss text, and no tool catches everything. Check the whole image yourself before you share it.",
     "confirm": "I reviewed every marked region",
     "button": "Download image",
     "working": "Preparing the download…",
@@ -180,7 +182,7 @@
     "error": "The image could not be exported. Try another format.",
     "pending": "Boxes waiting for review: {count}. Accept or dismiss each one before downloading.",
     "detecting": "Detection is still running. Wait for it to finish, or cancel it, before downloading.",
-    "incomplete": "Detection did not finish, so some text may not be marked. Look at the whole image and mark the rest by hand before downloading."
+    "incomplete": "Detection did not finish, so some text may not be marked. Mark the rest by hand before downloading."
   },
   "landing": {
     "hero": {
@@ -280,7 +282,7 @@
       },
       "blur": {
         "title": "Pixelate or blur",
-        "body": "The Blur My Image effects. Not redaction: the original pixels stay recoverable. Never the default."
+        "body": "The Blur My Image effects. Not redaction: the original can often be partly recovered. Never the default."
       }
     },
     "privacy": {
@@ -308,6 +310,10 @@
       "ready": {
         "q": "Is it ready?",
         "a": "Not fully: finding secrets and common personal data with OCR, marking by hand, solid, label, hatch, replacement text, pixelate and blur covers and export work today. Typing your own words and patterns to hide works too."
+      },
+      "catch": {
+        "q": "Does it catch everything?",
+        "a": "No, and no tool does. OCR can misread text and rules can miss a format. Check the whole image before you share it."
       },
       "recover": {
         "q": "Is blur the same as redaction?",

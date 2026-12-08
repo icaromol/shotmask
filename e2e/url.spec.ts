@@ -262,6 +262,7 @@ test("an address error is gone after a later file load, so only one alert shows"
 }) => {
   await page.goto("/");
   await loadViaPicker(page, "first.png");
+  await expect(page.locator("figcaption")).toHaveText("first.png");
   await loadViaUrl(page, "http://images.example.test/a.png");
   await expect(page.getByRole("alert")).toHaveCount(1);
   await loadViaPicker(page, "second.png");

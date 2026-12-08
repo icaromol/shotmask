@@ -2,7 +2,7 @@
 
 Hide secrets in screenshots. Load an image, let shotmask find the passwords, keys and text you want hidden, cover them, download the result. Free, no account, no watermark. Your image stays on your device. Loading by URL is fetched by your browser straight from the image's own server (see Privacy).
 
-> **Status: spec, nothing built yet.** This README is the spec for v1. Every feature below is planned; none is implemented. The plan is in [docs/product/backlog.md](docs/product/backlog.md), the decisions in [docs/product/decisions.md](docs/product/decisions.md).
+> **Status: the web app works in the browser.** Built: loading by file, drag and drop, paste and URL; OCR and rules detection with review of every box; your own words and patterns; solid, label, hatch, replacement text, pixelate and blur covers; export to PNG, JPG and WebP. Not built: the MCP server (see the end of this file) and any visit counting. The plan is in [docs/product/backlog.md](docs/product/backlog.md), the decisions in [docs/product/decisions.md](docs/product/decisions.md).
 
 shotmask is a sister project of [Blur My Image](https://github.com/icaromol/blur-my-image-online-and-free). Blurring is not redaction: blurred or pixelated text can often be recovered. shotmask exists to do the job properly, with covers that remove the original pixels.
 
@@ -35,12 +35,12 @@ More cover types become new backlog items; none of the five above is dropped.
 
 ## Privacy
 
-- **Everything runs in your browser.** OCR and the detection rules will run on your device (WebAssembly). Once an image is loaded, by file, drag and drop, paste or URL, it is never uploaded and nothing will be stored on a server.
+- **Everything runs in your browser.** OCR and the detection rules run on your device (WebAssembly). Once an image is loaded, by file, drag and drop, paste or URL, it is never uploaded and nothing is stored on a server.
 - **Loading by URL is a direct fetch.** Your browser requests the image from the image's own server, with no cookies and no referrer, and follows a redirect from that server if it sends one (the final address must be `https:`). There is no proxy and no shotmask server involved. That server sees the request: the URL, this site's origin and your IP address, like any link you open. Use a file for anything whose address is private. The app says this next to the field.
 - **What this changes in the CSP.** URL loading needs `connect-src 'self' https:`, so the CSP no longer stops a script in the app's own bundle from sending data to an https server. The privacy end-to-end test is the guard: it fails on any request that carries the image, and on any request in a URL load other than the one GET to the typed address (and its redirects).
-- No analytics cookies. If visits are counted on the hosted site, the text will say exactly what is counted; the image and what you did with it will not be part of it.
-- **Honest claims.** The app will only state what is tested. A network check (no request carries the image; for URL loading, the only request is the single GET of the typed address and its redirects) will be an end-to-end test.
-- **Detection is not a guarantee.** OCR makes mistakes. The app shows every box for review, tells you to check the result before sharing, and never says "100% safe".
+- No analytics cookies: the app sets no cookies at all and keeps only your language and theme choice in `localStorage`, never the image, its name or the words you type to hide (an end-to-end test checks it). If visits are counted on the hosted site, the text will say exactly what is counted; the image and what you did with it will not be part of it.
+- **Honest claims.** The app only states what is tested. The network check (no request carries the image; for URL loading, the only request is the single GET of the typed address and its redirects) is an end-to-end test, `e2e/privacy.spec.ts`, and it also covers a detection run and the cookie and storage claim.
+- **Detection is not a guarantee.** OCR makes mistakes. The app shows every box for review, puts a "Review before you share" notice next to the download button (the notice itself asks for no extra click), and never says "100% safe" or promises a guarantee; a test checks the texts in both languages.
 
 ## How it works
 
@@ -53,7 +53,7 @@ image ──► ImageBitmap ──► OCR (WASM, in a worker) ──► text box
 ```
 
 - Same model as Blur My Image: the original image plus a list of operations (region + cover), rendered once at export.
-- **OCR will be loaded on demand**, only when you ask for detection, with a progress bar, outside the initial bundle and the initial JS budget. The model will be downloaded from the same domain as the app, not from a third-party CDN. The first model is a light one; its measured accuracy, weak spots included, is in [docs/ocr-accuracy.md](docs/ocr-accuracy.md), and that decides whether to move to a larger one.
+- **OCR is loaded on demand**, only when you ask for detection, with a progress bar, outside the initial bundle and the initial JS budget. The model is downloaded from the same domain as the app, not from a third-party CDN. The first model is a light one; accuracy is measured before deciding whether to move to a larger one.
 - **OCR languages:** English and Portuguese in the first version. More languages are new backlog items.
 - Detection rules live in a pure, tested module (regex, entropy, Luhn, CPF/CNPJ check digits), informed by mature secret scanners (gitleaks, detect-secrets) instead of rewriting what a library already has.
 - Large images follow the same canvas and `MAX_TEXTURE_SIZE` limit rule, with a warning.
@@ -61,7 +61,7 @@ image ──► ImageBitmap ──► OCR (WASM, in a worker) ──► text box
 
 ## Run with Docker
 
-Self-host the same static build the hosted site serves. The image is the Vite build behind an unprivileged nginx (non-root user, port 8080). It has no server logic, no telemetry and makes no outbound requests; the OCR models are served from `/assets/ocr/` inside the image.
+Self-host the same static build the hosted site serves. The image is the Vite build behind an unprivileged nginx (non-root user, port 8080). It only serves static files: its nginx config has no proxy, upstream or other server logic (a test checks that); the OCR models are served from `/assets/ocr/` inside the image.
 
 ```sh
 docker build -t shotmask .

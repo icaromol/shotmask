@@ -6,6 +6,7 @@ const { t } = useTranslation();
 const questions = [
   "upload",
   "ready",
+  "catch",
   "recover",
   "open",
   "cost",

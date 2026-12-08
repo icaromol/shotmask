@@ -142,6 +142,38 @@ async function exportMarked(page: Page, extra: Buffer[], fileName: string) {
   extra.push(readFileSync(path));
 }
 
+// What the app may keep in the browser: the language and theme choice, nothing else. No cookies,
+// no session data, no database or cache, and nothing the user loaded or typed.
+const KEPT_KEYS = ["locale", "theme"];
+
+async function traces(page: Page, context: BrowserContext, secrets: string[]) {
+  const problems = (await context.cookies()).map(
+    (cookie) => `cookie ${cookie.name}`,
+  );
+  const stored = await page.evaluate(async () => ({
+    cookie: document.cookie,
+    local: Object.entries(localStorage),
+    session: Object.entries(sessionStorage),
+    databases: (await indexedDB.databases()).map((db) => db.name ?? ""),
+    caches: await caches.keys(),
+  }));
+  if (stored.cookie) problems.push("document.cookie is not empty");
+  for (const [key, value] of stored.local) {
+    if (!KEPT_KEYS.includes(key)) problems.push(`localStorage key ${key}`);
+    for (const secret of secrets) {
+      if (`${key}=${value}`.toLowerCase().includes(secret)) {
+        problems.push(`${secret} in localStorage`);
+      }
+    }
+  }
+  if (stored.session.length > 0) problems.push("sessionStorage is not empty");
+  for (const name of stored.databases) problems.push(`database ${name}`);
+  for (const name of stored.caches) problems.push(`cache ${name}`);
+  return problems;
+}
+
+const typedSecret = "hunter2";
+
 const paths = {
   file: (page: Page) => loadViaPicker(page, `${NAME}.png`),
   drop: (page: Page) => dropPng(page, `${NAME}.png`),
@@ -162,6 +194,7 @@ for (const [name, load] of Object.entries(paths)) {
     await exportMarked(page, exported, `${NAME}-redacted.png`);
     // Quiet period for late fetches and timers, then leave the page so pagehide beacons fire.
     await page.waitForTimeout(1000);
+    expect(await traces(page, context, [NAME])).toEqual([]);
     await page.goto("about:blank");
 
     expect(context.serviceWorkers()).toEqual([]);
@@ -302,12 +335,13 @@ test("running detection sends no image data anywhere: only same-origin GETs of t
   const origin = new URL(page.url()).origin;
   await loadViaPicker(page, `${NAME}.png`, ocrPng);
   // Typed terms are searched on the device; they must not show up in any request either.
-  await addTerm(page, "hunter2");
+  await addTerm(page, typedSecret);
   await addTerm(page, "jane\\.[a-z]+", "Pattern (regex)");
   await expect(page.getByRole("list", { name: "Text to hide" })).toBeVisible();
   await findSecrets(page);
   await page.getByRole("button", { name: "Accept all" }).click();
   await page.waitForTimeout(1000);
+  expect(await traces(page, context, [NAME, typedSecret])).toEqual([]);
   await page.goto("about:blank");
 
   // The OCR files were fetched, so the run really happened; and none of it carried the image.
@@ -333,9 +367,43 @@ test("running detection sends no image data anywhere: only same-origin GETs of t
     ]
       .join("\n")
       .toLowerCase();
-    expect(everything, request.url).not.toContain("hunter2");
+    expect(everything, request.url).not.toContain(typedSecret);
     expect(everything, request.url).not.toContain("jane");
   }
+});
+
+// The language and theme choices are what the app keeps, so the trace check has to accept them
+// and still name anything else.
+test("the trace check accepts the language and theme and catches anything else", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/");
+  await page.getByLabel("Theme").selectOption("dark");
+  await page.getByLabel("Language").selectOption("pt-BR");
+  expect(await traces(page, context, [NAME])).toEqual([]);
+
+  await context.addCookies([
+    { name: "visit", value: "1", url: new URL(page.url()).origin },
+  ]);
+  await page.evaluate((name) => {
+    localStorage.setItem("recent", name);
+    sessionStorage.setItem("k", "v");
+    indexedDB.open("history");
+  }, NAME);
+  await page.evaluate(() => caches.open("images"));
+  await expect
+    .poll(() => traces(page, context, [NAME]))
+    .toEqual(
+      expect.arrayContaining([
+        "cookie visit",
+        "localStorage key recent",
+        `${NAME} in localStorage`,
+        "sessionStorage is not empty",
+        "database history",
+        "cache images",
+      ]),
+    );
 });
 
 type Mark = (typeof original)[number];

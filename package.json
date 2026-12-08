@@ -1,6 +1,6 @@
 {
   "name": "shotmask",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -55,7 +55,7 @@
         "dist/assets/*.js",
         "dist/assets/locales/pt-BR-*.js"
       ],
-      "limit": "53.9 kB"
+      "limit": "54.2 kB"
     },
     {
       "name": "Editor first load JS, pt-BR (landing plus editor chunk)",
@@ -64,7 +64,7 @@
         "dist/assets/locales/pt-BR-*.js",
         "dist/assets/editor/*.js"
       ],
-      "limit": "65.5 kB"
+      "limit": "65.8 kB"
     },
     {
       "name": "Detection code (on demand)",
