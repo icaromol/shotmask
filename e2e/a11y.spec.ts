@@ -20,6 +20,18 @@ async function expectNoSeriousViolations(page: Page) {
 const locales = ["en", "pt-BR"] as const;
 const labelBarName = { en: "Label bar", "pt-BR": "Barra de rótulo" };
 const hatchName = { en: "Hatch", "pt-BR": "Hachura" };
+const termLabels = {
+  en: {
+    input: "Word, phrase or pattern",
+    mode: "Match as",
+    regex: "Pattern (regex)",
+  },
+  "pt-BR": {
+    input: "Palavra, frase ou padrão",
+    mode: "Procurar como",
+    regex: "Padrão (regex)",
+  },
+};
 const schemes = ["light", "dark"] as const;
 
 for (const locale of locales) {
@@ -72,6 +84,25 @@ for (const locale of locales) {
         await expectNoSeriousViolations(page);
       });
 
+      test("the editor with typed terms and an inline error has no serious or critical violations", async ({
+        page,
+      }) => {
+        await page.goto("/");
+        await expect(page.locator("html")).toHaveAttribute("lang", locale);
+        await loadViaPicker(page);
+        const input = page.getByLabel(termLabels[locale].input);
+        await input.fill("acme");
+        await input.press("Enter");
+        await page
+          .getByLabel(termLabels[locale].mode)
+          .selectOption({ label: termLabels[locale].regex });
+        await input.fill("(unclosed");
+        await input.press("Enter");
+        await expect(page.locator("#term-error")).toBeVisible();
+        await expect(page.locator(".terms-list li")).toHaveCount(1);
+        await expectNoSeriousViolations(page);
+      });
+
       test("the editor with a label bar selected has no serious or critical violations", async ({
         page,
       }) => {
@@ -80,7 +111,9 @@ for (const locale of locales) {
         await loadViaPicker(page);
         await drawRegion(page, canvasLabel[locale]);
         await page.getByRole("radio", { name: labelBarName[locale] }).check();
-        await expect(page.locator('input[type="text"]')).toBeVisible();
+        await expect(
+          page.getByLabel(/^(Label text|Texto do rótulo)/),
+        ).toBeVisible();
         await expectNoSeriousViolations(page);
       });
 

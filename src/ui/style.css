@@ -339,7 +339,8 @@ figcaption {
   gap: 4px;
 }
 
-.kinds {
+.kinds,
+.terms {
   display: grid;
   gap: 4px;
   min-width: 0;
@@ -348,7 +349,8 @@ figcaption {
   border: 0;
 }
 
-.kinds legend {
+.kinds legend,
+.terms legend {
   padding: 0;
   margin-bottom: 4px;
   font-weight: 600;
@@ -359,6 +361,35 @@ figcaption {
   gap: 8px;
   align-items: center;
   min-height: 28px;
+}
+
+.terms {
+  gap: 8px;
+}
+
+.terms-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.terms-list li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.terms-list code {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.term-mode {
+  font-size: 0.85rem;
+  color: var(--text-muted);
 }
 
 progress {

@@ -108,9 +108,10 @@ function currentCover(): Cover {
 
 // Boxes of a kind that is switched off leave the list; switching it on needs a new search.
 watch(enabledKinds, (kinds) => {
-  const kept = proposals.value.filter((item) =>
-    kinds.includes(toggleOf(item.category)),
-  );
+  const kept = proposals.value.filter((item) => {
+    const toggle = toggleOf(item.category);
+    return toggle === null || kinds.includes(toggle);
+  });
   if (kept.length === proposals.value.length) return;
   proposals.value = kept;
   activeProposalId.value = null;

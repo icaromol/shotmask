@@ -32,6 +32,7 @@ const categoryLabels: Record<Category, MessageKey> = {
   "cpf-cnpj": "category.cpfCnpj",
   iban: "category.iban",
   ip: "category.ip",
+  custom: "category.custom",
 };
 
 function label(proposal: Proposal): string {

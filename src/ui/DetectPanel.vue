@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
-import { TOGGLES, type Toggle } from "../detect/categories";
+import {
+  MAX_TERM_LENGTH,
+  MAX_TERMS,
+  type Term,
+  type TermMode,
+  TOGGLES,
+  type Toggle,
+} from "../detect/categories";
 import type { Found } from "../detect/find";
 import { type MessageKey, useTranslation } from "../i18n";
 import type { OcrLanguage } from "../ocr/types";
@@ -46,7 +53,21 @@ const LANGUAGES: Record<Choice, OcrLanguage[]> = {
   both: ["eng", "por"],
 };
 
+const PROBLEM_MESSAGES = {
+  empty: null,
+  "too-long": "detect.terms.errors.tooLong",
+  invalid: "detect.terms.errors.invalid",
+  "too-complex": "detect.terms.errors.tooComplex",
+} as const;
+
 const { t, locale } = useTranslation();
+const terms = ref<Term[]>([]);
+const draft = ref("");
+const draftMode = ref<TermMode>("text");
+const draftError = ref<MessageKey | null>(null);
+const termAnnouncement = ref("");
+const termInput = ref<HTMLInputElement | null>(null);
+const termList = ref<HTMLElement | null>(null);
 const phase = ref<Phase>("idle");
 const progress = ref(0);
 const foundCount = ref(0);
@@ -66,6 +87,51 @@ const language = computed<Choice>({
 const running = computed(
   () => phase.value === "loading" || phase.value === "recognizing",
 );
+
+const nothingToLookFor = computed(
+  () => enabled.value.length === 0 && terms.value.length === 0,
+);
+
+// The matching code, with its regex engine, loads when the first entry is checked or searched.
+async function addTerm() {
+  const value = draft.value.trim();
+  if (value === "" || running.value) return;
+  const term: Term = { mode: draftMode.value, value };
+  const { checkTerm } = await import("../detect/terms");
+  const problem = checkTerm(term);
+  if (problem) {
+    draftError.value = PROBLEM_MESSAGES[problem];
+  } else if (terms.value.length >= MAX_TERMS) {
+    draftError.value = "detect.terms.errors.limit";
+  } else if (
+    terms.value.some((item) => item.mode === term.mode && item.value === value)
+  ) {
+    draftError.value = "detect.terms.errors.duplicate";
+  } else {
+    terms.value = [...terms.value, term];
+    // The input may have changed while the matching code was loading.
+    if (draft.value.trim() === value) draft.value = "";
+    draftError.value = null;
+    termAnnouncement.value = t("detect.terms.added", {
+      term: value,
+      count: terms.value.length,
+    });
+  }
+}
+
+async function removeTerm(index: number) {
+  const [removed] = terms.value.slice(index, index + 1);
+  if (!removed || running.value) return;
+  terms.value = terms.value.filter((_, i) => i !== index);
+  termAnnouncement.value = t("detect.terms.removed", {
+    term: removed.value,
+    count: terms.value.length,
+  });
+  await nextTick();
+  const buttons = termList.value?.querySelectorAll<HTMLButtonElement>("button");
+  const next = buttons?.[Math.min(index, (buttons?.length ?? 0) - 1)];
+  (next ?? termInput.value)?.focus();
+}
 
 const status = computed(() => {
   switch (phase.value) {
@@ -119,6 +185,7 @@ async function run() {
     const found = await findSecrets(bitmap, {
       languages: LANGUAGES[language.value],
       enabled: [...enabled.value],
+      terms: terms.value.map(({ mode, value }) => ({ mode, value })),
       signal: controller.signal,
       onProgress: (update) => {
         if (current !== controller) return;
@@ -177,6 +244,81 @@ onBeforeUnmount(stop);
       </label>
       <p class="hint">{{ t("detect.kindsHint") }}</p>
     </fieldset>
+    <fieldset class="terms">
+      <legend>{{ t("detect.terms.title") }}</legend>
+      <p class="hint">{{ t("detect.terms.hint") }}</p>
+      <div class="field">
+        <label for="term-input">{{ t("detect.terms.input") }}</label>
+        <input
+          id="term-input"
+          ref="termInput"
+          v-model="draft"
+          type="text"
+          autocomplete="off"
+          spellcheck="false"
+          :aria-invalid="draftError !== null"
+          :aria-describedby="draftError ? 'term-error' : undefined"
+          @input="draftError = null"
+          @keydown.enter.prevent="addTerm"
+        />
+      </div>
+      <div class="field">
+        <label for="term-mode">{{ t("detect.terms.mode") }}</label>
+        <select id="term-mode" v-model="draftMode" @change="draftError = null">
+          <option value="text">{{ t("detect.terms.modes.text") }}</option>
+          <option value="regex">{{ t("detect.terms.modes.regex") }}</option>
+        </select>
+      </div>
+      <p v-if="draftMode === 'regex'" class="hint">
+        {{ t("detect.terms.patternHint") }}
+      </p>
+      <p v-if="draftError" id="term-error" class="error" role="alert">
+        {{
+          t(draftError, {
+            max:
+              draftError === "detect.terms.errors.limit"
+                ? MAX_TERMS
+                : MAX_TERM_LENGTH,
+          })
+        }}
+      </p>
+      <button
+        type="button"
+        :disabled="running || draft.trim() === ''"
+        @click="addTerm"
+      >
+        {{ t("detect.terms.add") }}
+      </button>
+      <p class="visually-hidden" role="status">{{ termAnnouncement }}</p>
+      <ul
+        v-if="terms.length > 0"
+        ref="termList"
+        class="terms-list"
+        :aria-label="t('detect.terms.title')"
+      >
+        <li
+          v-for="(term, index) in terms"
+          :key="`${term.mode}:${term.value}`"
+          @keydown.delete.stop.prevent="removeTerm(index)"
+        >
+          <span class="term-mode">{{ t(`detect.terms.modes.${term.mode}`) }}</span>
+          <code>{{ term.value }}</code>
+          <button
+            type="button"
+            :disabled="running"
+            :aria-label="
+              t('detect.terms.removeTerm', {
+                kind: t(`detect.terms.modes.${term.mode}`),
+                term: term.value,
+              })
+            "
+            @click="removeTerm(index)"
+          >
+            {{ t("detect.terms.remove") }}
+          </button>
+        </li>
+      </ul>
+    </fieldset>
     <div class="field">
       <label for="detect-language">{{ t("detect.language") }}</label>
       <select id="detect-language" v-model="language" :disabled="running">
@@ -190,7 +332,7 @@ onBeforeUnmount(stop);
         ref="findButton"
         type="button"
         class="primary grow"
-        :disabled="running || enabled.length === 0"
+        :disabled="running || nothingToLookFor"
         @click="run"
       >
         {{ t("detect.find") }}
@@ -199,7 +341,7 @@ onBeforeUnmount(stop);
         {{ t("detect.cancel") }}
       </button>
     </div>
-    <p v-if="enabled.length === 0" class="notice" role="status">
+    <p v-if="nothingToLookFor" class="notice" role="status">
       {{ t("detect.noKind") }}
     </p>
     <progress

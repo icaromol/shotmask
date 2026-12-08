@@ -7,6 +7,7 @@ import {
   test,
 } from "@playwright/test";
 import {
+  addTerm,
   canvasLabel,
   drawRegion,
   dropPng,
@@ -174,6 +175,10 @@ test("running detection sends no image data anywhere: only same-origin GETs of t
   await page.goto("/");
   const origin = new URL(page.url()).origin;
   await loadViaPicker(page, `${NAME}.png`, ocrPng);
+  // Typed terms are searched on the device; they must not show up in any request either.
+  await addTerm(page, "hunter2");
+  await addTerm(page, "jane\\.[a-z]+", "Pattern (regex)");
+  await expect(page.getByRole("list", { name: "Text to hide" })).toBeVisible();
   await findSecrets(page);
   await page.getByRole("button", { name: "Accept all" }).click();
   await page.waitForTimeout(1000);
@@ -194,6 +199,17 @@ test("running detection sends no image data anywhere: only same-origin GETs of t
   ).toBe(true);
   expect(context.serviceWorkers()).toEqual([]);
   await expectNothingLeft(log, origin, [ocrPng]);
+  for (const request of await log.settled()) {
+    const everything = [
+      decodeURIComponent(request.url),
+      JSON.stringify(request.headers),
+      request.body?.toString("latin1") ?? "",
+    ]
+      .join("\n")
+      .toLowerCase();
+    expect(everything, request.url).not.toContain("hunter2");
+    expect(everything, request.url).not.toContain("jane");
+  }
 });
 
 type Mark = (typeof original)[number];

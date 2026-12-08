@@ -66,7 +66,30 @@
       "ip": "Endereços IP"
     },
     "kindsHint": "Desmarcar um tipo remove as caixas dele da lista. Marcar de novo vale na próxima busca.",
-    "noKind": "Escolha pelo menos um tipo de texto para procurar.",
+    "noKind": "Escolha pelo menos um tipo de texto para procurar, ou adicione um texto a esconder.",
+    "terms": {
+      "title": "Texto a esconder",
+      "hint": "Palavras, frases ou padrões a achar na imagem. Cada ocorrência vira uma caixa para revisar. Ficam na memória desta página e nunca são salvos nem enviados. As mudanças valem na próxima busca.",
+      "input": "Palavra, frase ou padrão",
+      "mode": "Procurar como",
+      "modes": {
+        "text": "Palavras ou frase",
+        "regex": "Padrão (regex)"
+      },
+      "patternHint": "Ignora maiúsculas. Sintaxe RE2: sem lookahead, lookbehind nem referências anteriores.",
+      "add": "Adicionar",
+      "remove": "Remover",
+      "removeTerm": "Remover {kind} {term}",
+      "added": "Adicionado: {term}. Itens: {count}.",
+      "removed": "Removido: {term}. Itens: {count}.",
+      "errors": {
+        "invalid": "Padrão inválido. Verifique os parênteses e colchetes, ou um recurso não suportado, como lookahead.",
+        "tooLong": "Use no máximo {max} caracteres.",
+        "tooComplex": "Complexo demais para rodar com segurança. Encurte-o ou use repetições menores.",
+        "duplicate": "Já está na lista.",
+        "limit": "Até {max} itens. Remova um antes."
+      }
+    },
     "language": "Texto escrito em",
     "languages": {
       "eng": "Inglês",
@@ -111,7 +134,8 @@
     "phone": "Telefone",
     "cpfCnpj": "CPF ou CNPJ",
     "iban": "IBAN",
-    "ip": "Endereço IP"
+    "ip": "Endereço IP",
+    "custom": "Texto escolhido por você"
   },
   "export": {
     "title": "Exportar",
@@ -134,7 +158,7 @@
     "hero": {
       "title": "Esconda segredos em capturas de tela, no seu dispositivo",
       "lede": "Carregue uma captura de tela, marque as senhas, chaves e dados pessoais que precisam sumir, cubra cada um com uma caixa sólida e exporte uma imagem limpa no tamanho original.",
-      "status": "Em desenvolvimento: encontrar segredos, credenciais e dados pessoais comuns com OCR funciona e você revisa cada caixa. Procurar suas próprias palavras ainda não está pronto. Carregar, marcar, cobrir com caixa sólida ou barra de rótulo e exportar funcionam hoje."
+      "status": "Em desenvolvimento: encontrar segredos, credenciais e dados pessoais comuns com OCR funciona e você revisa cada caixa. Digitar suas próprias palavras e padrões a esconder também funciona. Carregar, marcar, cobrir com caixa sólida, barra de rótulo ou hachura e exportar funcionam hoje."
     },
     "glance": {
       "title": "Em resumo",
@@ -159,7 +183,7 @@
     "useCases": {
       "title": "O que as pessoas escondem",
       "intro": "As partes de uma captura de tela que nunca deveriam sair da sua equipe:",
-      "manualNote": "Senhas, chaves, tokens e dados pessoais comuns (e-mail, telefone, CPF/CNPJ, IBAN, IP) podem ser encontrados para você, mas o OCR pode deixar texto passar. O resto você marca à mão hoje.",
+      "manualNote": "Senhas, chaves, tokens e dados pessoais comuns (e-mail, telefone, CPF/CNPJ, IBAN, IP) podem ser encontrados para você, assim como as palavras ou padrões que você digitar, mas o OCR pode deixar texto passar. O resto você marca à mão.",
       "token": {
         "title": "Uma chave de API num relatório de bug",
         "body": "Um stack trace ou um log de requisição com um token válido. Marque o valor e cubra antes de anexar o relatório ao sistema."
@@ -191,8 +215,8 @@
       },
       "find": {
         "title": "Encontrar",
-        "summary": "O OCR encontra segredos e dados pessoais comuns; você revisa cada caixa.",
-        "detail": "Escolha Encontrar texto sensível com uma imagem aberta, depois de ligar ou desligar cada tipo. O OCR roda no seu dispositivo e carrega sob demanda, alguns MB deste site. As regras procuram chaves de API e tokens, strings de alta entropia, linhas de senha, JWTs, chaves privadas, connection strings e números de cartão (Luhn), e dados pessoais: e-mails, telefones (formatos internacional e brasileiro), CPF, CNPJ e IBAN (dígitos verificadores validados) e endereços IP (IPv4 e IPv6). Cada ocorrência vira uma caixa que você aceita ou descarta, e nada é coberto até você aceitar. O OCR pode ler errado e as regras podem deixar passar algum formato, então desenhe uma região à mão sobre o resto. Procurar suas próprias palavras ainda não foi construído."
+        "summary": "O OCR encontra segredos, dados pessoais comuns e o texto que você digitar; você revisa cada caixa.",
+        "detail": "Escolha Encontrar texto sensível com uma imagem aberta, depois de ligar ou desligar cada tipo. O OCR roda no seu dispositivo e carrega sob demanda, alguns MB deste site. As regras procuram chaves de API e tokens, strings de alta entropia, linhas de senha, JWTs, chaves privadas, connection strings e números de cartão (Luhn), e dados pessoais: e-mails, telefones (formatos internacional e brasileiro), CPF, CNPJ e IBAN (dígitos verificadores validados) e endereços IP (IPv4 e IPv6). Cada ocorrência vira uma caixa que você aceita ou descarta, e nada é coberto até você aceitar. O OCR pode ler errado e as regras podem deixar passar algum formato, então desenhe uma região à mão sobre o resto. Você também pode digitar palavras, frases ou padrões (regex) a esconder, e cada ocorrência vira uma caixa. Os padrões usam a sintaxe RE2 e têm limite de tamanho e complexidade para não travar a página; o que você digita fica na memória e nunca é salvo nem enviado."
       },
       "cover": {
         "title": "Cobrir",
@@ -255,7 +279,7 @@
       },
       "ready": {
         "q": "Ele está pronto?",
-        "a": "Não por completo: encontrar segredos e dados pessoais comuns com OCR, marcar à mão, cobrir com caixa sólida, barra de rótulo ou hachura e exportar funcionam hoje. Procurar suas próprias palavras ainda está em andamento."
+        "a": "Não por completo: encontrar segredos e dados pessoais comuns com OCR, marcar à mão, cobrir com caixa sólida, barra de rótulo ou hachura e exportar funcionam hoje. Digitar suas próprias palavras e padrões a esconder também funciona."
       },
       "recover": {
         "q": "Desfoque é o mesmo que redação?",

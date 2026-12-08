@@ -78,6 +78,18 @@ export async function findSecrets(page: Page) {
   });
 }
 
+// Types a term into the Detection panel and adds it with Enter, in the English interface.
+export async function addTerm(
+  page: Page,
+  value: string,
+  mode: "Words or phrase" | "Pattern (regex)" = "Words or phrase",
+) {
+  await page.getByLabel("Match as").selectOption({ label: mode });
+  const input = page.getByLabel("Word, phrase or pattern");
+  await input.fill(value);
+  await input.press("Enter");
+}
+
 export async function dropPng(page: Page, name = "sample.png") {
   const dataTransfer = await page.evaluateHandle(
     ({ base64, fileName }) => {
