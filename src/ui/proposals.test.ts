@@ -20,9 +20,9 @@ describe("addOperations", () => {
     );
     expect(state.operations.map((item) => item.region)).toEqual([a, b]);
     expect(state.operations.map((item) => item.id)).toEqual([1, 2]);
-    expect(state.operations.map((item) => item.cover.color)).toEqual([
-      "#ffffff",
-      "#ffffff",
+    expect(state.operations.map((item) => item.cover)).toEqual([
+      solidCover("#ffffff"),
+      solidCover("#ffffff"),
     ]);
 
     const undone = undo(state);
