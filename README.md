@@ -53,7 +53,7 @@ image ──► ImageBitmap ──► OCR (WASM, in a worker) ──► text box
 ```
 
 - Same model as Blur My Image: the original image plus a list of operations (region + cover), rendered once at export.
-- **OCR will be loaded on demand**, only when you ask for detection, with a progress bar, outside the initial bundle and the initial JS budget. The model will be downloaded from the same domain as the app, not from a third-party CDN. The first model is a light one; accuracy is measured before deciding whether to move to a larger one.
+- **OCR will be loaded on demand**, only when you ask for detection, with a progress bar, outside the initial bundle and the initial JS budget. The model will be downloaded from the same domain as the app, not from a third-party CDN. The first model is a light one; its measured accuracy, weak spots included, is in [docs/ocr-accuracy.md](docs/ocr-accuracy.md), and that decides whether to move to a larger one.
 - **OCR languages:** English and Portuguese in the first version. More languages are new backlog items.
 - Detection rules live in a pure, tested module (regex, entropy, Luhn, CPF/CNPJ check digits), informed by mature secret scanners (gitleaks, detect-secrets) instead of rewriting what a library already has.
 - Large images follow the same canvas and `MAX_TEXTURE_SIZE` limit rule, with a warning.

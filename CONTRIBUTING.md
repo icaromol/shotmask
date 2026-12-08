@@ -43,6 +43,7 @@ The project provides these scripts:
 | `pnpm test` | Unit tests |
 | `pnpm test:e2e` | End-to-end tests, including accessibility and the network check |
 | `pnpm build` | Production build |
+| `pnpm measure:ocr` | Generate the fake-secret corpus, run the OCR over it and rewrite `docs/ocr-accuracy.md` (heavy, not part of CI) |
 
 Before you push, run `pnpm check`, `pnpm test` and `pnpm build`. Run `pnpm test:e2e` when you touch the interface, loading, detection, covers or export. A change to the interface must not break the accessibility tests: keyboard use, labels and contrast are part of the job.
 
