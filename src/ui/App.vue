@@ -7,11 +7,9 @@ import type { LoadedImage } from "../input/load-image";
 import { canvasText, labelFontSize } from "../render/render";
 import CoverPanel from "./CoverPanel.vue";
 import DetectPanel from "./DetectPanel.vue";
-import EditorHeader from "./EditorHeader.vue";
 import ExportPanel from "./ExportPanel.vue";
 import ImageInput from "./ImageInput.vue";
 import ImagePreview from "./ImagePreview.vue";
-import LandingPage from "./landing/LandingPage.vue";
 import {
   addOperation,
   applyNudge,
@@ -40,8 +38,10 @@ import {
 } from "./operations";
 import { addOperations, isCovered, type Proposal } from "./proposals";
 
+const props = defineProps<{ initial: LoadedImage }>();
+
 const { t } = useTranslation();
-const image = ref<LoadedImage | null>(null);
+const image = ref<LoadedImage>(props.initial);
 const operations = ref<OperationsState>(createOperationsState());
 const selectedId = ref<number | null>(null);
 const coverType = ref<CoverType>(DEFAULT_COVER.type);
@@ -114,7 +114,7 @@ let lastNudge: Nudge | null = null;
 let nextProposalId = 1;
 
 function onLoad(loaded: LoadedImage) {
-  image.value?.bitmap.close();
+  image.value.bitmap.close();
   image.value = loaded;
   operations.value = createOperationsState();
   selectedId.value = null;
@@ -132,7 +132,7 @@ function onAdd(region: Region) {
 }
 
 function onFound(found: Found[], bitmap: ImageBitmap) {
-  if (bitmap !== image.value?.bitmap) return;
+  if (bitmap !== image.value.bitmap) return;
   const covers = operations.value.operations.map((item) => item.region);
   proposals.value = found
     .filter((item) => !isCovered(item.box, covers))
@@ -171,7 +171,6 @@ function acceptAllProposals() {
 }
 
 function addCentered() {
-  if (!image.value) return;
   const { width, height } = image.value.bitmap;
   const w = Math.min(width, Math.max(MIN_REGION_SIZE, Math.round(width / 5)));
   const h = Math.min(height, Math.max(MIN_REGION_SIZE, Math.round(height / 5)));
@@ -190,7 +189,6 @@ function edit(
   nudge: NudgeKind | null,
   change: (state: OperationsState, bounds: ImageBitmap) => OperationsState,
 ) {
-  if (!image.value) return;
   const before = operations.value;
   const after = change(before, image.value.bitmap);
   if (nudge) {
@@ -295,7 +293,6 @@ function isEditable(target: EventTarget | null, narrow = false): boolean {
 }
 
 function onKeydown(event: KeyboardEvent) {
-  if (!image.value) return;
   const modifier = event.ctrlKey || event.metaKey;
   if (modifier && event.key.toLowerCase() === "z") {
     if (isEditable(event.target, true)) return;
@@ -320,101 +317,97 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
 </script>
 
 <template>
-  <div class="page">
-    <EditorHeader class="wrap" />
-    <LandingPage v-if="!image" @load="onLoad" />
-    <div v-else class="layout editing wrap">
-      <aside class="controls">
-        <fieldset class="group">
-          <legend>{{ t("editor.image") }}</legend>
-          <ImageInput compact @load="onLoad" @dragging="dragging = $event" />
-        </fieldset>
-        <DetectPanel
-          v-model:enabled="enabledKinds"
-          :bitmap="image.bitmap"
-          :proposals="proposals"
-          @running="detecting = $event"
-          @incomplete="detectionIncomplete = $event"
-          @found="onFound"
-          @accept="acceptProposal"
-          @dismiss="dismissProposal"
-          @accept-all="acceptAllProposals"
-          @dismiss-all="proposals = []"
-          @highlight="activeProposalId = $event"
-        />
-        <fieldset class="group">
-          <legend>{{ t("editor.regions") }}</legend>
-          <button type="button" @click="addCentered">
-            {{ t("operations.add") }}
+  <div class="layout editing wrap">
+    <aside class="controls">
+      <fieldset class="group">
+        <legend>{{ t("editor.image") }}</legend>
+        <ImageInput compact @load="onLoad" @dragging="dragging = $event" />
+      </fieldset>
+      <DetectPanel
+        v-model:enabled="enabledKinds"
+        :bitmap="image.bitmap"
+        :proposals="proposals"
+        @running="detecting = $event"
+        @incomplete="detectionIncomplete = $event"
+        @found="onFound"
+        @accept="acceptProposal"
+        @dismiss="dismissProposal"
+        @accept-all="acceptAllProposals"
+        @dismiss-all="proposals = []"
+        @highlight="activeProposalId = $event"
+      />
+      <fieldset class="group">
+        <legend>{{ t("editor.regions") }}</legend>
+        <button type="button" @click="addCentered">
+          {{ t("operations.add") }}
+        </button>
+        <div class="row">
+          <button type="button" :disabled="!canUndoState" @click="doUndo">
+            {{ t("operations.undo") }}
           </button>
-          <div class="row">
-            <button type="button" :disabled="!canUndoState" @click="doUndo">
-              {{ t("operations.undo") }}
-            </button>
-            <button type="button" :disabled="!canRedoState" @click="doRedo">
-              {{ t("operations.redo") }}
-            </button>
-          </div>
-          <button
-            type="button"
-            :disabled="selectedId === null"
-            @click="deleteSelected"
-          >
-            {{ t("operations.delete") }}
+          <button type="button" :disabled="!canRedoState" @click="doRedo">
+            {{ t("operations.redo") }}
           </button>
-          <p class="count">
-            {{ t("operations.count", { count: operations.operations.length }) }}
-          </p>
-          <p id="region-hint" class="hint">{{ t("operations.hint") }}</p>
-          <p class="visually-hidden" role="status" data-testid="selection">
-            {{
-              selectedIndex >= 0
-                ? t("operations.selected", {
-                    index: selectedIndex + 1,
-                    total: operations.operations.length,
-                  })
-                : ""
-            }}
-          </p>
-        </fieldset>
-        <CoverPanel
-          :type="coverType"
-          :color="coverColor"
-          :label="coverLabel"
-          :label-dropped="labelDropped"
-          :region-count="operations.operations.length"
-          @choose-type="chooseType"
-          @choose="chooseColor"
-          @change-label="changeLabel"
-          @apply-all="applyToAll"
-        />
-        <ExportPanel
+        </div>
+        <button
+          type="button"
+          :disabled="selectedId === null"
+          @click="deleteSelected"
+        >
+          {{ t("operations.delete") }}
+        </button>
+        <p class="count">
+          {{ t("operations.count", { count: operations.operations.length }) }}
+        </p>
+        <p id="region-hint" class="hint">{{ t("operations.hint") }}</p>
+        <p class="visually-hidden" role="status" data-testid="selection">
+          {{
+            selectedIndex >= 0
+              ? t("operations.selected", {
+                  index: selectedIndex + 1,
+                  total: operations.operations.length,
+                })
+              : ""
+          }}
+        </p>
+      </fieldset>
+      <CoverPanel
+        :type="coverType"
+        :color="coverColor"
+        :label="coverLabel"
+        :label-dropped="labelDropped"
+        :region-count="operations.operations.length"
+        @choose-type="chooseType"
+        @choose="chooseColor"
+        @change-label="changeLabel"
+        @apply-all="applyToAll"
+      />
+      <ExportPanel
+        :bitmap="image.bitmap"
+        :name="image.name"
+        :operations="operations.operations"
+        :pending="proposals.length"
+        :detecting="detecting"
+        :incomplete="detectionIncomplete"
+      />
+    </aside>
+    <main class="stage">
+      <figure>
+        <ImagePreview
+          ref="preview"
           :bitmap="image.bitmap"
-          :name="image.name"
           :operations="operations.operations"
-          :pending="proposals.length"
-          :detecting="detecting"
-          :incomplete="detectionIncomplete"
+          :selected-id="selectedId"
+          :proposals="proposals"
+          :active-proposal-id="activeProposalId"
+          @add="onAdd"
+          @select="selectedId = $event"
+          @move="onMove"
+          @resize="onResize"
         />
-      </aside>
-      <main class="stage">
-        <figure>
-          <ImagePreview
-            ref="preview"
-            :bitmap="image.bitmap"
-            :operations="operations.operations"
-            :selected-id="selectedId"
-            :proposals="proposals"
-            :active-proposal-id="activeProposalId"
-            @add="onAdd"
-            @select="selectedId = $event"
-            @move="onMove"
-            @resize="onResize"
-          />
-          <figcaption>{{ image.name }}</figcaption>
-        </figure>
-      </main>
-    </div>
+        <figcaption>{{ image.name }}</figcaption>
+      </figure>
+    </main>
     <div v-if="dragging" class="drop-overlay" aria-hidden="true">
       {{ t("input.dropOverlay") }}
     </div>
