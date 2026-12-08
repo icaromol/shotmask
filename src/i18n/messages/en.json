@@ -280,7 +280,7 @@
       },
       "blur": {
         "title": "Pixelate or blur",
-        "body": "The Blur My Image effects. Not redaction: the original pixels stay recoverable. Never the default."
+        "body": "The Blur My Image effects. Not redaction: the original can often be partly recovered. Never the default."
       }
     },
     "privacy": {

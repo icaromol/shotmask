@@ -280,7 +280,7 @@
       },
       "blur": {
         "title": "Pixelate ou desfoque",
-        "body": "Os efeitos do Blur My Image. Não é redação: os pixels originais continuam recuperáveis. Nunca o padrão."
+        "body": "Os efeitos do Blur My Image. Não é redação: o original muitas vezes pode ser recuperado em parte. Nunca o padrão."
       }
     },
     "privacy": {

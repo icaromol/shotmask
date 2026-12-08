@@ -223,6 +223,19 @@ test("the strength slider changes the block size, per region, as one undo step",
   await expect(slider).toHaveValue("90");
 });
 
+test("undo and redo by keyboard work while the strength slider has focus", async ({
+  page,
+}) => {
+  await addRegionWith(page, "Pixelate");
+  const slider = page.getByRole("slider");
+  await slider.fill("90");
+  await slider.focus();
+  await page.keyboard.press("Control+z");
+  await expect(slider).toHaveValue("40");
+  await page.keyboard.press("Control+Shift+z");
+  await expect(slider).toHaveValue("90");
+});
+
 test("new regions take the chosen effect, and apply to all reaches every region as one undo step", async ({
   page,
 }) => {
