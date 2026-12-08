@@ -75,6 +75,10 @@ async function runExport() {
 <template>
   <fieldset class="group">
     <legend>{{ t("export.title") }}</legend>
+    <p id="review-notice" class="note">
+      <strong>{{ t("export.reviewTitle") }}.</strong>
+      {{ t("export.reviewNotice") }}
+    </p>
     <div class="row">
       <label class="visually-hidden" for="export-format">
         {{ t("export.format") }}
@@ -87,6 +91,7 @@ async function runExport() {
       <button
         type="button"
         class="primary grow"
+        aria-describedby="review-notice"
         :disabled="!canExport"
         @click="runExport"
       >

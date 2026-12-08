@@ -83,7 +83,7 @@
   },
   "detect": {
     "title": "Detecção",
-    "hint": "Lê o texto da imagem no seu dispositivo e procura os tipos abaixo: credenciais como senhas, chaves de API e tokens, e dados pessoais. Na primeira vez, carrega o modelo de reconhecimento de texto deste site, alguns MB. A detecção pode deixar texto passar, então olhe a imagem inteira.",
+    "hint": "Lê o texto da imagem no seu dispositivo e procura os tipos abaixo: credenciais como senhas, chaves de API e tokens, e dados pessoais. Na primeira vez, carrega o modelo de reconhecimento de texto deste site, alguns MB.",
     "kindsTitle": "Procurar",
     "kinds": {
       "secrets": "Senhas, chaves e tokens",
@@ -130,9 +130,9 @@
     "recognizing": "Lendo o texto da imagem…",
     "cancelled": "Detecção cancelada. Você ainda pode marcar regiões à mão.",
     "found": "Caixas encontradas: {count}. Revise cada uma antes de cobrir qualquer coisa.",
-    "none": "Nada encontrado. A detecção pode deixar coisas passar, então olhe a imagem inteira e marque o resto à mão.",
-    "reviewed": "Nenhuma caixa aguarda revisão. A detecção pode deixar coisas passar, então olhe a imagem inteira e marque o resto à mão.",
-    "covered": "Tudo o que foi encontrado já está sob uma região. A detecção pode deixar coisas passar, então olhe a imagem inteira e marque o resto à mão.",
+    "none": "Nada encontrado não quer dizer que não há nada. Olhe a imagem e marque o resto à mão.",
+    "reviewed": "Nenhuma caixa aguarda revisão.",
+    "covered": "Tudo o que foi encontrado já está sob uma região.",
     "error": "A detecção não funcionou. Verifique sua conexão com este site e tente de novo. Você ainda pode marcar regiões à mão."
   },
   "review": {
@@ -173,6 +173,8 @@
       "jpeg": "JPG",
       "webp": "WebP"
     },
+    "reviewTitle": "Revise antes de compartilhar",
+    "reviewNotice": "A detecção automática pode deixar texto passar, e nenhuma ferramenta pega tudo. Confira a imagem inteira por conta própria antes de compartilhar.",
     "confirm": "Revisei todas as regiões marcadas",
     "button": "Baixar imagem",
     "working": "Preparando o download…",
@@ -180,7 +182,7 @@
     "error": "Não foi possível exportar a imagem. Tente outro formato.",
     "pending": "Caixas aguardando revisão: {count}. Aceite ou descarte cada uma antes de baixar.",
     "detecting": "A detecção ainda está rodando. Espere terminar, ou cancele, antes de baixar.",
-    "incomplete": "A detecção não terminou, então algum texto pode não estar marcado. Olhe a imagem inteira e marque o resto à mão antes de baixar."
+    "incomplete": "A detecção não terminou, então algum texto pode não estar marcado. Marque o resto à mão antes de baixar."
   },
   "landing": {
     "hero": {
@@ -308,6 +310,10 @@
       "ready": {
         "q": "Ele está pronto?",
         "a": "Não por completo: encontrar segredos e dados pessoais comuns com OCR, marcar à mão, cobrir com caixa sólida, barra de rótulo, hachura, texto de substituição, pixelate ou desfoque e exportar funcionam hoje. Digitar suas próprias palavras e padrões a esconder também funciona."
+      },
+      "catch": {
+        "q": "Ele pega tudo?",
+        "a": "Não, e nenhuma ferramenta pega. O OCR pode ler texto errado e as regras podem deixar passar um formato. Confira a imagem inteira antes de compartilhar."
       },
       "recover": {
         "q": "Desfoque é o mesmo que redação?",
