@@ -66,7 +66,30 @@
       "ip": "IP addresses"
     },
     "kindsHint": "Unchecking a kind removes its boxes from the list. Checking it again takes effect the next time you search.",
-    "noKind": "Choose at least one kind of text to look for.",
+    "noKind": "Choose at least one kind of text to look for, or add text to hide.",
+    "terms": {
+      "title": "Text to hide",
+      "hint": "Words, phrases or patterns to find in the image. Each match becomes a box to review. They stay in this page's memory and are never saved or sent. Changes apply to the next search.",
+      "input": "Word, phrase or pattern",
+      "mode": "Match as",
+      "modes": {
+        "text": "Words or phrase",
+        "regex": "Pattern (regex)"
+      },
+      "patternHint": "Ignores case. RE2 syntax: no lookahead or backreferences, \\w and \\b are ASCII only, ^ and $ match the whole text unless you start with (?m).",
+      "add": "Add",
+      "remove": "Remove",
+      "removeTerm": "Remove {kind} {term}",
+      "added": "Added: {term}. Entries: {count}.",
+      "removed": "Removed: {term}. Entries: {count}.",
+      "errors": {
+        "invalid": "Not a valid pattern. Check the brackets, or an unsupported feature such as lookahead.",
+        "tooLong": "Use at most {max} characters.",
+        "tooComplex": "Too complex to run safely. Shorten it or use smaller repeat counts.",
+        "duplicate": "Already in the list.",
+        "limit": "Up to {max} entries. Remove one first."
+      }
+    },
     "language": "Text written in",
     "languages": {
       "eng": "English",
@@ -111,7 +134,8 @@
     "phone": "Phone number",
     "cpfCnpj": "CPF or CNPJ",
     "iban": "IBAN",
-    "ip": "IP address"
+    "ip": "IP address",
+    "custom": "Text you chose"
   },
   "export": {
     "title": "Export",
@@ -134,7 +158,7 @@
     "hero": {
       "title": "Hide secrets in screenshots, on your device",
       "lede": "Load a screenshot, mark the passwords, keys and personal details that must disappear, cover each one with a solid box and export a clean image at its original size.",
-      "status": "In development: finding secrets, credentials and common personal data with OCR works and you review every box. Searching for your own words is not ready yet. Loading, marking, solid, label and hatch covers and export work today."
+      "status": "In development: finding secrets, credentials and common personal data with OCR works and you review every box. Typing your own words and patterns to hide works too. Loading, marking, solid, label and hatch covers and export work today."
     },
     "glance": {
       "title": "At a glance",
@@ -159,7 +183,7 @@
     "useCases": {
       "title": "What people hide",
       "intro": "The parts of a screenshot that should never leave your team:",
-      "manualNote": "Passwords, keys, tokens and common personal data (email, phone, CPF/CNPJ, IBAN, IP) can be found for you, but OCR can miss text. Everything else you mark by hand today.",
+      "manualNote": "Passwords, keys, tokens and common personal data (email, phone, CPF/CNPJ, IBAN, IP) can be found for you, and so can any words or patterns you type, but OCR can miss text. Everything else you mark by hand.",
       "token": {
         "title": "An API key in a bug report",
         "body": "A stack trace or a request log with a live token. Mark the value and cover it before the report goes into the tracker."
@@ -191,8 +215,8 @@
       },
       "find": {
         "title": "Find",
-        "summary": "OCR finds secrets and common personal data; you review every box.",
-        "detail": "Choose Find sensitive text once an image is open, and switch each kind on or off first. The OCR runs on your device and loads on demand, a few MB from this site. Rules look for API keys and tokens, high-entropy strings, password lines, JWTs, private keys, connection strings and card numbers (Luhn), and for personal data: email addresses, phone numbers (international and Brazilian formats), CPF and CNPJ and IBAN (check digits validated) and IP addresses (IPv4 and IPv6). Each match is a box you accept or dismiss, and nothing is covered until you accept it. OCR can misread text and the rules can miss a format, so draw a region by hand over anything else. Searching for your own words is not built yet."
+        "summary": "OCR finds secrets, common personal data and text you type; you review every box.",
+        "detail": "Choose Find sensitive text once an image is open, and switch each kind on or off first. The OCR runs on your device and loads on demand, a few MB from this site. Rules look for API keys and tokens, high-entropy strings, password lines, JWTs, private keys, connection strings and card numbers (Luhn), and for personal data: email addresses, phone numbers (international and Brazilian formats), CPF and CNPJ and IBAN (check digits validated) and IP addresses (IPv4 and IPv6). Each match is a box you accept or dismiss, and nothing is covered until you accept it. OCR can misread text and the rules can miss a format, so draw a region by hand over anything else. You can also type words, phrases or patterns (regex) to hide, and every occurrence becomes a box. Patterns use RE2 syntax and are limited in length and complexity so they cannot freeze the page; what you type stays in memory and is never saved or sent."
       },
       "cover": {
         "title": "Cover",
@@ -255,7 +279,7 @@
       },
       "ready": {
         "q": "Is it ready?",
-        "a": "Not fully: finding secrets and common personal data with OCR, marking by hand, solid, label and hatch covers and export work today. Searching for your own words is still in progress."
+        "a": "Not fully: finding secrets and common personal data with OCR, marking by hand, solid, label and hatch covers and export work today. Typing your own words and patterns to hide works too."
       },
       "recover": {
         "q": "Is blur the same as redaction?",

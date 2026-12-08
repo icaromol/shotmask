@@ -26,8 +26,15 @@ export default defineConfig({
       output: {
         // Chunks that load on demand get their own folder, so the size budgets can tell them
         // from the first-load files without guessing at file names: the editor, the detection
-        // code, the non-default locales and the OCR code.
+        // code, the term matching, the non-default locales and the OCR code.
         chunkFileNames: (chunk) => {
+          // The regex engine is large, so it loads only for users who type a term.
+          if (
+            chunk.facadeModuleId?.endsWith("/src/detect/terms.ts") ||
+            chunk.moduleIds.some((id) => id.includes("/re2js/"))
+          ) {
+            return "assets/terms/[name]-[hash].js";
+          }
           if (
             chunk.moduleIds.some(
               (id) =>

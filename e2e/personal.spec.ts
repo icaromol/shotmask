@@ -116,7 +116,9 @@ test("Find stays off while no kind is checked", async ({ page }) => {
     page.getByRole("button", { name: "Find sensitive text" }),
   ).toBeDisabled();
   await expect(
-    page.getByText("Choose at least one kind of text to look for."),
+    page.getByText(
+      "Choose at least one kind of text to look for, or add text to hide.",
+    ),
   ).toBeVisible();
   await kinds(page).getByLabel("Passwords, keys and tokens").check();
   await expect(

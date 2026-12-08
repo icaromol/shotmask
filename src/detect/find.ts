@@ -1,10 +1,16 @@
 import { boxesForRange } from "../ocr/boxes";
 import { recognize } from "../ocr/recognize";
 import type { OcrBox, OcrLanguage, OcrProgress, OcrResult } from "../ocr/types";
-import { type Category, PERSONAL_CATEGORIES, type Toggle } from "./categories";
-import { overlaps } from "./match";
+import {
+  type Category,
+  PERSONAL_CATEGORIES,
+  type Term,
+  type Toggle,
+} from "./categories";
+import { contains, overlaps } from "./match";
 import { detectPersonal } from "./personal";
 import { detectSecrets } from "./secrets";
+import type { TermMatch } from "./terms";
 
 export interface Found {
   category: Category;
@@ -14,6 +20,7 @@ export interface Found {
 export interface FindOptions {
   languages: OcrLanguage[];
   enabled: readonly Toggle[];
+  terms?: readonly Term[];
   signal?: AbortSignal;
   onProgress?: (progress: OcrProgress) => void;
 }
@@ -46,7 +53,13 @@ interface Match {
 const GENERIC_RULES = new Set(["high-entropy", "card-number"]);
 
 // Overlapping matches keep one: specific secret rules, then personal data, then the generic rules.
-export function detect(text: string, enabled: readonly Toggle[]): Match[] {
+// What the user typed is dropped only when a match above already covers all of it, so a typed
+// word never hides part of a secret's box.
+export function detect(
+  text: string,
+  enabled: readonly Toggle[],
+  typed: readonly TermMatch[] = [],
+): Match[] {
   const secrets = enabled.includes("secrets") ? detectSecrets(text) : [];
   const personal = detectPersonal(
     text,
@@ -60,6 +73,9 @@ export function detect(text: string, enabled: readonly Toggle[]): Match[] {
   for (const match of later) {
     if (!kept.some((other) => overlaps(other, match))) kept.push(match);
   }
+  for (const match of typed) {
+    if (!kept.some((other) => contains(other, match))) kept.push(match);
+  }
   return kept.sort((a, b) => a.offset - b.offset);
 }
 
@@ -67,8 +83,9 @@ export function foundInText(
   result: OcrResult,
   bounds: Bounds,
   enabled: readonly Toggle[],
+  typed: readonly TermMatch[] = [],
 ): Found[] {
-  return detect(result.text, enabled).flatMap((match) =>
+  return detect(result.text, enabled, typed).flatMap((match) =>
     boxesForRange(result, match.offset, match.length).map((box) => ({
       category: match.category,
       box: pad(box, bounds),
@@ -78,8 +95,12 @@ export function foundInText(
 
 export async function findSecrets(
   bitmap: ImageBitmap,
-  { languages, enabled, signal, onProgress }: FindOptions,
+  { languages, enabled, terms, signal, onProgress }: FindOptions,
 ): Promise<Found[]> {
   const result = await recognize(bitmap, { languages, signal, onProgress });
-  return foundInText(result, bitmap, enabled);
+  // The regex engine loads only when there is something typed to search for.
+  const typed = terms?.length
+    ? (await import("./terms")).detectTerms(result.text, terms)
+    : [];
+  return foundInText(result, bitmap, enabled, typed);
 }

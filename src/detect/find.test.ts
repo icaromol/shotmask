@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { OcrResult, OcrWord } from "../ocr/types";
-import { TOGGLES } from "./categories";
+import { type Term, TOGGLES } from "./categories";
 import { detect, foundInText } from "./find";
 import { detectSecrets } from "./secrets";
+import { detectTerms } from "./terms";
 
 function line(words: [string, number, number][], y: number): OcrResult {
   let offset = 0;
@@ -53,6 +54,26 @@ describe("foundInText", () => {
     expect(found?.box).toEqual({ x: 0, y: 0, width: 400, height: 24 });
   });
 
+  it("maps a typed word to a padded box with the custom category", () => {
+    const result = line(
+      [
+        ["login", 10, 50],
+        ["Acme", 70, 80],
+      ],
+      30,
+    );
+    expect(
+      foundInText(
+        result,
+        bounds,
+        [],
+        detectTerms(result.text, [{ mode: "text", value: "acme" }]),
+      ),
+    ).toEqual([
+      { category: "custom", box: { x: 67, y: 27, width: 86, height: 26 } },
+    ]);
+  });
+
   it("finds nothing in ordinary text", () => {
     expect(
       foundInText(
@@ -71,8 +92,11 @@ describe("foundInText", () => {
 });
 
 describe("detect", () => {
-  const kinds = (text: string, enabled: Parameters<typeof detect>[1]) =>
-    detect(text, enabled).map((m) => m.category);
+  const kinds = (
+    text: string,
+    enabled: Parameters<typeof detect>[1],
+    terms: Term[] = [],
+  ) => detect(text, enabled, detectTerms(text, terms)).map((m) => m.category);
 
   it("runs only the enabled rule sets", () => {
     const text = "password=hunter2 jane@example.com 192.168.0.1";
@@ -109,5 +133,45 @@ describe("detect", () => {
     expect(
       kinds("aB3dE5gH7jK9mN1pQ2sT4vW6yZ8@example.com", ["secrets"]),
     ).toEqual(["high-entropy"]);
+  });
+
+  describe("typed terms", () => {
+    const text = (value: string) => ({ mode: "text" as const, value });
+
+    it("run without any rule set switched on", () => {
+      expect(kinds("hello acme", [], [text("acme")])).toEqual(["custom"]);
+    });
+
+    it("are found next to the rule matches", () => {
+      expect(kinds("password=hunter2 acme", TOGGLES, [text("acme")])).toEqual([
+        "password",
+        "custom",
+      ]);
+    });
+
+    it("are dropped when a rule match already covers them", () => {
+      const email = "jane@example.com";
+      expect(kinds(email, TOGGLES, [text("example.com")])).toEqual(["email"]);
+      expect(kinds(email, [], [text("example.com")])).toEqual(["custom"]);
+    });
+
+    it("do not hide part of a rule match they only overlap", () => {
+      expect(kinds("password=hunter2", TOGGLES, [text("pass")])).toEqual([
+        "custom",
+        "password",
+      ]);
+    });
+
+    it("keep the longer of two terms where one holds the other", () => {
+      expect(
+        detect(
+          "john smith",
+          [],
+          detectTerms("john smith", [text("john"), text("john smith")]),
+        ),
+      ).toEqual([
+        { offset: 0, length: 10, category: "custom", ruleId: "custom-text" },
+      ]);
+    });
   });
 });
