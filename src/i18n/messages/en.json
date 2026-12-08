@@ -130,7 +130,7 @@
     "recognizing": "Reading the text in the image…",
     "cancelled": "Detection cancelled. You can still mark regions by hand.",
     "found": "Boxes found: {count}. Review each one before anything is covered.",
-    "none": "Nothing found. Mark anything else by hand.",
+    "none": "Nothing found does not mean nothing is there. Look over the image and mark anything else by hand.",
     "reviewed": "No boxes are waiting for review.",
     "covered": "Everything found is already under a region.",
     "error": "Detection did not work. Check your connection to this site and try again. You can still mark regions by hand."
@@ -313,7 +313,7 @@
       },
       "catch": {
         "q": "Does it catch everything?",
-        "a": "No, and no tool does. OCR can misread text and the rules can miss a format. You confirm every box, mark the rest by hand and check the whole image before you share it."
+        "a": "No, and no tool does. OCR can misread text and rules can miss a format. Check the whole image before you share it."
       },
       "recover": {
         "q": "Is blur the same as redaction?",

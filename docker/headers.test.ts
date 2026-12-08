@@ -47,7 +47,7 @@ describe("docker/nginx.conf", () => {
   });
 });
 
-describe("the container's claim of no outbound requests", () => {
+describe("the container's claim that it only serves static files", () => {
   it("has no proxy, upstream, resolver or mirror in nginx.conf: it only serves files", () => {
     const directives = nginx
       .split("\n")

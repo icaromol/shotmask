@@ -130,7 +130,7 @@
     "recognizing": "Lendo o texto da imagem…",
     "cancelled": "Detecção cancelada. Você ainda pode marcar regiões à mão.",
     "found": "Caixas encontradas: {count}. Revise cada uma antes de cobrir qualquer coisa.",
-    "none": "Nada encontrado. Marque o resto à mão.",
+    "none": "Nada encontrado não quer dizer que não há nada. Olhe a imagem e marque o resto à mão.",
     "reviewed": "Nenhuma caixa aguarda revisão.",
     "covered": "Tudo o que foi encontrado já está sob uma região.",
     "error": "A detecção não funcionou. Verifique sua conexão com este site e tente de novo. Você ainda pode marcar regiões à mão."
@@ -313,7 +313,7 @@
       },
       "catch": {
         "q": "Ele pega tudo?",
-        "a": "Não, e nenhuma ferramenta pega. O OCR pode ler texto errado e as regras podem deixar passar um formato. Você confirma cada caixa, marca o resto à mão e confere a imagem inteira antes de compartilhar."
+        "a": "Não, e nenhuma ferramenta pega. O OCR pode ler texto errado e as regras podem deixar passar um formato. Confira a imagem inteira antes de compartilhar."
       },
       "recover": {
         "q": "Desfoque é o mesmo que redação?",
