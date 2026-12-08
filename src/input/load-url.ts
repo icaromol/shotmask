@@ -1,3 +1,5 @@
+import { type LoadedImage, type LoadOptions, loadImage } from "./load-image";
+
 export const URL_TIMEOUT_MS = 20_000;
 export const URL_MAX_MB = 50;
 export const URL_MAX_BYTES = URL_MAX_MB * 1024 * 1024;
@@ -101,6 +103,10 @@ export async function fetchImageBlob(
       redirect: "follow",
       signal: controller.signal,
     });
+    // A redirect is followed by the browser; refuse one that ends anywhere but https.
+    if (response.url && new URL(response.url).protocol !== "https:") {
+      throw new UrlLoadError("scheme");
+    }
     if (!response.ok) throw new UrlLoadError("http", response.status);
     const blob = await readCapped(response, maxBytes);
     return { blob, name: fileNameFromUrl(url) };
@@ -113,4 +119,23 @@ export async function fetchImageBlob(
     clearTimeout(timer);
     signal?.removeEventListener("abort", cancel);
   }
+}
+
+// Fetch and decode. The decode cannot be interrupted, so when the signal fires meanwhile
+// (cancelled, replaced by another load, form gone) the bitmap is closed and null is returned.
+export async function loadFromUrl(
+  input: string,
+  signal: AbortSignal,
+  options: FetchOptions & LoadOptions = {},
+): Promise<LoadedImage | null> {
+  const { blob, name } = await fetchImageBlob(parseImageUrl(input), {
+    ...options,
+    signal,
+  });
+  const image = await loadImage(blob, name, options);
+  if (signal.aborted) {
+    image.bitmap.close();
+    return null;
+  }
+  return image;
 }

@@ -3,6 +3,7 @@ import { ImageLoadError, loadImage } from "./load-image";
 import {
   fetchImageBlob,
   fileNameFromUrl,
+  loadFromUrl,
   parseImageUrl,
   UrlLoadError,
 } from "./load-url";
@@ -61,6 +62,26 @@ describe("parseImageUrl", () => {
         input,
       ).toBe("scheme");
     }
+  });
+
+  it("accepts an upper-case scheme and the backslash form, normalised to https", () => {
+    expect(parseImageUrl("HTTPS://Img.Example/a.png").href).toBe(
+      "https://img.example/a.png",
+    );
+    expect(parseImageUrl("https:\\\\img.example\\a.png").href).toBe(
+      "https://img.example/a.png",
+    );
+  });
+
+  it("accepts an international domain name, as punycode", () => {
+    expect(parseImageUrl("https://bücher.example/a.png").hostname).toBe(
+      "xn--bcher-kva.example",
+    );
+  });
+
+  it("accepts an IPv6 literal, still only over https", () => {
+    expect(parseImageUrl("https://[::1]/a.png").hostname).toBe("[::1]");
+    expect(codeOf(() => parseImageUrl("http://[::1]/a.png"))).toBe("scheme");
   });
 
   it("rejects an address that carries a user name or password", () => {
@@ -215,6 +236,46 @@ describe("fetchImageBlob", () => {
     }
   });
 
+  it("refuses a redirect that ends off https, and accepts one that stays on it", async () => {
+    const redirected = (target: string) => {
+      const response = new Response(new Uint8Array(1));
+      Object.defineProperty(response, "url", { value: target });
+      return vi.fn(async () => response) as unknown as typeof fetch;
+    };
+    expect(
+      await rejection(
+        fetchImageBlob(url, {
+          fetch: redirected("http://elsewhere.example/a.png"),
+        }),
+      ),
+    ).toMatchObject({ code: "scheme" });
+    const { blob } = await fetchImageBlob(url, {
+      fetch: redirected("https://cdn.example/a.png"),
+    });
+    expect(blob.size).toBe(1);
+  });
+
+  it("is cancelled by the caller while the body is streaming", async () => {
+    const user = new AbortController();
+    const streaming = vi.fn(async (_url: unknown, init?: RequestInit) => {
+      const body = new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(new Uint8Array(2));
+          init?.signal?.addEventListener("abort", () =>
+            controller.error(new DOMException("aborted", "AbortError")),
+          );
+        },
+      });
+      return new Response(body);
+    }) as unknown as typeof fetch;
+    const result = rejection(
+      fetchImageBlob(url, { fetch: streaming, signal: user.signal }),
+    );
+    await Promise.resolve();
+    user.abort();
+    expect(await result).toMatchObject({ code: "cancelled" });
+  });
+
   it("is cancelled by the caller's signal, and says so", async () => {
     const user = new AbortController();
     const hanging = vi.fn(
@@ -261,5 +322,72 @@ describe("a response that is not an image", () => {
     await expect(
       loadImage(blob, name, { decode, max: 4096 }),
     ).rejects.toBeInstanceOf(ImageLoadError);
+  });
+});
+
+describe("loadFromUrl", () => {
+  const png = () =>
+    respond(new Uint8Array([1]), { headers: { "content-type": "image/png" } });
+  const bitmapWith = () => {
+    const close = vi.fn();
+    return {
+      close,
+      bitmap: { width: 4, height: 4, close } as unknown as ImageBitmap,
+    };
+  };
+
+  it("returns the decoded image under the name from the path", async () => {
+    const { bitmap } = bitmapWith();
+    const image = await loadFromUrl(
+      "https://img.example/a/cat.png",
+      new AbortController().signal,
+      { fetch: png(), decode: async () => bitmap, max: 4096 },
+    );
+    expect(image).toMatchObject({ bitmap, name: "cat.png" });
+  });
+
+  it("drops the result and closes the bitmap when the load was replaced during the decode", async () => {
+    const replaced = new AbortController();
+    const { bitmap, close } = bitmapWith();
+    const image = await loadFromUrl(
+      "https://img.example/cat.png",
+      replaced.signal,
+      {
+        fetch: png(),
+        decode: async () => {
+          replaced.abort();
+          return bitmap;
+        },
+        max: 4096,
+      },
+    );
+    expect(image).toBeNull();
+    expect(close).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the bitmap open when nothing replaced the load", async () => {
+    const { bitmap, close } = bitmapWith();
+    await loadFromUrl(
+      "https://img.example/cat.png",
+      new AbortController().signal,
+      {
+        fetch: png(),
+        decode: async () => bitmap,
+        max: 4096,
+      },
+    );
+    expect(close).not.toHaveBeenCalled();
+  });
+
+  it("does not decode a refused address", async () => {
+    const decode = vi.fn();
+    const error = await rejection(
+      loadFromUrl("http://img.example/cat.png", new AbortController().signal, {
+        fetch: png(),
+        decode,
+      }),
+    );
+    expect(error).toMatchObject({ code: "scheme" });
+    expect(decode).not.toHaveBeenCalled();
   });
 });

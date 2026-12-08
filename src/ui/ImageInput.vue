@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { defineAsyncComponent, onBeforeUnmount, onMounted, ref } from "vue";
+import {
+  defineAsyncComponent,
+  defineComponent,
+  h,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+} from "vue";
 import { useTranslation } from "../i18n";
 import {
   firstFile,
@@ -14,7 +21,14 @@ const emit = defineEmits<{ load: [image: LoadedImage]; dragging: [value: boolean
 const { t } = useTranslation();
 
 // The address field loads on demand so its code stays out of the first-load bundle.
-const UrlForm = defineAsyncComponent(() => import("./UrlForm.vue"));
+const UrlFormUnavailable = defineComponent({
+  setup: () => () => h("p", { class: "error", role: "alert" }, t("input.url.unavailable")),
+});
+const UrlForm = defineAsyncComponent({
+  loader: () => import("./UrlForm.vue"),
+  errorComponent: UrlFormUnavailable,
+});
+const urlForm = ref<{ supersede: () => void } | null>(null);
 
 const picker = ref<HTMLInputElement | null>(null);
 const failed = ref(false);
@@ -43,6 +57,7 @@ function clearNotices() {
 }
 
 async function loadFile(file: File) {
+  urlForm.value?.supersede();
   clearNotices();
   try {
     show(await loadImage(file, file.name));
@@ -129,7 +144,7 @@ onBeforeUnmount(() => {
       hidden
       @change="onChange"
     />
-    <UrlForm @start="clearNotices" @load="show" />
+    <UrlForm ref="urlForm" @start="clearNotices" @load="show" />
     <p v-if="failed" class="error" role="alert">{{ t("input.error") }}</p>
     <p v-if="warning" class="warning" role="status">
       {{

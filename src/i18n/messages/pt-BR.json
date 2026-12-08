@@ -27,7 +27,7 @@
       "load": "Carregar",
       "cancel": "Cancelar",
       "loading": "Carregando a imagem…",
-      "note": "O seu navegador pede a imagem direto ao servidor dela. Não há proxy: nada passa pelo shotmask, e esse servidor vê o endereço, como em qualquer link que você abre. Só funciona se esse servidor permitir.",
+      "note": "O seu navegador pede a imagem direto ao servidor dela e segue um redirecionamento desse servidor, se houver. Não há proxy: nada passa pelo shotmask. Esse servidor vê o endereço, a origem deste site e o seu endereço IP, como em qualquer link que você abre. Só funciona se esse servidor permitir.",
       "errors": {
         "invalid": "Esse endereço não é válido. Cole o link completo, começando com https://.",
         "scheme": "Só endereços https:// podem ser carregados.",
@@ -36,7 +36,8 @@
         "timeout": "O servidor demorou demais para responder. Tente de novo, ou salve a imagem e carregue com o seletor de arquivo, arrastar e soltar ou colar.",
         "network": "O navegador não conseguiu buscar esta imagem. O endereço pode estar errado, você pode estar sem conexão, ou o servidor pode não permitir que outros sites a carreguem (CORS). Salve a imagem no seu dispositivo e carregue com o seletor de arquivo, arrastar e soltar ou colar.",
         "notImage": "Esse endereço não devolveu uma imagem que o seu navegador consegue abrir. Tente um arquivo PNG, JPEG, WebP, GIF, AVIF ou BMP."
-      }
+      },
+      "unavailable": "O campo de endereço não carregou. Recarregue a página, ou use o seletor de arquivo, arrastar e soltar ou colar."
     }
   },
   "editor": {

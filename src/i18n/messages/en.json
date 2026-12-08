@@ -27,7 +27,7 @@
       "load": "Load",
       "cancel": "Cancel",
       "loading": "Loading the image…",
-      "note": "Your browser asks the image's own server for it, directly. There is no proxy: nothing goes through shotmask, and that server sees the address, like any link you open. It only works if that server allows it.",
+      "note": "Your browser asks the image's own server for it, directly, and follows a redirect from that server if there is one. There is no proxy: nothing goes through shotmask. That server sees the address, this site's origin and your IP address, like any link you open. It only works if that server allows it.",
       "errors": {
         "invalid": "That is not a valid address. Paste a full link that starts with https://.",
         "scheme": "Only https:// addresses can be loaded.",
@@ -36,7 +36,8 @@
         "timeout": "The server took too long to answer. Try again, or save the image and load it with the file picker, drag and drop or paste.",
         "network": "The browser could not fetch this image. The address may be wrong, you may be offline, or the server may not allow other websites to load it (CORS). Save the image to your device and load it with the file picker, drag and drop or paste instead.",
         "notImage": "That address did not return an image your browser can open. Try a PNG, JPEG, WebP, GIF, AVIF or BMP file."
-      }
+      },
+      "unavailable": "The address field could not load. Reload the page, or use the file picker, drag and drop or paste."
     }
   },
   "editor": {

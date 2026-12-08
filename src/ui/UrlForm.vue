@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref, useId } from "vue";
+import { nextTick, onBeforeUnmount, ref, useId } from "vue";
 import { useTranslation } from "../i18n";
-import { ImageLoadError, type LoadedImage, loadImage } from "../input/load-image";
+import { ImageLoadError, type LoadedImage } from "../input/load-image";
 import {
-  fetchImageBlob,
-  parseImageUrl,
+  loadFromUrl,
   URL_MAX_MB,
   type UrlErrorCode,
   UrlLoadError,
@@ -20,6 +19,8 @@ const error = ref<{
   key: Exclude<UrlErrorCode, "cancelled"> | "notImage";
   status?: number;
 } | null>(null);
+const field = ref<HTMLInputElement | null>(null);
+const cancelButton = ref<HTMLButtonElement | null>(null);
 let request: AbortController | null = null;
 
 async function submit() {
@@ -30,29 +31,44 @@ async function submit() {
   request = current;
   loading.value = true;
   try {
-    const { blob, name } = await fetchImageBlob(parseImageUrl(address.value), {
-      signal: current.signal,
-    });
-    const image = await loadImage(blob, name);
+    const image = await loadFromUrl(address.value, current.signal);
+    if (!image) return;
     address.value = "";
     emit("load", image);
   } catch (cause) {
+    if (current.signal.aborted) return;
     if (cause instanceof ImageLoadError) {
       error.value = { key: "notImage" };
     } else if (cause instanceof UrlLoadError) {
-      if (cause.code !== "cancelled") {
-        error.value = { key: cause.code, status: cause.status };
-      }
+      const code = cause.code;
+      if (code !== "cancelled") error.value = { key: code, status: cause.status };
     } else {
       throw cause;
     }
   } finally {
-    loading.value = false;
-    request = null;
+    if (request === current) stop();
   }
 }
 
-onBeforeUnmount(() => request?.abort());
+// Aborts the pending load and frees the form at once; a decode already running finishes
+// on its own and loadFromUrl drops its result.
+function stop() {
+  request?.abort();
+  request = null;
+  // The Cancel button is about to leave; keep the keyboard user's place.
+  const refocus = document.activeElement === cancelButton.value;
+  loading.value = false;
+  if (refocus) void nextTick().then(() => field.value?.focus());
+}
+
+// A file, drop or paste load took over: stop a pending address load and clear its message.
+function supersede() {
+  stop();
+  error.value = null;
+}
+
+defineExpose({ supersede });
+onBeforeUnmount(stop);
 </script>
 
 <template>
@@ -61,6 +77,7 @@ onBeforeUnmount(() => request?.abort());
     <div class="row">
       <input
         :id="id"
+        ref="field"
         v-model="address"
         type="url"
         inputmode="url"
@@ -72,7 +89,12 @@ onBeforeUnmount(() => request?.abort());
       <button type="submit" :disabled="loading || !address.trim()">
         {{ t("input.url.load") }}
       </button>
-      <button v-if="loading" type="button" @click="request?.abort()">
+      <button
+        v-if="loading"
+        ref="cancelButton"
+        type="button"
+        @click="stop"
+      >
         {{ t("input.url.cancel") }}
       </button>
     </div>
