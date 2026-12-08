@@ -26,7 +26,7 @@ export default defineConfig({
       output: {
         // Chunks that load on demand get their own folder, so the size budgets can tell them
         // from the first-load files without guessing at file names: the editor, the detection
-        // code, the term matching, the non-default locales and the OCR code.
+        // code, the term matching, the URL fetch, the non-default locales and the OCR code.
         chunkFileNames: (chunk) => {
           // The regex engine is large, so it loads only for users who type a term.
           if (
@@ -53,6 +53,9 @@ export default defineConfig({
             )
           ) {
             return "assets/editor/[name]-[hash].js";
+          }
+          if (entry.endsWith("/src/ui/UrlForm.vue")) {
+            return "assets/url/[name]-[hash].js";
           }
           if (entry.endsWith("/src/detect/find.ts")) {
             return "assets/detect/[name]-[hash].js";

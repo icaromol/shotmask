@@ -45,7 +45,7 @@
     {
       "name": "Landing first load JS, en",
       "path": "dist/assets/*.js",
-      "limit": "47 kB"
+      "limit": "47.9 kB"
     },
     {
       "name": "Landing first load JS, pt-BR",
@@ -53,7 +53,7 @@
         "dist/assets/*.js",
         "dist/assets/locales/pt-BR-*.js"
       ],
-      "limit": "52.2 kB"
+      "limit": "53.5 kB"
     },
     {
       "name": "Editor first load JS, pt-BR (landing plus editor chunk)",
@@ -62,12 +62,17 @@
         "dist/assets/locales/pt-BR-*.js",
         "dist/assets/editor/*.js"
       ],
-      "limit": "63 kB"
+      "limit": "63.8 kB"
     },
     {
       "name": "Detection code (on demand)",
       "path": "dist/assets/detect/*.js",
       "limit": "3.7 kB"
+    },
+    {
+      "name": "URL address field (on demand)",
+      "path": "dist/assets/url/*.js",
+      "limit": "1.6 kB"
     },
     {
       "name": "Term matching, RE2 (on demand)",
@@ -81,6 +86,7 @@
         "dist/assets/editor/*.js",
         "dist/assets/detect/*.js",
         "dist/assets/terms/*.js",
+        "dist/assets/url/*.js",
         "dist/assets/locales/*.js"
       ],
       "limit": "195 kB"

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from "vue";
+import { defineAsyncComponent, onBeforeUnmount, onMounted, ref } from "vue";
 import { useTranslation } from "../i18n";
 import {
   firstFile,
@@ -13,6 +13,9 @@ defineProps<{ compact?: boolean }>();
 const emit = defineEmits<{ load: [image: LoadedImage]; dragging: [value: boolean] }>();
 const { t } = useTranslation();
 
+// The address field loads on demand so its code stays out of the first-load bundle.
+const UrlForm = defineAsyncComponent(() => import("./UrlForm.vue"));
+
 const picker = ref<HTMLInputElement | null>(null);
 const failed = ref(false);
 const warning = ref<{ width: number; height: number; max: number } | null>(null);
@@ -23,19 +26,26 @@ function openPicker() {
   picker.value?.click();
 }
 
-async function loadFile(file: File) {
+function show(image: LoadedImage) {
+  warning.value = image.tooLarge
+    ? {
+        width: image.bitmap.width,
+        height: image.bitmap.height,
+        max: image.maxTextureSize,
+      }
+    : null;
+  emit("load", image);
+}
+
+function clearNotices() {
   failed.value = false;
   warning.value = null;
+}
+
+async function loadFile(file: File) {
+  clearNotices();
   try {
-    const image = await loadImage(file, file.name);
-    warning.value = image.tooLarge
-      ? {
-          width: image.bitmap.width,
-          height: image.bitmap.height,
-          max: image.maxTextureSize,
-        }
-      : null;
-    emit("load", image);
+    show(await loadImage(file, file.name));
   } catch (cause) {
     if (!(cause instanceof ImageLoadError)) throw cause;
     failed.value = true;
@@ -119,6 +129,7 @@ onBeforeUnmount(() => {
       hidden
       @change="onChange"
     />
+    <UrlForm @start="clearNotices" @load="show" />
     <p v-if="failed" class="error" role="alert">{{ t("input.error") }}</p>
     <p v-if="warning" class="warning" role="status">
       {{
