@@ -12,10 +12,13 @@ import {
   drawRegion,
   dropPng,
   findSecrets,
+  imageHost,
   loadViaPicker,
+  loadViaUrl,
   ocrPng,
   pastePng,
   png,
+  serveImages,
 } from "./support";
 
 interface Seen {
@@ -108,21 +111,33 @@ function record(context: BrowserContext, page: Page) {
 
 type Log = ReturnType<typeof record>;
 
+// `typedUrl` is the one address the user typed: a single GET to it may leave the app, nothing else.
 async function expectNothingLeft(
   log: Log,
   origin: string,
   extra: Buffer[] = [],
+  typedUrl: string | null = null,
 ) {
   const seen = await log.settled();
   expect(seen.length).toBeGreaterThan(0);
   const marks = [...original, ...extra.flatMap((bytes) => fingerprints(bytes))];
+  let typed = 0;
   for (const request of seen) {
     const where = `${request.method} ${request.url}`;
-    expect(request.url.startsWith(`${origin}/`), where).toBe(true);
+    if (typedUrl !== null && request.url === typedUrl) {
+      typed += 1;
+      expect(request.method, where).toBe("GET");
+      for (const name of ["cookie", "referer", "authorization"]) {
+        expect(request.headers, where).not.toHaveProperty(name);
+      }
+    } else {
+      expect(request.url.startsWith(`${origin}/`), where).toBe(true);
+    }
     expect(["GET", "HEAD"], where).toContain(request.method);
     expect(request.body, where).toBeNull();
     expect(findLeak(request, marks), where).toBeNull();
   }
+  if (typedUrl !== null) expect(typed).toBe(1);
   expect(log.sockets).toEqual([]);
 }
 
@@ -163,6 +178,65 @@ for (const [name, load] of Object.entries(paths)) {
 
     expect(context.serviceWorkers()).toEqual([]);
     await expectNothingLeft(log, origin, exported);
+  });
+}
+
+// A name apart from NAME: the typed address legitimately carries it, so the leak check
+// cannot be looking for it there.
+const URL_NAME = "holiday";
+const typedUrl = `${imageHost}/photos/${URL_NAME}.png?v=1`;
+
+async function loadByUrl(page: Page, context: BrowserContext) {
+  await context.addCookies([
+    { name: "session", value: "s3cret", url: imageHost },
+  ]);
+  await serveImages(context);
+  await page.goto("/");
+  await loadViaUrl(page, typedUrl);
+  await expect(page.getByLabel(canvasLabel.en)).toBeVisible();
+}
+
+test("url: the only request that leaves the app is one plain GET to the typed address, through export", async ({
+  page,
+  context,
+}) => {
+  const log = record(context, page);
+  await loadByUrl(page, context);
+  const origin = new URL(page.url()).origin;
+
+  const exported: Buffer[] = [];
+  await exportMarked(page, exported, `${URL_NAME}-redacted.png`);
+  await page.waitForTimeout(1000);
+  await page.goto("about:blank");
+
+  expect(context.serviceWorkers()).toEqual([]);
+  const seen = await log.settled();
+  expect(seen.filter((request) => request.url === typedUrl)).toHaveLength(1);
+  await expectNothingLeft(log, origin, exported, typedUrl);
+});
+
+// Each way a URL load could leak more than the one GET; the check has to name that way.
+const urlControls: Record<string, string> = {
+  "a second request to another host": `fetch("https://beacon.example.test/", { mode: "no-cors" })`,
+  "a second request to the same host": `fetch("${imageHost}/other.png", { mode: "no-cors" })`,
+  "a repeat of the typed address": `fetch("${typedUrl}", { mode: "no-cors" })`,
+  "a POST to the typed address": `fetch("${typedUrl}", { method: "POST", body: "x", mode: "no-cors" })`,
+  "cookies sent to the typed host": `fetch("${typedUrl}", { credentials: "include", mode: "no-cors" })`,
+  "a referrer sent to the typed host": `fetch("${typedUrl}", { referrer: location.href, referrerPolicy: "unsafe-url", mode: "no-cors" })`,
+};
+
+for (const [label, send] of Object.entries(urlControls)) {
+  test(`the URL check catches ${label}`, async ({ page, context }) => {
+    const log = record(context, page);
+    await loadByUrl(page, context);
+    const origin = new URL(page.url()).origin;
+
+    await page.evaluate(`${send}.catch(() => {})`);
+    await page.waitForTimeout(500);
+
+    await expect(
+      expectNothingLeft(log, origin, [], typedUrl),
+    ).rejects.toThrow();
   });
 }
 

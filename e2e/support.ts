@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { expect, type Page } from "@playwright/test";
+import { type BrowserContext, expect, type Page } from "@playwright/test";
 
 export const png = readFileSync(
   fileURLToPath(new URL("./fixtures/sample.png", import.meta.url)),
@@ -129,4 +129,33 @@ export async function drawRegion(page: Page, label = canvasLabel.en) {
   await page.mouse.down();
   await page.mouse.move(box.x + 60, box.y + 40, { steps: 5 });
   await page.mouse.up();
+}
+
+export const imageHost = "https://images.example.test";
+
+export const urlLabel = {
+  en: "Image address (URL)",
+  "pt-BR": "Endereço da imagem (URL)",
+};
+
+// Answers every https request from the fixture, so no test touches the real network.
+// Playwright adds a permissive Access-Control-Allow-Origin when a fulfilled response has none,
+// so a server that does not allow this site answers with another site's origin instead.
+export async function serveImages(
+  context: BrowserContext,
+  { cors = true, body = png, type = "image/png" } = {},
+) {
+  await context.route(/^https:\/\//, (route) => {
+    const headers: Record<string, string> = { "content-type": type };
+    headers["access-control-allow-origin"] = cors
+      ? "*"
+      : "https://allowed.example";
+    return route.fulfill({ status: 200, headers, body });
+  });
+}
+
+export async function loadViaUrl(page: Page, address: string, locale = "en") {
+  const field = page.getByLabel(urlLabel[locale as keyof typeof urlLabel]);
+  await field.fill(address);
+  await field.press("Enter");
 }
