@@ -314,7 +314,7 @@ function deleteSelected() {
   lastNudge = null;
 }
 
-const NON_TEXT_INPUTS = new Set(["radio", "checkbox", "color"]);
+const NON_TEXT_INPUTS = new Set(["radio", "checkbox", "color", "range"]);
 
 function isEditable(target: EventTarget | null, narrow = false): boolean {
   if (!(target instanceof HTMLElement)) return false;

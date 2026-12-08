@@ -106,7 +106,7 @@ export function blurCover(strength: number): BlurCover {
   return { type: "blur", strength };
 }
 
-// Pixelate and blur leave the original image recoverable, so the UI warns about them.
+// Pixelate and blur keep information that can often be partly recovered, so the UI warns about them.
 export function isEffect(cover: Cover): cover is PixelateCover | BlurCover {
   return cover.type === "pixelate" || cover.type === "blur";
 }
