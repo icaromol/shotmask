@@ -1,0 +1,91 @@
+{
+  "id": "log-pt-1",
+  "scene": "log",
+  "language": "pt",
+  "theme": "light",
+  "fonts": "Liberation Mono / Liberation Sans",
+  "fontSize": 16,
+  "degradation": {
+    "scale": 1
+  },
+  "image": "log-pt-1.png",
+  "width": 961,
+  "height": 160,
+  "secrets": [
+    {
+      "category": "email",
+      "text": [
+        "jane.f",
+        "icticia67@example.net"
+      ],
+      "boxes": [
+        {
+          "x": 465.7,
+          "y": 23,
+          "width": 259.3,
+          "height": 18
+        }
+      ]
+    },
+    {
+      "category": "ip",
+      "text": [
+        "203.0.",
+        "113.77"
+      ],
+      "boxes": [
+        {
+          "x": 763.3,
+          "y": 23,
+          "width": 115.2,
+          "height": 18
+        }
+      ]
+    },
+    {
+      "category": "email",
+      "text": [
+        "joao.d",
+        "emo44@example.org"
+      ],
+      "boxes": [
+        {
+          "x": 465.7,
+          "y": 71,
+          "width": 220.8,
+          "height": 18
+        }
+      ]
+    },
+    {
+      "category": "ip",
+      "text": [
+        "2001:d",
+        "b8:2f13::bbc"
+      ],
+      "boxes": [
+        {
+          "x": 763.3,
+          "y": 71,
+          "width": 172.8,
+          "height": 18
+        }
+      ]
+    },
+    {
+      "category": "ip",
+      "text": [
+        "192.0.",
+        "2.237"
+      ],
+      "boxes": [
+        {
+          "x": 657.7,
+          "y": 119,
+          "width": 105.6,
+          "height": 18
+        }
+      ]
+    }
+  ]
+}

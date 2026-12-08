@@ -8,5 +8,11 @@
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true
   },
-  "include": ["*.config.ts", "e2e/**/*.ts", "docker/**/*.ts"]
+  "include": [
+    "*.config.ts",
+    "e2e/**/*.ts",
+    "docker/**/*.ts",
+    "corpus/**/*.ts",
+    "src/ocr/virtual.d.ts"
+  ]
 }

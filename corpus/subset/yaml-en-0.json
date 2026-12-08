@@ -1,0 +1,122 @@
+{
+  "id": "yaml-en-0",
+  "scene": "yaml",
+  "language": "en",
+  "theme": "dark",
+  "fonts": "Liberation Mono / Liberation Serif",
+  "fontSize": 24,
+  "degradation": {
+    "jpeg": 75,
+    "scale": 0.9
+  },
+  "image": "yaml-en-0.jpg",
+  "width": 847,
+  "height": 392,
+  "secrets": [
+    {
+      "category": "password",
+      "text": [
+        "P@ssw0",
+        "rd2024"
+      ],
+      "boxes": [
+        {
+          "x": 177.2,
+          "y": 118.8,
+          "width": 155.6,
+          "height": 24.3
+        }
+      ]
+    },
+    {
+      "category": "api-key",
+      "text": [
+        "sk-ant",
+        "-ueLIAOu18qyaEblYElTn_xnB0cUF2c1uGN3JT11s"
+      ],
+      "boxes": [
+        {
+          "x": 216.1,
+          "y": 151.2,
+          "width": 609.3,
+          "height": 24.3
+        }
+      ]
+    },
+    {
+      "category": "api-key",
+      "text": [
+        "AIza1h",
+        "XUvXDV1-iW254M4MCri-s8da9kkuA_q3x"
+      ],
+      "boxes": [
+        {
+          "x": 242,
+          "y": 183.6,
+          "width": 505.6,
+          "height": 24.3
+        }
+      ]
+    },
+    {
+      "category": "high-entropy",
+      "text": [
+        "CwrWTF",
+        "jcheZliUrfgytkO61/gqzSxJvcs6YLo8a1"
+      ],
+      "boxes": [
+        {
+          "x": 229,
+          "y": 216,
+          "width": 518.5,
+          "height": 24.3
+        }
+      ]
+    },
+    {
+      "category": "email",
+      "text": [
+        "lucia.",
+        "ficticia36@example.net"
+      ],
+      "boxes": [
+        {
+          "x": 216.1,
+          "y": 248.4,
+          "width": 363,
+          "height": 24.3
+        }
+      ]
+    },
+    {
+      "category": "ip",
+      "text": [
+        "198.51",
+        ".100.38"
+      ],
+      "boxes": [
+        {
+          "x": 73.5,
+          "y": 313.2,
+          "width": 168.5,
+          "height": 24.3
+        }
+      ]
+    },
+    {
+      "category": "ip",
+      "text": [
+        "203.0.",
+        "113.50"
+      ],
+      "boxes": [
+        {
+          "x": 73.5,
+          "y": 345.6,
+          "width": 155.6,
+          "height": 24.3
+        }
+      ]
+    }
+  ]
+}

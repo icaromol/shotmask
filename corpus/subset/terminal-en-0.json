@@ -1,0 +1,91 @@
+{
+  "id": "terminal-en-0",
+  "scene": "terminal",
+  "language": "en",
+  "theme": "light",
+  "fonts": "Liberation Mono / Liberation Sans",
+  "fontSize": 16,
+  "degradation": {
+    "scale": 1
+  },
+  "image": "terminal-en-0.png",
+  "width": 1767,
+  "height": 184,
+  "secrets": [
+    {
+      "category": "api-key",
+      "text": [
+        "AKIAZ2",
+        "W4ANJDYWUF3QRB"
+      ],
+      "boxes": [
+        {
+          "x": 283.3,
+          "y": 23,
+          "width": 192,
+          "height": 18
+        }
+      ]
+    },
+    {
+      "category": "api-key",
+      "text": [
+        "ghp_OU",
+        "jyQWySKJLy0sc7Z6tIVfXNBBqrxrEy3IDi"
+      ],
+      "boxes": [
+        {
+          "x": 235.3,
+          "y": 47,
+          "width": 384.1,
+          "height": 18
+        }
+      ]
+    },
+    {
+      "category": "jwt",
+      "text": [
+        "eyJhbG",
+        "ciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmYWtlLXVzZXItODY5IiwiaWF0IjoxNzAwMDU4NDQ2fQ.QgLxpmM0eDZo0rbbZ2IB"
+      ],
+      "boxes": [
+        {
+          "x": 369.7,
+          "y": 71,
+          "width": 1075.4,
+          "height": 18
+        }
+      ]
+    },
+    {
+      "category": "ip",
+      "text": [
+        "198.51",
+        ".100.169"
+      ],
+      "boxes": [
+        {
+          "x": 292.8,
+          "y": 95,
+          "width": 134.4,
+          "height": 18
+        }
+      ]
+    },
+    {
+      "category": "connection-string",
+      "text": [
+        "postgr",
+        "es://admin:TR13jF4UYIGS@db0.example.com:5432/main"
+      ],
+      "boxes": [
+        {
+          "x": 91.2,
+          "y": 119,
+          "width": 528.1,
+          "height": 18
+        }
+      ]
+    }
+  ]
+}

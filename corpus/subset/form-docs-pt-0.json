@@ -1,0 +1,62 @@
+{
+  "id": "form-docs-pt-0",
+  "scene": "form-docs",
+  "language": "pt",
+  "theme": "dark",
+  "fonts": "DejaVu Sans Mono / DejaVu Sans",
+  "fontSize": 16,
+  "degradation": {
+    "jpeg": 70,
+    "scale": 1
+  },
+  "image": "form-docs-pt-0.jpg",
+  "width": 640,
+  "height": 393,
+  "secrets": [
+    {
+      "category": "cpf-cnpj",
+      "text": [
+        "005.22",
+        "2.658-12"
+      ],
+      "boxes": [
+        {
+          "x": 36.2,
+          "y": 99.5,
+          "width": 127.9,
+          "height": 19
+        }
+      ]
+    },
+    {
+      "category": "cpf-cnpj",
+      "text": [
+        "46.324",
+        ".392/0001-45"
+      ],
+      "boxes": [
+        {
+          "x": 36.2,
+          "y": 175.8,
+          "width": 163.9,
+          "height": 19
+        }
+      ]
+    },
+    {
+      "category": "iban",
+      "text": [
+        "ES16 0",
+        "453 3052 5794 5469 1628"
+      ],
+      "boxes": [
+        {
+          "x": 36.2,
+          "y": 252.1,
+          "width": 269.7,
+          "height": 19
+        }
+      ]
+    }
+  ]
+}

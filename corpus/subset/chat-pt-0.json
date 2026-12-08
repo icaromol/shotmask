@@ -1,0 +1,77 @@
+{
+  "id": "chat-pt-0",
+  "scene": "chat",
+  "language": "pt",
+  "theme": "light",
+  "fonts": "DejaVu Sans Mono / DejaVu Sans",
+  "fontSize": 14,
+  "degradation": {
+    "jpeg": 85,
+    "scale": 1.25
+  },
+  "image": "chat-pt-0.jpg",
+  "width": 800,
+  "height": 570,
+  "secrets": [
+    {
+      "category": "api-key",
+      "text": [
+        "glpat-",
+        "hNxNSorfeZCGLr6O4L0d"
+      ],
+      "boxes": [
+        {
+          "x": 45.2,
+          "y": 150.2,
+          "width": 267.3,
+          "height": 20
+        }
+      ]
+    },
+    {
+      "category": "password",
+      "text": [
+        "Vermel",
+        "ho#77"
+      ],
+      "boxes": [
+        {
+          "x": 109.5,
+          "y": 323.2,
+          "width": 119.7,
+          "height": 20
+        }
+      ]
+    },
+    {
+      "category": "cpf-cnpj",
+      "text": [
+        "510.15",
+        "8.071-60"
+      ],
+      "boxes": [
+        {
+          "x": 88.2,
+          "y": 409.7,
+          "width": 139.9,
+          "height": 20
+        }
+      ]
+    },
+    {
+      "category": "phone",
+      "text": [
+        "+55 (1",
+        "1) 91234-5656"
+      ],
+      "boxes": [
+        {
+          "x": 143.1,
+          "y": 496.2,
+          "width": 190.5,
+          "height": 20
+        }
+      ]
+    }
+  ]
+}

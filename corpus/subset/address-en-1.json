@@ -1,0 +1,46 @@
+{
+  "id": "address-en-1",
+  "scene": "address",
+  "language": "en",
+  "theme": "dark",
+  "fonts": "Liberation Mono / Liberation Sans",
+  "fontSize": 13,
+  "degradation": {
+    "scale": 1
+  },
+  "image": "address-en-1.png",
+  "width": 797,
+  "height": 185,
+  "secrets": [
+    {
+      "category": "high-entropy",
+      "text": [
+        "931620",
+        "4ac08fc1822f67c491d805f6f770ed2296"
+      ],
+      "boxes": [
+        {
+          "x": 257.5,
+          "y": 28.2,
+          "width": 272.5,
+          "height": 15
+        }
+      ]
+    },
+    {
+      "category": "email",
+      "text": [
+        "joao.e",
+        "xemplo32@example.com"
+      ],
+      "boxes": [
+        {
+          "x": 577.3,
+          "y": 28.2,
+          "width": 182.3,
+          "height": 15
+        }
+      ]
+    }
+  ]
+}
