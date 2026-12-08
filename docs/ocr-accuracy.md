@@ -7,6 +7,7 @@
 - Model: tessdata_fast, the files the app ships (2.0 MB English + 1.0 MB Portuguese, gzip), Tesseract.js 7.0.0 core, LSTM only.
 - The real worker runs in Chromium through the OCR harness page, then the real detection rules and box mapping (`foundInText`) turn the text into proposals, all categories switched on.
 - Languages: the one of the screenshot (what a user picks), and also both together.
+- The corpus is drawn by Chromium with system fonts (Liberation, DejaVu), so the full-corpus numbers vary a little from machine to machine. The committed subset is fixed images.
 - Times leave out the first load of the worker and the model, and come from one machine (WSL2, 12 GB), so they show relative cost only.
 
 ## Corpus
@@ -38,7 +39,7 @@
 - **Fully covered**: proposals hide at least 90% of the secret's pixels.
 - **Mean coverage**: average share of the secret's pixels under a proposal.
 - **Right category**: a proposal over the secret has the secret's category.
-- **Precision**: share of proposals whose box lies on a secret (at least half of the smaller box overlaps it). Text that is not a secret but is proposed, such as commit hashes, counts against it.
+- **Precision**: share of proposals whose box lies on a secret (at least half of the smaller box overlaps it). Any secret counts, not only one of the proposal's own category. Text that is not a secret but is proposed, such as commit hashes, counts against it. `n/a` means nothing was proposed.
 
 ## Results, tessdata_fast, language matched to the screenshot
 
@@ -108,7 +109,7 @@
 
 | Mean | Median | p95 | Max | Mean per megapixel |
 | --- | --- | --- | --- | --- |
-| 194 ms | 177 ms | 393 ms | 466 ms | 882 ms |
+| 201 ms | 186 ms | 397 ms | 527 ms | 907 ms |
 
 ### Models compared
 
@@ -116,8 +117,8 @@ Same corpus, same rules, language matched to the screenshot. Download is the gzi
 
 | Model | Download | OCR exact | Detected | Fully covered | Precision | Mean time |
 | --- | --- | --- | --- | --- | --- | --- |
-| tessdata_fast | 3.0 MB | 50% | 66% | 41% | 98% | 194 ms |
-| tessdata | 17.5 MB | 45% | 72% | 46% | 100% | 327 ms |
+| tessdata_fast | 3.0 MB | 50% | 66% | 41% | 98% | 201 ms |
+| tessdata | 17.5 MB | 45% | 72% | 46% | 100% | 339 ms |
 
 Detected, per category:
 
@@ -255,7 +256,7 @@ Written by hand from the tables above; rerunning `pnpm measure:ocr` rewrites onl
 - The corpus is synthetic and clean compared with real screenshots (known fonts, flat backgrounds, mild degradation). Treat the numbers as a floor for regressions and a way to compare models, not as the accuracy a user will see.
 - Strong with tessdata_fast: card, phone, CPF/CNPJ, private-key blocks and IPs (91% or more detected). Short, structured text with digits does well.
 - Weak with tessdata_fast: JWT (0%) and connection strings (0%), because the OCR breaks long tokens and URLs with spaces and swaps `0/O` and `l/1/I`, so the rules no longer match. API keys (61%), high-entropy strings (67%) and e-mail (48%) are also weak.
-- E-mail depends on the language. With the Portuguese model alone, no e-mail on a Portuguese screenshot was detected; English and Portuguese together detect 78%. A user who picks Portuguese only is exposed to this.
+- E-mail depends on the language. With the Portuguese model alone, almost no e-mail on a Portuguese screenshot is detected (1 of 29); with English and Portuguese together it is 25 of 29. On English screenshots the English model alone gets 28 of 31. A user who picks Portuguese only is exposed to this.
 - Precision is high (98%). The false proposals are commit hashes in `git log` screenshots flagged as high-entropy strings.
 - "Fully covered" is low even when a secret is detected, because the proposal boxes are word-level and the ground-truth boxes are tight around the secret. Use "Detected" and "Mean coverage" for recall.
 - Detection is not a guarantee. Every box still needs review.
@@ -267,9 +268,15 @@ Written by hand from the tables above; rerunning `pnpm measure:ocr` rewrites onl
 | Download (English + Portuguese, gzip) | 3.0 MB | 17.5 MB |
 | Detected, language matched | 66% | 72% |
 | Detected, English + Portuguese | 72% | 84% |
+| Detected on English screenshots, matched / both | 73% / 69% | 85% / 86% |
+| Detected on Portuguese screenshots, matched / both | 59% / 76% | 59% / 83% |
+| E-mail on English screenshots, matched / both | 90% / 71% | 90% / 90% |
+| E-mail on Portuguese screenshots, matched / both | 3% / 86% | 0% / 97% |
 | Precision | 98% | 100% |
-| Mean time per image, matched / both | 194 ms / 317 ms | 327 ms / 545 ms |
+| Mean time per image, matched / both | 201 ms / 331 ms | 339 ms / 606 ms |
 
 Per category (matched, then both): JWT 0% to 62% and 0% to 62%; connection string 0% to 33% and 17% to 58%; e-mail 48% to 47% and 78% to 93%; API key 61% to 71% and 63% to 77%.
 
-The larger model is about 6 times the download for 6 to 12 points of recall, and it is the only one that reads JWTs and part of the connection strings at all. It is worth shipping once the download can be justified (it loads on demand, only when detection is used), and the cheapest gain available today is running English and Portuguese together, which adds 6 points on tessdata_fast and 12 on tessdata. Neither model reaches 90% on API keys, high-entropy strings or connection strings, so those categories need rule or preprocessing work (for example, joining tokens that OCR split) whichever model ships. This item does not change the model.
+Running both languages is a net gain on average, not for every user. On tessdata_fast it lifts Portuguese screenshots from 59% to 76% but lowers English ones from 73% to 69% (English e-mail from 90% to 71%), and it costs about 65% more time. On tessdata it helps Portuguese (59% to 83%) and leaves English about the same (85% to 86%), at about 80% more time.
+
+The larger model is about 6 times the download for 6 to 12 points of recall, and it is the only one that reads JWTs and part of the connection strings at all. It is worth shipping once the download can be justified (it loads on demand, only when detection is used). Neither model reaches 90% on API keys, high-entropy strings or connection strings, so those categories need rule or preprocessing work (for example, joining tokens that OCR split) whichever model ships. This item does not change the model.
