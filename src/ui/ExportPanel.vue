@@ -6,7 +6,7 @@ import {
   exportImage,
 } from "../export/export";
 import { useTranslation } from "../i18n";
-import type { Operation } from "./operations";
+import { isEffect, type Operation } from "./operations";
 
 const props = defineProps<{
   bitmap: ImageBitmap;
@@ -30,6 +30,9 @@ const formatLabels: Record<ExportFormat, "export.formats.png" | "export.formats.
   webp: "export.formats.webp",
 };
 
+const hasEffect = computed(() =>
+  props.operations.some((operation) => isEffect(operation.cover)),
+);
 const needsConfirmation = computed(() => props.operations.length > 0);
 const canExport = computed(
   () =>
@@ -90,6 +93,9 @@ async function runExport() {
         {{ exporting ? t("export.working") : t("export.button") }}
       </button>
     </div>
+    <p v-if="hasEffect" class="note" role="note">
+      {{ t("cover.notRedaction") }}
+    </p>
     <p v-if="detecting" class="notice" role="status">
       {{ t("export.detecting") }}
     </p>

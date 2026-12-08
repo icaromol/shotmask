@@ -56,6 +56,10 @@
     "replaceFree": "Free text",
     "replaceText": "Text to write",
     "replaceDropped": "This text is too long or the box too small to read, so the selected box has no text. Shorten the text or enlarge the box.",
+    "pixelate": "Pixelate",
+    "blur": "Blur",
+    "strength": "Strength",
+    "notRedaction": "Pixelating or blurring is not redaction: the text can often be recovered. Use a solid box for secrets.",
     "labelText": "Label text",
     "defaultLabel": "REDACTED",
     "labelDropped": "This label is too long or the box too small to read, so the selected bar has no text. Shorten the label or enlarge the box.",
@@ -65,7 +69,7 @@
     "custom": "Custom",
     "customColor": "Custom colour",
     "applyAll": "Apply cover to all regions",
-    "hint": "Choosing a cover covers the selected region and sets the cover for new regions. The cover is always fully opaque."
+    "hint": "Choosing a cover covers the selected region and sets the cover for new regions. The result is written into the pixels, never kept as a layer."
   },
   "operations": {
     "canvas": "Image to mark regions on",
@@ -182,7 +186,7 @@
     "hero": {
       "title": "Hide secrets in screenshots, on your device",
       "lede": "Load a screenshot, mark the passwords, keys and personal details that must disappear, cover each one with a solid box and export a clean image at its original size.",
-      "status": "In development: finding secrets, credentials and common personal data with OCR works and you review every box. Typing your own words and patterns to hide works too. Loading, marking, solid, label, hatch and replacement text covers and export work today."
+      "status": "In development: finding secrets, credentials and common personal data with OCR works and you review every box. Typing your own words and patterns to hide works too. Loading, marking, solid, label, hatch, replacement text, pixelate and blur covers and export work today."
     },
     "glance": {
       "title": "At a glance",
@@ -245,7 +249,7 @@
       "cover": {
         "title": "Cover",
         "summary": "A solid box, a label bar, a hatch or fake text replaces the original pixels.",
-        "detail": "Each marked region gets an opaque box that overwrites the pixels under it. You can use a solid box, a label bar with your own text, a diagonal hatch or fake text fitted to the box."
+        "detail": "Each marked region gets a cover that is written into the pixels under it. Choose a solid box, a label bar with your own text, a diagonal hatch or fake text fitted to the box. Pixelate and blur are not redaction, so the app warns and a solid box stays the default."
       },
       "export": {
         "title": "Export",
@@ -303,11 +307,11 @@
       },
       "ready": {
         "q": "Is it ready?",
-        "a": "Not fully: finding secrets and common personal data with OCR, marking by hand, solid, label, hatch and replacement text covers and export work today. Typing your own words and patterns to hide works too."
+        "a": "Not fully: finding secrets and common personal data with OCR, marking by hand, solid, label, hatch, replacement text, pixelate and blur covers and export work today. Typing your own words and patterns to hide works too."
       },
       "recover": {
         "q": "Is blur the same as redaction?",
-        "a": "No. Blur and pixelation can sometimes be reversed; a solid box removes the pixels. shotmask only offers opaque covers: the solid box, the label bar, the hatch and the replacement text."
+        "a": "No. Blur and pixelation can sometimes be reversed; a solid box removes the pixels. shotmask offers them but warns every time, and the default is the solid box. The label bar, the hatch and the replacement text also overwrite the pixels."
       },
       "open": {
         "q": "Is it open source?",

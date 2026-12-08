@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   addOperation,
   applyNudge,
+  blurCover,
   canRedo,
   canUndo,
   clampRegion,
@@ -11,11 +12,13 @@ import {
   deleteOperation,
   hatchCover,
   hitTestHandle,
+  isEffect,
   labelCover,
   moveOperation,
   moveRegionBy,
   NUDGE_WINDOW_MS,
   type Nudge,
+  pixelateCover,
   redo,
   regionFromPoints,
   replaceCover,
@@ -300,9 +303,9 @@ describe("covers", () => {
 
   it("changes the cover of one region and leaves the others", () => {
     const state = setCover(twoRegions(), 1, solidCover("#ffffff"));
-    expect(state.operations.map((operation) => operation.cover.color)).toEqual([
-      "#ffffff",
-      "#00ff00",
+    expect(state.operations.map((operation) => operation.cover)).toEqual([
+      solidCover("#ffffff"),
+      solidCover("#00ff00"),
     ]);
     expect(state.operations[0]?.region).toEqual(region);
   });
@@ -325,9 +328,9 @@ describe("covers", () => {
   it("applies one cover to every region as a single undo step", () => {
     const before = twoRegions();
     const after = setAllCovers(before, solidCover("#336699"));
-    expect(after.operations.map((operation) => operation.cover.color)).toEqual([
-      "#336699",
-      "#336699",
+    expect(after.operations.map((operation) => operation.cover)).toEqual([
+      solidCover("#336699"),
+      solidCover("#336699"),
     ]);
     expect(after.past).toHaveLength(before.past.length + 1);
     const undone = undo(after);
@@ -445,6 +448,58 @@ describe("covers", () => {
       expect(setAllCovers(after, replaceCover("#336699", "hunter2"))).not.toBe(
         after,
       );
+    });
+  });
+
+  describe("pixelate and blur covers", () => {
+    it("are never the default and are recognised as effects", () => {
+      expect(isEffect(DEFAULT_COVER)).toBe(false);
+      expect(isEffect(pixelateCover(40))).toBe(true);
+      expect(isEffect(blurCover(40))).toBe(true);
+      expect(isEffect(labelCover("#000000", "A"))).toBe(false);
+      expect(
+        addOperation(createOperationsState(), region).operations[0]?.cover,
+      ).toEqual(DEFAULT_COVER);
+    });
+
+    it("treats a change of strength or type as a change, and the same cover as none", () => {
+      const state = setCover(twoRegions(), 1, pixelateCover(40));
+      expect(state.operations[0]?.cover).toEqual({
+        type: "pixelate",
+        strength: 40,
+      });
+      expect(setCover(state, 1, pixelateCover(40))).toBe(state);
+      expect(setCover(state, 1, pixelateCover(45))).not.toBe(state);
+      expect(setCover(state, 1, blurCover(40))).not.toBe(state);
+      expect(setCover(state, 1, DEFAULT_COVER)).not.toBe(state);
+      expect(undo(state).operations).toEqual(twoRegions().operations);
+    });
+
+    it("applies one effect to every region as a single undo step", () => {
+      const before = setCover(twoRegions(), 1, labelCover("#000000", "A"));
+      const after = setAllCovers(before, blurCover(60));
+      expect(after.operations.map((operation) => operation.cover)).toEqual([
+        blurCover(60),
+        blurCover(60),
+      ]);
+      expect(after.past).toHaveLength(before.past.length + 1);
+      expect(undo(after).operations).toEqual(before.operations);
+      expect(setAllCovers(after, blurCover(60))).toBe(after);
+      expect(setAllCovers(after, blurCover(61))).not.toBe(after);
+    });
+
+    it("merges a drag of the strength into one undo step", () => {
+      const before = setCover(twoRegions(), 1, pixelateCover(40));
+      let state = before;
+      let nudge: Nudge | null = null;
+      for (const [index, strength] of [45, 50, 55].entries()) {
+        const next = setCover(state, 1, pixelateCover(strength));
+        const result = applyNudge(state, next, 1, "strength", nudge, index);
+        state = result.state;
+        nudge = result.nudge;
+      }
+      expect(state.operations[0]?.cover).toEqual(pixelateCover(55));
+      expect(undo(state).operations).toEqual(before.operations);
     });
   });
 });

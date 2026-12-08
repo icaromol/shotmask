@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  blurCover,
   hatchCover,
   labelCover,
   type Operation,
+  pixelateCover,
   replaceCover,
 } from "../ui/operations";
 import {
@@ -634,5 +636,80 @@ describe("coverPixels with replacement text", () => {
       return pixels;
     };
     expect(render().data).toEqual(render().data);
+  });
+});
+
+describe("coverPixels with pixelate and blur", () => {
+  function noise(width: number, height: number): PixelBuffer {
+    const pixels = buffer(width, height, 0);
+    for (let i = 0; i < pixels.data.length; i += 1) {
+      pixels.data[i] = (i * 2654435761) >>> 24;
+    }
+    return pixels;
+  }
+
+  const region = { x: 4, y: 3, width: 16, height: 10 };
+
+  it("pixelates the region by its strength and leaves the rest as it was", () => {
+    const original = noise(30, 20);
+    const pixels = noise(30, 20);
+    coverPixels(pixels, [{ id: 1, region, cover: pixelateCover(50) }]);
+    // 50% of the shorter side (10) is a block of 5, anchored at the region's corner.
+    expect(pixelAt(pixels, 4, 3)).toEqual(pixelAt(pixels, 8, 7));
+    expect(pixelAt(pixels, 4, 3)).not.toEqual(pixelAt(pixels, 9, 3));
+    expect(pixelAt(pixels, 4, 3)).not.toEqual(pixelAt(original, 4, 3));
+    for (let y = 0; y < 20; y += 1) {
+      for (let x = 0; x < 30; x += 1) {
+        const inside = x >= 4 && x < 20 && y >= 3 && y < 13;
+        if (!inside)
+          expect(pixelAt(pixels, x, y)).toEqual(pixelAt(original, x, y));
+      }
+    }
+  });
+
+  it("blurs the region and leaves the rest as it was", () => {
+    const original = noise(30, 20);
+    const pixels = noise(30, 20);
+    coverPixels(pixels, [{ id: 1, region, cover: blurCover(40) }]);
+    expect(pixelAt(pixels, 10, 8)).not.toEqual(pixelAt(original, 10, 8));
+    expect(pixelAt(pixels, 3, 8)).toEqual(pixelAt(original, 3, 8));
+    expect(pixelAt(pixels, 20, 8)).toEqual(pixelAt(original, 20, 8));
+    expect(pixelAt(pixels, 10, 13)).toEqual(pixelAt(original, 10, 13));
+  });
+
+  it("gives the same pixels every time, which is what keeps the preview and the export equal", () => {
+    for (const cover of [pixelateCover(35), blurCover(35)]) {
+      const first = coverPixels(noise(30, 20), [{ id: 1, region, cover }]);
+      const second = coverPixels(noise(30, 20), [{ id: 1, region, cover }]);
+      expect(first.data).toEqual(second.data);
+    }
+  });
+
+  it("clips a region that sticks out of the image", () => {
+    const pixels = noise(10, 10);
+    const original = noise(10, 10);
+    coverPixels(pixels, [
+      {
+        id: 1,
+        region: { x: 6, y: 6, width: 20, height: 20 },
+        cover: blurCover(40),
+      },
+      {
+        id: 2,
+        region: { x: -5, y: -5, width: 8, height: 8 },
+        cover: pixelateCover(40),
+      },
+    ]);
+    expect(pixelAt(pixels, 0, 9)).toEqual(pixelAt(original, 0, 9));
+    expect(pixelAt(pixels, 9, 9)).not.toEqual(pixelAt(original, 9, 9));
+  });
+
+  it("works on what the earlier covers left, in order", () => {
+    const pixels = buffer(30, 20, 40);
+    coverPixels(pixels, [
+      operation(region, "#ff0000"),
+      { id: 2, region, cover: blurCover(40) },
+    ]);
+    expect(pixelAt(pixels, 10, 8)).toEqual([255, 0, 0, 255]);
   });
 });

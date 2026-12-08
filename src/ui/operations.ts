@@ -37,7 +37,24 @@ export interface ReplaceCover {
   text: string;
 }
 
-export type Cover = SolidCover | LabelCover | HatchCover | ReplaceCover;
+// Strength is a percentage of the region's shorter side; see render/effects.ts.
+export interface PixelateCover {
+  type: "pixelate";
+  strength: number;
+}
+
+export interface BlurCover {
+  type: "blur";
+  strength: number;
+}
+
+export type Cover =
+  | SolidCover
+  | LabelCover
+  | HatchCover
+  | ReplaceCover
+  | PixelateCover
+  | BlurCover;
 export type CoverType = Cover["type"];
 
 export interface Operation {
@@ -63,7 +80,7 @@ export const WHITE = "#ffffff";
 export const BULLETS = "••••••••";
 export const FAKE_PASSWORD = "hunter2";
 
-export const DEFAULT_COVER: Cover = { type: "solid", color: BLACK };
+export const DEFAULT_COVER: SolidCover = { type: "solid", color: BLACK };
 
 export function solidCover(color: string): SolidCover {
   return { type: "solid", color };
@@ -79,6 +96,19 @@ export function hatchCover(color: string): HatchCover {
 
 export function replaceCover(color: string, text: string): ReplaceCover {
   return { type: "replace", color, text };
+}
+
+export function pixelateCover(strength: number): PixelateCover {
+  return { type: "pixelate", strength };
+}
+
+export function blurCover(strength: number): BlurCover {
+  return { type: "blur", strength };
+}
+
+// Pixelate and blur leave the original image recoverable, so the UI warns about them.
+export function isEffect(cover: Cover): cover is PixelateCover | BlurCover {
+  return cover.type === "pixelate" || cover.type === "blur";
 }
 
 export function createOperationsState(): OperationsState {
@@ -100,8 +130,13 @@ function sameRegion(a: Region, b: Region): boolean {
 }
 
 function sameCover(a: Cover, b: Cover): boolean {
-  if (a.color !== b.color || a.type !== b.type) return false;
-  return "text" in a && "text" in b ? a.text === b.text : true;
+  if (a.type !== b.type) return false;
+  if ("color" in a && "color" in b && a.color !== b.color) return false;
+  if ("text" in a && "text" in b && a.text !== b.text) return false;
+  if ("strength" in a && "strength" in b && a.strength !== b.strength) {
+    return false;
+  }
+  return true;
 }
 
 export function regionFromPoints(
@@ -310,7 +345,7 @@ export function deleteOperation(
   );
 }
 
-export type NudgeKind = "move" | "resize" | "label" | "replace";
+export type NudgeKind = "move" | "resize" | "label" | "replace" | "strength";
 
 export interface Nudge {
   id: number;

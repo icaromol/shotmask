@@ -4,6 +4,7 @@ import type {
   Region,
   ReplaceCover,
 } from "../ui/operations";
+import { blur, blurRadius, effectSize, pixelate } from "./effects";
 
 export interface PixelBuffer {
   data: Uint8ClampedArray;
@@ -205,8 +206,14 @@ export function coverPixels(
   const { data, width, height } = pixels;
   for (const operation of operations) {
     const { cover } = operation;
-    const [red, green, blue] = parseColor(cover.color);
     const region = clipped(operation.region, width, height);
+    if (cover.type === "pixelate" || cover.type === "blur") {
+      const size = effectSize(cover.strength, region);
+      if (cover.type === "pixelate") pixelate(pixels, region, size);
+      else blur(pixels, region, blurRadius(size));
+      continue;
+    }
+    const [red, green, blue] = parseColor(cover.color);
     const stripe = stripeWidth(width, height);
     const [otherRed, otherGreen, otherBlue] =
       cover.type === "hatch"

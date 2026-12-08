@@ -221,6 +221,62 @@ test("accept all uses the chosen replacement text, as one undo step", async ({
   await expect(regions(page)).toHaveText("Regions: 0");
 });
 
+// The sample text is pure black on pure white; under a pixelate or a blur the password rows
+// hold in-between greys and nothing that is still pure black.
+async function expectSmeared(page: Page) {
+  await page.getByLabel("I reviewed every marked region").check();
+  const started = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download image" }).click();
+  const path = await (await started).path();
+  if (!path) throw new Error("The download has no file path");
+  const pixels = await page.evaluate(async (base64) => {
+    const data = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+    const bitmap = await createImageBitmap(new Blob([data]));
+    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("The 2D canvas is not available");
+    context.drawImage(bitmap, 0, 0);
+    const rows = context.getImageData(0, 92, bitmap.width, 32).data;
+    let black = 0;
+    let grey = 0;
+    for (let i = 0; i < rows.length; i += 4) {
+      const red = rows[i] ?? 0;
+      if (red === 0) black += 1;
+      else if (red > 0 && red < 255) grey += 1;
+    }
+    return { black, grey };
+  }, readFileSync(path).toString("base64"));
+  expect(pixels.grey).toBeGreaterThan(500);
+  expect(pixels.black).toBe(0);
+}
+
+for (const effect of ["Pixelate", "Blur"]) {
+  test(`an accepted box takes the chosen ${effect.toLowerCase()}`, async ({
+    page,
+  }) => {
+    await open(page);
+    await page.getByRole("radio", { name: effect }).check();
+    await findSecrets(page);
+    await accept(page).click();
+    await expect(regions(page)).toHaveText("Regions: 1");
+    await expectSmeared(page);
+  });
+
+  test(`accept all uses the chosen ${effect.toLowerCase()}, as one undo step`, async ({
+    page,
+  }) => {
+    await open(page);
+    await page.getByRole("radio", { name: effect }).check();
+    await findSecrets(page);
+    await page.getByRole("button", { name: "Accept all" }).click();
+    await expect(regions(page)).toHaveText("Regions: 1");
+    await expectSmeared(page);
+
+    await page.getByRole("button", { name: "Undo" }).click();
+    await expect(regions(page)).toHaveText("Regions: 0");
+  });
+}
+
 // Under a hatch in #2563eb no black from the sample text may stay: only blue and white.
 async function expectHatchExport(page: Page) {
   await page.getByLabel("I reviewed every marked region").check();
