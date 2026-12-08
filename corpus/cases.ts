@@ -2,7 +2,7 @@
 // A case is a scene (what is on screen), a language and a visual variant (theme, fonts, size,
 // degradation). Everything is derived from the position in the lists below, so the corpus is
 // identical on every run.
-import type { Category } from "../src/detect/categories.ts";
+
 import {
   apiKey,
   card,
@@ -20,9 +20,9 @@ import {
   privateKey,
   type Rng,
 } from "./fake.ts";
+import type { TruthCategory } from "./score.ts";
 
 export type Lang = "en" | "pt";
-export type TruthCategory = Exclude<Category, "custom">;
 
 export interface Variant {
   theme: "light" | "dark";

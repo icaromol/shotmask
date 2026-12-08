@@ -6,6 +6,8 @@ import { HARNESS, type Mode, runCorpus } from "./run.ts";
 import { failures, type Thresholds, type Truth } from "./score.ts";
 
 const dir = new URL("./generated/", import.meta.url).pathname;
+// Kept apart from the corpus, which the generator wipes, so the models compared survive a rerun.
+const resultsDir = new URL("./results/", import.meta.url).pathname;
 const models = new URL("../src/ocr/models/", import.meta.url).pathname;
 
 // OCR_MODEL_DIR=<dir with eng.traineddata and por.traineddata> OCR_MODEL_LABEL=tessdata
@@ -51,10 +53,11 @@ test("measure the OCR over the generated corpus", async ({ page }) => {
     modelBytes: { eng: served.eng.length, por: served.por.length },
     modes,
   };
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(`${dir}results-${label}.json`, JSON.stringify(results));
+  mkdirSync(resultsDir, { recursive: true });
+  writeFileSync(`${resultsDir}results-${label}.json`, JSON.stringify(results));
   writeReport(
     dir,
+    resultsDir,
     new URL("../docs/ocr-accuracy.md", import.meta.url).pathname,
   );
 

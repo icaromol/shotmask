@@ -130,17 +130,28 @@ function timing(
   ]);
 }
 
-export function writeReport(dir: string, file: string): void {
+export function writeReport(
+  dir: string,
+  resultsDir: string,
+  file: string,
+): void {
   const truths = new Map<string, Truth>(
     readdirSync(dir)
       .filter((name) => name.endsWith(".json") && !name.startsWith("results-"))
       .map((name) => JSON.parse(readFileSync(`${dir}${name}`, "utf8")) as Truth)
       .map((truth) => [truth.id, truth]),
   );
-  const results = readdirSync(dir)
+  const results = readdirSync(resultsDir)
     .filter((name) => name.startsWith("results-"))
-    .map((name) => JSON.parse(readFileSync(`${dir}${name}`, "utf8")) as Results)
-    .sort((a) => (a.label === "tessdata_fast" ? -1 : 1));
+    .map(
+      (name) =>
+        JSON.parse(readFileSync(`${resultsDir}${name}`, "utf8")) as Results,
+    )
+    .sort(
+      (a, b) =>
+        Number(b.label === "tessdata_fast") -
+        Number(a.label === "tessdata_fast"),
+    );
   const main = results.find((r) => r.label === "tessdata_fast") ?? results[0];
   if (!main) throw new Error("No results to report");
   const matched = main.modes.matched.images;
@@ -222,6 +233,7 @@ export function writeReport(dir: string, file: string): void {
     `- Model: ${main.label}, the files the app ships (${mb(main.modelBytes.eng)} English + ${mb(main.modelBytes.por)} Portuguese, gzip), Tesseract.js 7.0.0 core, LSTM only.`,
     "- The real worker runs in Chromium through the OCR harness page, then the real detection rules and box mapping (`foundInText`) turn the text into proposals, all categories switched on.",
     "- Languages: the one of the screenshot (what a user picks), and also both together.",
+    "- The corpus is drawn by Chromium with system fonts (Liberation, DejaVu), so the full-corpus numbers vary a little from machine to machine. The committed subset is fixed images.",
     "- Times leave out the first load of the worker and the model, and come from one machine (WSL2, 12 GB), so they show relative cost only.",
     "",
     "## Corpus",
@@ -237,7 +249,7 @@ export function writeReport(dir: string, file: string): void {
     "- **Fully covered**: proposals hide at least 90% of the secret's pixels.",
     "- **Mean coverage**: average share of the secret's pixels under a proposal.",
     "- **Right category**: a proposal over the secret has the secret's category.",
-    "- **Precision**: share of proposals whose box lies on a secret (at least half of the smaller box overlaps it). Text that is not a secret but is proposed, such as commit hashes, counts against it.",
+    "- **Precision**: share of proposals whose box lies on a secret (at least half of the smaller box overlaps it). Any secret counts, not only one of the proposal's own category. Text that is not a secret but is proposed, such as commit hashes, counts against it. `n/a` means nothing was proposed.",
     "",
     `## Results, ${main.label}, language matched to the screenshot`,
     "",
@@ -282,11 +294,4 @@ export function writeReport(dir: string, file: string): void {
       ? previous.slice(0, from) + generated + previous.slice(to + END.length)
       : `# OCR accuracy\n\n${generated}\n`;
   writeFileSync(file, next);
-}
-
-if (process.argv[1]?.endsWith("report.ts")) {
-  writeReport(
-    new URL("./generated/", import.meta.url).pathname,
-    new URL("../docs/ocr-accuracy.md", import.meta.url).pathname,
-  );
 }

@@ -1,7 +1,10 @@
 // Every value in this file is FAKE. Tokens are random characters with the shape of a real
-// format, never issued by any provider; card numbers are Luhn-valid test numbers; CPF, CNPJ
-// and IBAN only pass their check digits and belong to nobody; e-mail addresses use the
-// reserved example domains; phone numbers and IP addresses follow documentation patterns.
+// format, never issued by any provider; card numbers are the published processor test
+// numbers; CPF, CNPJ and IBAN are random digits with valid check digits, so one may by
+// chance coincide with a real document; e-mail addresses use the reserved example domains;
+// IP addresses use documentation ranges; phone numbers are documentation numbers where a
+// reserved range exists (US 555-01xx, UK Ofcom drama range) and invented Brazilian numbers,
+// which may coincide with real ones because Brazil reserves no fictional range.
 // The values are generated from a seeded generator, so the corpus is identical on every run.
 
 export interface Rng {
@@ -120,39 +123,14 @@ export function privateKey(rng: Rng, lines = 5): string {
   ].join("\n");
 }
 
-const luhnDigit = (digits: string): number => {
-  let sum = 0;
-  let double = true;
-  for (let i = digits.length - 1; i >= 0; i--) {
-    let d = Number(digits[i]);
-    if (double) {
-      d *= 2;
-      if (d > 9) d -= 9;
-    }
-    sum += d;
-    double = !double;
-  }
-  return (10 - (sum % 10)) % 10;
-};
-
-// Card numbers: well-known processor test prefixes completed to a valid Luhn number.
+// The published test card numbers of the payment processors, used verbatim.
 export function card(rng: Rng): string {
-  const [prefix, length, groups] = rng.pick([
-    ["411111", 16, [4, 4, 4, 4]],
-    ["555555", 16, [4, 4, 4, 4]],
-    ["378282", 15, [4, 6, 5]],
-    ["601111", 16, [4, 4, 4, 4]],
-  ] as const);
-  const body = prefix + rng.chars(DIGITS, length - prefix.length - 1);
-  const digits = body + luhnDigit(body);
-  let at = 0;
-  return groups
-    .map((size) => {
-      const part = digits.slice(at, at + size);
-      at += size;
-      return part;
-    })
-    .join(" ");
+  return rng.pick([
+    "4111 1111 1111 1111",
+    "5555 5555 5555 4444",
+    "3782 822463 10005",
+    "6011 1111 1111 1117",
+  ]);
 }
 
 function checkDigit(values: number[], weights: number[]): number {
