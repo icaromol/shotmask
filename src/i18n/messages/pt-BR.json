@@ -227,7 +227,7 @@
       "cover": {
         "title": "Cobrir",
         "summary": "Uma caixa sólida, uma barra de rótulo, uma hachura ou um texto falso substitui os pixels originais.",
-        "detail": "Cada região marcada recebe uma caixa opaca que sobrescreve os pixels embaixo dela. Você pode usar uma caixa sólida, uma barra de rótulo com o seu texto uma hachura diagonal ou um texto falso do mesmo tamanho."
+        "detail": "Cada região marcada recebe uma caixa opaca que sobrescreve os pixels embaixo dela. Você pode usar uma caixa sólida, uma barra de rótulo com o seu texto, uma hachura diagonal ou um texto falso ajustado à caixa."
       },
       "export": {
         "title": "Exportar",
@@ -250,7 +250,7 @@
       },
       "replacement": {
         "title": "Texto de substituição",
-        "body": "Apaga a região e escreve um texto falso do mesmo tamanho."
+        "body": "Apaga a região e escreve um texto falso ajustado à caixa."
       },
       "stripes": {
         "title": "Listras ou hachura",

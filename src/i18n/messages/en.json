@@ -227,7 +227,7 @@
       "cover": {
         "title": "Cover",
         "summary": "A solid box, a label bar, a hatch or fake text replaces the original pixels.",
-        "detail": "Each marked region gets an opaque box that overwrites the pixels under it. You can use a solid box, a label bar with your own text, a diagonal hatch or fake text of the same size."
+        "detail": "Each marked region gets an opaque box that overwrites the pixels under it. You can use a solid box, a label bar with your own text, a diagonal hatch or fake text fitted to the box."
       },
       "export": {
         "title": "Export",
@@ -250,7 +250,7 @@
       },
       "replacement": {
         "title": "Replacement text",
-        "body": "Erase the region and write fake text of the same size."
+        "body": "Erase the region and write fake text fitted to the box."
       },
       "stripes": {
         "title": "Stripes or hatch",
