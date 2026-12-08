@@ -20,7 +20,25 @@
     "dropOverlay": "Drop the image to load it",
     "pasteHint": "You can also paste with Ctrl/Cmd+V.",
     "error": "This file is not an image your browser can open. Try a PNG, JPEG, WebP, GIF, AVIF or BMP file.",
-    "tooLarge": "This image is {width}×{height} pixels, over the {max} px limit your browser can handle. It may not display or export correctly."
+    "tooLarge": "This image is {width}×{height} pixels, over the {max} px limit your browser can handle. It may not display or export correctly.",
+    "url": {
+      "label": "Image address (URL)",
+      "placeholder": "https://example.com/screenshot.png",
+      "load": "Load",
+      "cancel": "Cancel",
+      "loading": "Loading the image…",
+      "note": "Your browser asks the image's own server for it, directly, and follows a redirect from that server if there is one. There is no proxy: nothing goes through shotmask. That server sees the address, this site's origin and your IP address, like any link you open. It only works if that server allows it.",
+      "errors": {
+        "invalid": "That is not a valid address. Paste a full link that starts with https://.",
+        "scheme": "Only https:// addresses can be loaded.",
+        "http": "The server answered with an error ({status}). Check the address.",
+        "tooLarge": "This image is larger than {max} MB, the most that can be loaded by address.",
+        "timeout": "The server took too long to answer. Try again, or save the image and load it with the file picker, drag and drop or paste.",
+        "network": "The browser could not fetch this image. The address may be wrong, you may be offline, or the server may not allow other websites to load it (CORS). Save the image to your device and load it with the file picker, drag and drop or paste instead.",
+        "notImage": "That address did not return an image your browser can open. Try a PNG, JPEG, WebP, GIF, AVIF or BMP file."
+      },
+      "unavailable": "The address field could not load. Reload the page, or use the file picker, drag and drop or paste."
+    }
   },
   "editor": {
     "image": "Image",
@@ -216,8 +234,8 @@
       "development": "In development",
       "load": {
         "title": "Load",
-        "summary": "Choose a file, drop it anywhere or paste with Ctrl/Cmd+V.",
-        "detail": "The image opens in the editor and never leaves the browser. If it is larger than your graphics card can handle, the app warns you before you start."
+        "summary": "Choose a file, drop it anywhere, paste with Ctrl/Cmd+V or type an image link.",
+        "detail": "The image opens in the editor and never leaves the browser. A link is fetched by your browser straight from the image's server, with no proxy. If it is larger than your graphics card can handle, the app warns you before you start."
       },
       "find": {
         "title": "Find",
@@ -263,7 +281,7 @@
     },
     "privacy": {
       "title": "What stays on your device",
-      "body": "Files you open, drop or paste never leave your device. Your browser decodes, edits and exports them. There is no upload step and no server-side storage.",
+      "body": "Files you open, drop or paste never leave your device. Your browser decodes, edits and exports them. There is no upload step and no server-side storage. A link you type is fetched by your browser straight from the image's server, with no proxy; that server sees the address, like any link you open.",
       "checkTitle": "Check it yourself",
       "check1": "In a private window, open your browser's developer tools and select the Network tab.",
       "check2": "Clear the list, then load an image from a file.",
@@ -281,7 +299,7 @@
       "title": "Questions",
       "upload": {
         "q": "Does it upload my image?",
-        "a": "Not a file you open, drop or paste. It stays in your browser."
+        "a": "Not a file you open, drop or paste. It stays in your browser. A link you type is fetched by your browser straight from the image's server, with no proxy."
       },
       "ready": {
         "q": "Is it ready?",

@@ -5,6 +5,7 @@ import {
   drawRegion,
   findSecrets,
   loadViaPicker,
+  loadViaUrl,
   ocrPng,
 } from "./support";
 
@@ -50,6 +51,16 @@ for (const locale of locales) {
       }) => {
         await page.goto("/");
         await expect(page.locator("html")).toHaveAttribute("lang", locale);
+        await expectNoSeriousViolations(page);
+      });
+
+      test("the landing with a URL error has no serious or critical violations", async ({
+        page,
+      }) => {
+        await page.goto("/");
+        await expect(page.locator("html")).toHaveAttribute("lang", locale);
+        await loadViaUrl(page, "http://images.example.test/a.png", locale);
+        await expect(page.getByRole("alert")).toBeVisible();
         await expectNoSeriousViolations(page);
       });
 

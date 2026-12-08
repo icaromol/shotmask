@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from "vue";
+import {
+  defineAsyncComponent,
+  defineComponent,
+  h,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+} from "vue";
 import { useTranslation } from "../i18n";
 import {
   firstFile,
@@ -13,6 +20,16 @@ defineProps<{ compact?: boolean }>();
 const emit = defineEmits<{ load: [image: LoadedImage]; dragging: [value: boolean] }>();
 const { t } = useTranslation();
 
+// The address field loads on demand so its code stays out of the first-load bundle.
+const UrlFormUnavailable = defineComponent({
+  setup: () => () => h("p", { class: "error", role: "alert" }, t("input.url.unavailable")),
+});
+const UrlForm = defineAsyncComponent({
+  loader: () => import("./UrlForm.vue"),
+  errorComponent: UrlFormUnavailable,
+});
+const urlForm = ref<{ supersede: () => void } | null>(null);
+
 const picker = ref<HTMLInputElement | null>(null);
 const failed = ref(false);
 const warning = ref<{ width: number; height: number; max: number } | null>(null);
@@ -23,19 +40,27 @@ function openPicker() {
   picker.value?.click();
 }
 
-async function loadFile(file: File) {
+function show(image: LoadedImage) {
+  warning.value = image.tooLarge
+    ? {
+        width: image.bitmap.width,
+        height: image.bitmap.height,
+        max: image.maxTextureSize,
+      }
+    : null;
+  emit("load", image);
+}
+
+function clearNotices() {
   failed.value = false;
   warning.value = null;
+}
+
+async function loadFile(file: File) {
+  urlForm.value?.supersede();
+  clearNotices();
   try {
-    const image = await loadImage(file, file.name);
-    warning.value = image.tooLarge
-      ? {
-          width: image.bitmap.width,
-          height: image.bitmap.height,
-          max: image.maxTextureSize,
-        }
-      : null;
-    emit("load", image);
+    show(await loadImage(file, file.name));
   } catch (cause) {
     if (!(cause instanceof ImageLoadError)) throw cause;
     failed.value = true;
@@ -119,6 +144,7 @@ onBeforeUnmount(() => {
       hidden
       @change="onChange"
     />
+    <UrlForm ref="urlForm" @start="clearNotices" @load="show" />
     <p v-if="failed" class="error" role="alert">{{ t("input.error") }}</p>
     <p v-if="warning" class="warning" role="status">
       {{

@@ -173,6 +173,22 @@ button.primary {
   font-weight: 600;
 }
 
+.url {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+  text-align: left;
+}
+
+.url label {
+  font-weight: 600;
+}
+
+.url input {
+  flex: 1;
+  min-width: 0;
+}
+
 .hint {
   margin: 0;
   font-size: 0.9rem;

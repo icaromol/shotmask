@@ -8,7 +8,8 @@ const contentSecurityPolicy = [
   "style-src 'self'",
   // blob: for the user's image, data: for canvas exports.
   "img-src 'self' blob: data:",
-  "connect-src 'self'",
+  // https: lets the user's own request fetch an image by URL, direct to the image's server.
+  "connect-src 'self' https:",
   "font-src 'self'",
   "worker-src 'self'",
   "manifest-src 'self'",

@@ -12,10 +12,13 @@ import {
   drawRegion,
   dropPng,
   findSecrets,
+  imageHost,
   loadViaPicker,
+  loadViaUrl,
   ocrPng,
   pastePng,
   png,
+  serveImages,
 } from "./support";
 
 interface Seen {
@@ -165,6 +168,129 @@ for (const [name, load] of Object.entries(paths)) {
     await expectNothingLeft(log, origin, exported);
   });
 }
+
+// A name apart from NAME: the typed address legitimately carries it, so the leak check
+// cannot be looking for it there.
+const URL_NAME = "holiday";
+const typedUrl = `${imageHost}/photos/${URL_NAME}.png?v=1`;
+
+// What a URL load may send: one plain GET to the typed address, and nothing else that leaves
+// the app. Every problem has its own name, so a control can prove the check sees that one.
+function urlProblems(seen: Seen[], origin: string, marks = original) {
+  const problems: string[] = [];
+  let typed = 0;
+  for (const request of seen) {
+    if (request.url !== typedUrl) {
+      if (!request.url.startsWith(`${origin}/`)) {
+        problems.push(`request to another address: ${request.url}`);
+      }
+    } else {
+      typed += 1;
+      if (request.method !== "GET") problems.push("typed address not a GET");
+      for (const name of ["cookie", "referer", "authorization"]) {
+        if (name in request.headers) problems.push(`${name} header sent`);
+      }
+    }
+    if (request.body) problems.push("request body");
+    const leak = findLeak(request, marks);
+    if (leak) problems.push(leak);
+  }
+  if (typed !== 1) problems.push(`typed address requested ${typed} times`);
+  return problems;
+}
+
+async function loadByUrl(page: Page, context: BrowserContext) {
+  await context.addCookies([
+    { name: "session", value: "s3cret", url: imageHost },
+  ]);
+  await serveImages(context);
+  await page.goto("/");
+  await loadViaUrl(page, typedUrl);
+  await expect(page.getByLabel(canvasLabel.en)).toBeVisible();
+}
+
+test("url: the only request that leaves the app is one plain GET to the typed address, through export", async ({
+  page,
+  context,
+}) => {
+  const log = record(context, page);
+  await loadByUrl(page, context);
+  const origin = new URL(page.url()).origin;
+
+  const exported: Buffer[] = [];
+  await exportMarked(page, exported, `${URL_NAME}-redacted.png`);
+  await page.waitForTimeout(1000);
+  await page.goto("about:blank");
+
+  expect(context.serviceWorkers()).toEqual([]);
+  const marks = [...original, ...fingerprints(exported[0] ?? png)];
+  expect(urlProblems(await log.settled(), origin, marks)).toEqual([]);
+  expect(log.sockets).toEqual([]);
+});
+
+// Each control makes the one request that deviates in exactly one way, with no URL load around
+// it, and must raise exactly the problem it is named for.
+const urlControls: Record<string, { send: string; problem: string }> = {
+  "a second request to another host": {
+    send: `fetch("${imageHost}/photos/${URL_NAME}.png?v=1", { mode: "no-cors" }).then(() => fetch("https://beacon.example.test/", { mode: "no-cors" }))`,
+    problem: "request to another address: https://beacon.example.test/",
+  },
+  "a second request to the typed host": {
+    send: `fetch("${typedUrl}", { mode: "no-cors" }).then(() => fetch("${imageHost}/other.png", { mode: "no-cors" }))`,
+    problem: `request to another address: ${imageHost}/other.png`,
+  },
+  "a repeat of the typed address": {
+    send: `fetch("${typedUrl}", { mode: "no-cors" }).then(() => fetch("${typedUrl}", { mode: "no-cors" }))`,
+    problem: "typed address requested 2 times",
+  },
+  "a POST to the typed address": {
+    send: `fetch("${typedUrl}", { method: "POST", mode: "no-cors" })`,
+    problem: "typed address not a GET",
+  },
+  "a referrer sent to the typed host": {
+    send: `fetch("${typedUrl}", { referrer: location.href, referrerPolicy: "unsafe-url", mode: "no-cors" })`,
+    problem: "referer header sent",
+  },
+};
+
+for (const [label, { send, problem }] of Object.entries(urlControls)) {
+  test(`the URL check catches ${label}`, async ({ page, context }) => {
+    const log = record(context, page);
+    await context.addCookies([
+      { name: "session", value: "s3cret", url: imageHost },
+    ]);
+    await serveImages(context);
+    await page.goto("/");
+    const origin = new URL(page.url()).origin;
+
+    await page.evaluate(`${send}.catch(() => {})`);
+    await page.waitForTimeout(500);
+
+    expect(urlProblems(await log.settled(), origin)).toEqual([problem]);
+  });
+}
+
+// A fulfilled route never reaches the network stack that attaches cookies, so a Cookie header
+// cannot be seen here. The fixture answers with a wildcard Access-Control-Allow-Origin, which
+// the browser refuses for a request that carries credentials: a loader that sent cookies
+// would fail to load in the test above, and this shows the fixture tells the two apart.
+test("the URL fixture refuses a credentialed request and accepts one without credentials", async ({
+  page,
+  context,
+}) => {
+  await serveImages(context);
+  await page.goto("/");
+  const outcome = (credentials: string) =>
+    page.evaluate(
+      (init) =>
+        fetch(init.url, { credentials: init.credentials as RequestCredentials })
+          .then(() => "loaded")
+          .catch(() => "blocked"),
+      { url: typedUrl, credentials },
+    );
+  expect(await outcome("include")).toBe("blocked");
+  expect(await outcome("omit")).toBe("loaded");
+});
 
 test("running detection sends no image data anywhere: only same-origin GETs of the OCR assets", async ({
   page,

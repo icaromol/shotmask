@@ -37,8 +37,15 @@ describe("vercel.json", () => {
 describe("page CSP", () => {
   const csp = pageHeaders["Content-Security-Policy"] ?? "";
 
-  it("never allows eval, inline script or remote origins", () => {
-    expect(csp).not.toMatch(/'unsafe-|https?:|\*/);
+  it("never allows eval, inline script, wildcards or plain http", () => {
+    expect(csp).not.toMatch(/'unsafe-|http:|\*/);
+  });
+
+  it("allows remote origins only in connect-src, for loading an image by URL", () => {
+    const withHttps = csp
+      .split("; ")
+      .filter((directive) => directive.includes("https:"));
+    expect(withHttps).toEqual(["connect-src 'self' https:"]);
   });
 
   it("allows WebAssembly compilation for the OCR core, in script-src only", () => {
@@ -48,7 +55,7 @@ describe("page CSP", () => {
 
   it("keeps scripts, workers and fetches on the app's own origin", () => {
     expect(csp).toContain("worker-src 'self'");
-    expect(csp).toContain("connect-src 'self'");
+    expect(csp).toContain("connect-src 'self' https:");
   });
 
   it("denies framing, plugins, form posts and base changes", () => {

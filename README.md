@@ -1,6 +1,6 @@
 # shotmask
 
-Hide secrets in screenshots. Load an image, let shotmask find the passwords, keys and text you want hidden, cover them, download the result. Free, no account, no watermark. Your image stays on your device, except when you load it by URL (see Privacy).
+Hide secrets in screenshots. Load an image, let shotmask find the passwords, keys and text you want hidden, cover them, download the result. Free, no account, no watermark. Your image stays on your device. Loading by URL is fetched by your browser straight from the image's own server (see Privacy).
 
 > **Status: spec, nothing built yet.** This README is the spec for v1. Every feature below is planned; none is implemented. The plan is in [docs/product/backlog.md](docs/product/backlog.md), the decisions in [docs/product/decisions.md](docs/product/decisions.md).
 
@@ -10,7 +10,7 @@ shotmask is a sister project of [Blur My Image](https://github.com/icaromol/blur
 
 One job, four steps.
 
-**1. Load an image**, the same four ways as Blur My Image: file picker, drag and drop, paste (`Ctrl/Cmd+V`) and URL. Accepted formats are whatever your browser can decode: PNG, JPEG, WebP, GIF (first frame), AVIF and BMP.
+**1. Load an image**, the same four ways as Blur My Image: file picker, drag and drop, paste (`Ctrl/Cmd+V`) and URL. A URL must start with `https://`; your browser fetches it directly from the image's own server (no proxy), so it works only when that server allows it with CORS. Otherwise save the file and load it with the picker, drop or paste. Loads are limited to 20 seconds and 50 MB. Accepted formats are whatever your browser can decode: PNG, JPEG, WebP, GIF (first frame), AVIF and BMP.
 
 **2. Find what to hide.** The app reads the text in the image (OCR) and marks:
 
@@ -35,10 +35,11 @@ More cover types become new backlog items; none of the five above is dropped.
 
 ## Privacy
 
-- **Everything runs in your browser.** OCR and the detection rules will run on your device (WebAssembly). Once an image is loaded from a file, drag and drop or paste, it will not be uploaded and nothing will be stored on a server.
-- **Loading by URL is the one exception.** The image has to be fetched from its address, and that fetch may pass through a stateless proxy; the app will say so next to the field. How URL loading works is still open (see decisions).
+- **Everything runs in your browser.** OCR and the detection rules will run on your device (WebAssembly). Once an image is loaded, by file, drag and drop, paste or URL, it is never uploaded and nothing will be stored on a server.
+- **Loading by URL is a direct fetch.** Your browser requests the image from the image's own server, with no cookies and no referrer, and follows a redirect from that server if it sends one (the final address must be `https:`). There is no proxy and no shotmask server involved. That server sees the request: the URL, this site's origin and your IP address, like any link you open. Use a file for anything whose address is private. The app says this next to the field.
+- **What this changes in the CSP.** URL loading needs `connect-src 'self' https:`, so the CSP no longer stops a script in the app's own bundle from sending data to an https server. The privacy end-to-end test is the guard: it fails on any request that carries the image, and on any request in a URL load other than the one GET to the typed address (and its redirects).
 - No analytics cookies. If visits are counted on the hosted site, the text will say exactly what is counted; the image and what you did with it will not be part of it.
-- **Honest claims.** The app will only state what is tested. A network check (no request carries the image, outside URL loading) will be an end-to-end test.
+- **Honest claims.** The app will only state what is tested. A network check (no request carries the image; for URL loading, the only request is the single GET of the typed address and its redirects) will be an end-to-end test.
 - **Detection is not a guarantee.** OCR makes mistakes. The app shows every box for review, tells you to check the result before sharing, and never says "100% safe".
 
 ## How it works

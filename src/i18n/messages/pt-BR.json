@@ -20,7 +20,25 @@
     "dropOverlay": "Solte a imagem para carregar",
     "pasteHint": "Você também pode colar com Ctrl/Cmd+V.",
     "error": "Este arquivo não é uma imagem que o seu navegador consegue abrir. Tente um arquivo PNG, JPEG, WebP, GIF, AVIF ou BMP.",
-    "tooLarge": "Esta imagem tem {width}×{height} pixels, acima do limite de {max} px do seu navegador. Ela pode não aparecer ou exportar corretamente."
+    "tooLarge": "Esta imagem tem {width}×{height} pixels, acima do limite de {max} px do seu navegador. Ela pode não aparecer ou exportar corretamente.",
+    "url": {
+      "label": "Endereço da imagem (URL)",
+      "placeholder": "https://exemplo.com/captura.png",
+      "load": "Carregar",
+      "cancel": "Cancelar",
+      "loading": "Carregando a imagem…",
+      "note": "O seu navegador pede a imagem direto ao servidor dela e segue um redirecionamento desse servidor, se houver. Não há proxy: nada passa pelo shotmask. Esse servidor vê o endereço, a origem deste site e o seu endereço IP, como em qualquer link que você abre. Só funciona se esse servidor permitir.",
+      "errors": {
+        "invalid": "Esse endereço não é válido. Cole o link completo, começando com https://.",
+        "scheme": "Só endereços https:// podem ser carregados.",
+        "http": "O servidor respondeu com um erro ({status}). Confira o endereço.",
+        "tooLarge": "Esta imagem tem mais de {max} MB, o máximo que pode ser carregado por endereço.",
+        "timeout": "O servidor demorou demais para responder. Tente de novo, ou salve a imagem e carregue com o seletor de arquivo, arrastar e soltar ou colar.",
+        "network": "O navegador não conseguiu buscar esta imagem. O endereço pode estar errado, você pode estar sem conexão, ou o servidor pode não permitir que outros sites a carreguem (CORS). Salve a imagem no seu dispositivo e carregue com o seletor de arquivo, arrastar e soltar ou colar.",
+        "notImage": "Esse endereço não devolveu uma imagem que o seu navegador consegue abrir. Tente um arquivo PNG, JPEG, WebP, GIF, AVIF ou BMP."
+      },
+      "unavailable": "O campo de endereço não carregou. Recarregue a página, ou use o seletor de arquivo, arrastar e soltar ou colar."
+    }
   },
   "editor": {
     "image": "Imagem",
@@ -216,8 +234,8 @@
       "development": "Em desenvolvimento",
       "load": {
         "title": "Carregar",
-        "summary": "Escolha um arquivo, solte em qualquer lugar ou cole com Ctrl/Cmd+V.",
-        "detail": "A imagem abre no editor e nunca sai do navegador. Se for maior do que a sua placa de vídeo aguenta, o app avisa antes de começar."
+        "summary": "Escolha um arquivo, solte em qualquer lugar, cole com Ctrl/Cmd+V ou digite o link de uma imagem.",
+        "detail": "A imagem abre no editor e nunca sai do navegador. Um link é buscado pelo seu navegador direto no servidor da imagem, sem proxy. Se for maior do que a sua placa de vídeo aguenta, o app avisa antes de começar."
       },
       "find": {
         "title": "Encontrar",
@@ -263,7 +281,7 @@
     },
     "privacy": {
       "title": "O que fica no seu dispositivo",
-      "body": "Arquivos que você abre, solta ou cola nunca saem do seu dispositivo. O seu navegador decodifica, edita e exporta. Não existe etapa de upload nem armazenamento no servidor.",
+      "body": "Arquivos que você abre, solta ou cola nunca saem do seu dispositivo. O seu navegador decodifica, edita e exporta. Não existe etapa de upload nem armazenamento no servidor. Um link que você digita é buscado pelo seu navegador direto no servidor da imagem, sem proxy; esse servidor vê o endereço, como em qualquer link que você abre.",
       "checkTitle": "Confira você mesmo",
       "check1": "Numa janela privada, abra as ferramentas de desenvolvedor do navegador e selecione a aba Network.",
       "check2": "Limpe a lista e carregue uma imagem de um arquivo.",
@@ -281,7 +299,7 @@
       "title": "Perguntas",
       "upload": {
         "q": "Ele envia a minha imagem?",
-        "a": "Não para um arquivo que você abre, solta ou cola. Ele fica no seu navegador."
+        "a": "Não para um arquivo que você abre, solta ou cola. Ele fica no seu navegador. Um link que você digita é buscado pelo seu navegador direto no servidor da imagem, sem proxy."
       },
       "ready": {
         "q": "Ele está pronto?",
