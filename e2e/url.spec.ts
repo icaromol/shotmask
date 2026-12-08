@@ -1,8 +1,14 @@
-import { expect, type Request, test } from "@playwright/test";
+import {
+  type BrowserContext,
+  expect,
+  type Request,
+  test,
+} from "@playwright/test";
 import {
   imageHost,
   loadViaPicker,
   loadViaUrl,
+  png,
   serveImages,
   urlLabel,
 } from "./support";
@@ -43,7 +49,7 @@ test("says honestly next to the field that the browser contacts the image's serv
   await page.goto("/");
   const field = page.getByLabel(urlLabel.en);
   await expect(field).toHaveAccessibleDescription(
-    /asks the image's own server for it, directly\. There is no proxy/,
+    /asks the image's own server for it, directly.*no proxy.*your IP address/,
   );
 });
 
@@ -121,10 +127,11 @@ test("a response that is not an image shows the not-an-image message", async ({
 test("other schemes are refused with a clear message and no request", async ({
   page,
   context,
+  baseURL,
 }) => {
   const outgoing: string[] = [];
   context.on("request", (request) => {
-    if (!request.url().startsWith("http://localhost:4173")) {
+    if (!request.url().startsWith(`${baseURL}/`)) {
       outgoing.push(request.url());
     }
   });
@@ -153,13 +160,140 @@ test("Cancel stops a load in flight without an error", async ({
   await context.route(/^https:\/\//, () => new Promise<void>(() => {}));
   await page.goto("/");
   await loadViaUrl(page, address);
-  await expect(page.getByRole("status")).toHaveText("Loading the image…");
+  await expect(page.getByText("Loading the image…")).toBeVisible();
   await page.getByRole("button", { name: "Cancel" }).click();
-  await expect(page.getByRole("status")).toHaveCount(0);
+  await expect(page.getByText("Loading the image…")).toHaveCount(0);
   await expect(page.getByRole("alert")).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: "Load", exact: true }),
   ).toBeEnabled();
+});
+
+const allow = { "access-control-allow-origin": "*" };
+
+// page.route does not see the request a redirect leads to (it would go to the real network), so
+// this test answers at the protocol level, where every request in the chain is paused.
+test("a redirect is followed once: the second request goes to the redirect target and nothing else", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Fetch.enable", { patterns: [{ urlPattern: "https://*" }] });
+  const requested: string[] = [];
+  cdp.on("Fetch.requestPaused", (event) => {
+    requested.push(event.request.url);
+    const cors = { name: "access-control-allow-origin", value: "*" };
+    const redirect = event.request.url === `${imageHost}/start.png`;
+    void cdp.send("Fetch.fulfillRequest", {
+      requestId: event.requestId,
+      responseCode: redirect ? 302 : 200,
+      responseHeaders: redirect
+        ? [
+            cors,
+            { name: "location", value: "https://cdn.example.test/final.png" },
+          ]
+        : [cors, { name: "content-type", value: "image/png" }],
+      body: redirect ? undefined : png.toString("base64"),
+    });
+  });
+  await loadViaUrl(page, `${imageHost}/start.png`);
+  await expect(page.locator("figcaption")).toHaveText("start.png");
+  expect(requested).toEqual([
+    `${imageHost}/start.png`,
+    "https://cdn.example.test/final.png",
+  ]);
+});
+
+// Holds the image response until released, to act while a load is in flight.
+async function holdImages(context: BrowserContext) {
+  let release = () => {};
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await context.route(/^https:\/\//, async (route) => {
+    await gate;
+    await route.fulfill({
+      status: 200,
+      headers: { ...allow, "content-type": "image/png" },
+      body: png,
+    });
+  });
+  return release;
+}
+
+test("a file loaded while an address is loading wins, and the late address result is dropped", async ({
+  page,
+  context,
+}) => {
+  const release = await holdImages(context);
+  await page.goto("/");
+  await loadViaPicker(page, "first.png");
+  await expect(page.locator("figcaption")).toHaveText("first.png");
+
+  await loadViaUrl(page, `${imageHost}/late.png`);
+  await expect(page.getByText("Loading the image…")).toBeVisible();
+  await loadViaPicker(page, "second.png");
+  await expect(page.locator("figcaption")).toHaveText("second.png");
+  await expect(page.getByText("Loading the image…")).toHaveCount(0);
+
+  release();
+  await page.waitForTimeout(500);
+  await expect(page.locator("figcaption")).toHaveText("second.png");
+});
+
+test("a file loaded on the landing while an address is loading is not replaced", async ({
+  page,
+  context,
+}) => {
+  const release = await holdImages(context);
+  await page.goto("/");
+  await loadViaUrl(page, `${imageHost}/late.png`);
+  await expect(page.getByText("Loading the image…")).toBeVisible();
+  await loadViaPicker(page, "picked.png");
+  await expect(page.locator("figcaption")).toHaveText("picked.png");
+
+  release();
+  await page.waitForTimeout(500);
+  await expect(page.locator("figcaption")).toHaveText("picked.png");
+});
+
+test("an address error is gone after a later file load, so only one alert shows", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await loadViaPicker(page, "first.png");
+  await loadViaUrl(page, "http://images.example.test/a.png");
+  await expect(page.getByRole("alert")).toHaveCount(1);
+  await loadViaPicker(page, "second.png");
+  await expect(page.locator("figcaption")).toHaveText("second.png");
+  await expect(page.getByRole("alert")).toHaveCount(0);
+});
+
+test("after Cancel with the keyboard, focus is back on the address field", async ({
+  page,
+  context,
+}) => {
+  const release = await holdImages(context);
+  await page.goto("/");
+  await loadViaUrl(page, address);
+  const cancel = page.getByRole("button", { name: "Cancel" });
+  await cancel.focus();
+  await page.keyboard.press("Enter");
+  await expect(cancel).toHaveCount(0);
+  await expect(page.getByLabel(urlLabel.en)).toBeFocused();
+  release();
+});
+
+test("when the address field code cannot load, a message says so", async ({
+  page,
+}) => {
+  await page.route("**/assets/url/*.js", (route) => route.abort());
+  await page.goto("/");
+  await expect(page.getByRole("alert")).toHaveText(
+    "The address field could not load. Reload the page, or use the file picker, drag and drop or paste.",
+  );
+  await loadViaPicker(page, "picked.png");
+  await expect(page.locator("figcaption")).toHaveText("picked.png");
 });
 
 test.describe("pt-BR", () => {
