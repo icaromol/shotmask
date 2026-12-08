@@ -83,7 +83,7 @@ test("the editor only offers the tools that work today", async ({ page }) => {
   await expect(page.getByRole("group", { name: "Detection" })).toBeVisible();
   await expect(page.getByRole("group", { name: "Text to hide" })).toBeVisible();
   const covers = page.getByRole("radiogroup", { name: "Cover type" });
-  await expect(covers.getByRole("radio")).toHaveCount(4);
+  await expect(covers.getByRole("radio")).toHaveCount(6);
   await expect(covers.getByRole("radio", { name: "Solid box" })).toBeChecked();
   await expect(covers.getByRole("radio", { name: "Label bar" })).toBeVisible();
   await expect(covers.getByRole("radio", { name: "Hatch" })).toBeVisible();
@@ -91,10 +91,12 @@ test("the editor only offers the tools that work today", async ({ page }) => {
     covers.getByRole("radio", { name: "Replacement text" }),
   ).toBeVisible();
 
-  for (const cover of ["Blur", "Pixelate"]) {
-    await expect(page.getByRole("radio", { name: cover })).toHaveCount(0);
-    await expect(page.getByRole("checkbox", { name: cover })).toHaveCount(0);
-  }
+  await expect(covers.getByRole("radio", { name: "Pixelate" })).toBeVisible();
+  await expect(covers.getByRole("radio", { name: "Blur" })).toBeVisible();
+  await expect(
+    covers.getByRole("radio", { name: "Pixelate" }),
+  ).not.toBeChecked();
+  await expect(covers.getByRole("radio", { name: "Blur" })).not.toBeChecked();
 
   await expect(
     page.getByRole("button", { name: "Download image" }),

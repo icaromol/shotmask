@@ -289,6 +289,15 @@ button.primary {
   accent-color: var(--accent);
 }
 
+.note {
+  margin: 0;
+  padding: 8px 10px;
+  border-left: 4px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--notice-bg);
+  color: var(--text);
+}
+
 .error {
   margin: 0;
   color: var(--error-text);

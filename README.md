@@ -27,7 +27,7 @@ One job, four steps.
 | **Label bar** | Solid box with a label ("REDACTED", "PASSWORD", free text) | Text is fitted to one line in the box, black or white for contrast; a box too small to read gets the bar without text |
 | **Replacement text** | Erases and writes fake text fitted to the box (`••••••••`, `hunter2`) | The box is overwritten first, then the text is drawn over it at a size taken from the region height and shrunk to fit its width; a box too small to read gets the opaque box without text |
 | **Stripes / hatch** | Opaque diagonal stripes in the chosen colour and black or white | Every pixel is overwritten; cosmetic only, as safe as the box |
-| **Pixelate / blur** | The Blur My Image effects | **Not redaction**: the app warns, and it is never the default |
+| **Pixelate / blur** | The Blur My Image effects | **Not redaction**: the app warns, and it is never the default. Pixelate averages blocks and blur is a gaussian-like blur (three box passes); both use only the region's own pixels at original resolution, with one strength per region (5 to 100% of the region's shorter side) |
 
 More cover types become new backlog items; none of the five above is dropped.
 

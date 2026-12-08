@@ -4,6 +4,7 @@ import { TOGGLES, type Toggle, toggleOf } from "../detect/categories";
 import type { Found } from "../detect/find";
 import { defaultLabels, useTranslation } from "../i18n";
 import type { LoadedImage } from "../input/load-image";
+import { DEFAULT_STRENGTH } from "../render/effects";
 import { canvasText, textFontSize } from "../render/render";
 import CoverPanel from "./CoverPanel.vue";
 import DetectPanel from "./DetectPanel.vue";
@@ -14,6 +15,7 @@ import {
   addOperation,
   applyNudge,
   BULLETS,
+  blurCover,
   type Cover,
   type CoverType,
   canRedo,
@@ -30,6 +32,7 @@ import {
   type NudgeKind,
   type OperationsState,
   type Point,
+  pixelateCover,
   type Region,
   redo,
   replaceCover,
@@ -59,6 +62,7 @@ const coverLabel = computed(
   () => typedLabel.value ?? t("cover.defaultLabel"),
 );
 const replacement = ref(BULLETS);
+const strength = ref(DEFAULT_STRENGTH);
 const detectionIncomplete = ref(false);
 const dragging = ref(false);
 const textDropped = computed(() => {
@@ -94,7 +98,8 @@ const selectedCover = computed(
 watch(selectedCover, (cover) => {
   if (!cover) return;
   coverType.value = cover.type;
-  coverColor.value = cover.color;
+  if ("color" in cover) coverColor.value = cover.color;
+  if ("strength" in cover) strength.value = cover.strength;
   if (cover.type === "label") {
     typedLabel.value = defaultLabels().includes(cover.text) ? null : cover.text;
   }
@@ -109,6 +114,10 @@ function currentCover(): Cover {
       return hatchCover(coverColor.value);
     case "replace":
       return replaceCover(coverColor.value, replacement.value);
+    case "pixelate":
+      return pixelateCover(strength.value);
+    case "blur":
+      return blurCover(strength.value);
     default:
       return solidCover(coverColor.value);
   }
@@ -266,6 +275,12 @@ function changeReplacement(text: string) {
   applyCover("replace");
 }
 
+// Dragging the slider on one region shares an undo entry.
+function changeStrength(value: number) {
+  strength.value = value;
+  applyCover("strength");
+}
+
 function applyToAll() {
   operations.value = setAllCovers(operations.value, currentCover());
   lastNudge = null;
@@ -402,6 +417,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
         :color="coverColor"
         :label="coverLabel"
         :replacement="replacement"
+        :strength="strength"
         :text-dropped="textDropped"
         :region-count="operations.operations.length"
         @choose-type="chooseType"
@@ -409,6 +425,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
         @change-label="changeLabel"
         @choose-replacement="chooseReplacement"
         @change-replacement="changeReplacement"
+        @change-strength="changeStrength"
         @apply-all="applyToAll"
       />
       <ExportPanel

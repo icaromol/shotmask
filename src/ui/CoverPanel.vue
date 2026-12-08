@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { useTranslation } from "../i18n";
+import { MAX_STRENGTH, MIN_STRENGTH } from "../render/effects";
 import {
   BLACK,
   BULLETS,
@@ -14,6 +15,7 @@ const props = defineProps<{
   color: string;
   label: string;
   replacement: string;
+  strength: number;
   textDropped: boolean;
   regionCount: number;
 }>();
@@ -24,13 +26,24 @@ const emit = defineEmits<{
   changeLabel: [text: string];
   chooseReplacement: [text: string];
   changeReplacement: [text: string];
+  changeStrength: [strength: number];
   applyAll: [];
 }>();
 
 const { t } = useTranslation();
+const effect = computed(
+  () => props.type === "pixelate" || props.type === "blur",
+);
 const custom = ref("#2563eb");
 
-const types = ["solid", "label", "hatch", "replace"] as const;
+const types = [
+  "solid",
+  "label",
+  "hatch",
+  "replace",
+  "pixelate",
+  "blur",
+] as const;
 
 const COLORS = { black: BLACK, white: WHITE } as const;
 const presets = ["black", "white"] as const;
@@ -162,7 +175,29 @@ function pickCustom(event: Event) {
       {{ t("cover.replaceText") }}
       <input type="text" maxlength="64" :value="replacement" @input="typeText" />
     </label>
-    <div class="segmented wrap-items" role="radiogroup" :aria-label="t('cover.color')">
+    <div v-if="effect" class="slider">
+      <span>
+        <label for="cover-strength">{{ t("cover.strength") }}</label>
+        <output for="cover-strength" aria-hidden="true">{{ strength }}%</output>
+      </span>
+      <input
+        id="cover-strength"
+        type="range"
+        :min="MIN_STRENGTH"
+        :max="MAX_STRENGTH"
+        step="5"
+        :value="strength"
+        :aria-valuetext="`${strength}%`"
+        @input="emit('changeStrength', Number(($event.target as HTMLInputElement).value))"
+      />
+    </div>
+    <p v-if="effect" class="note" role="note">{{ t("cover.notRedaction") }}</p>
+    <div
+      v-if="!effect"
+      class="segmented wrap-items"
+      role="radiogroup"
+      :aria-label="t('cover.color')"
+    >
       <label
         v-for="preset in presets"
         :key="preset"

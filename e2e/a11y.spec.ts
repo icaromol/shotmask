@@ -37,6 +37,14 @@ const replaceName = {
   en: "Replacement text",
   "pt-BR": "Texto de substituição",
 };
+const effectNames = {
+  en: { pixelate: "Pixelate", blur: "Blur" },
+  "pt-BR": { pixelate: "Pixelate", blur: "Desfoque" },
+};
+const effectWarning = {
+  en: /^Pixelating or blurring is not redaction/,
+  "pt-BR": /^Pixelar ou desfocar não é redação/,
+};
 const freeTextName = { en: "Free text", "pt-BR": "Texto livre" };
 const textToWrite = { en: "Text to write", "pt-BR": "Texto a escrever" };
 const schemes = ["light", "dark"] as const;
@@ -166,6 +174,24 @@ for (const locale of locales) {
         ).toBeVisible();
         await expectNoSeriousViolations(page);
       });
+
+      for (const effect of ["pixelate", "blur"] as const) {
+        test(`the editor with ${effect} selected and its warning shown has no serious or critical violations`, async ({
+          page,
+        }) => {
+          await page.goto("/");
+          await expect(page.locator("html")).toHaveAttribute("lang", locale);
+          await loadViaPicker(page);
+          await drawRegion(page, canvasLabel[locale]);
+          await page
+            .getByRole("radio", { name: effectNames[locale][effect] })
+            .check();
+          await expect(
+            page.getByRole("note").filter({ hasText: effectWarning[locale] }),
+          ).toHaveCount(2);
+          await expectNoSeriousViolations(page);
+        });
+      }
     });
   }
 }

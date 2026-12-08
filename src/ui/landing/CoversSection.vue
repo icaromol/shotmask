@@ -8,7 +8,7 @@ const covers = [
   { key: "label", available: true },
   { key: "replacement", available: true },
   { key: "stripes", available: true },
-  { key: "blur", available: false },
+  { key: "blur", available: true },
 ] as const;
 </script>
 
