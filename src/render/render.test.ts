@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { labelCover, type Operation } from "../ui/operations";
+import { hatchCover, labelCover, type Operation } from "../ui/operations";
 import {
   coverPixels,
   labelFontSize,
@@ -320,5 +320,98 @@ describe("coverPixels with a label bar", () => {
         }
       }
     }
+  });
+});
+
+describe("coverPixels with a hatch", () => {
+  function noisy(width: number, height: number): PixelBuffer {
+    const pixels = buffer(width, height, 0);
+    for (let index = 0; index < pixels.data.length; index += 1) {
+      pixels.data[index] = (index * 37 + 11) % 251;
+    }
+    return pixels;
+  }
+
+  const box = { x: 5, y: 4, width: 50, height: 30 };
+
+  function hatched(color: string, source = noisy(80, 50)) {
+    const pixels = { ...source, data: source.data.slice() };
+    coverPixels(pixels, [{ id: 1, region: box, cover: hatchCover(color) }]);
+    return { source, pixels };
+  }
+
+  it("leaves only the two pattern colours in the region and the rest untouched", () => {
+    const { source, pixels } = hatched("#2563eb");
+    const seen = new Set<string>();
+    for (let y = 0; y < pixels.height; y += 1) {
+      for (let x = 0; x < pixels.width; x += 1) {
+        const inside =
+          x >= box.x &&
+          x < box.x + box.width &&
+          y >= box.y &&
+          y < box.y + box.height;
+        const value = pixelAt(pixels, x, y);
+        if (!inside) {
+          expect(value).toEqual(pixelAt(source, x, y));
+          continue;
+        }
+        seen.add(value.join());
+      }
+    }
+    expect([...seen].sort()).toEqual(["255,255,255,255", "37,99,235,255"]);
+  });
+
+  it("uses black and white on a black hatch", () => {
+    const { pixels } = hatched("#000000");
+    const seen = new Set<string>();
+    for (let y = box.y; y < box.y + box.height; y += 1) {
+      for (let x = box.x; x < box.x + box.width; x += 1) {
+        seen.add(pixelAt(pixels, x, y).join());
+      }
+    }
+    expect([...seen].sort()).toEqual(["0,0,0,255", "255,255,255,255"]);
+  });
+
+  it("draws diagonal stripes: constant along a diagonal, alternating across it", () => {
+    const { pixels } = hatched("#000000");
+    const at = (x: number, y: number) => pixelAt(pixels, x, y)[0];
+    expect(at(box.x + 10, box.y + 10)).toBe(at(box.x + 11, box.y + 9));
+    // x + y = 16 at the start, a stripe boundary.
+    const across = [];
+    for (let step = 0; step < 16; step += 1) {
+      across.push(at(12 + step, box.y));
+    }
+    expect(across).toEqual([
+      ...Array(4).fill(across[0]),
+      ...Array(4).fill(across[4]),
+      ...Array(4).fill(across[0]),
+      ...Array(4).fill(across[4]),
+    ]);
+    expect(across[0]).not.toBe(across[4]);
+  });
+
+  it("is deterministic, so the preview and the export match", () => {
+    const first = hatched("#12ab9f");
+    const second = hatched("#12ab9f");
+    expect(second.pixels.data).toEqual(first.pixels.data);
+  });
+
+  it("widens the stripes with the image and clips at its edges", () => {
+    const wide = buffer(1000, 20, 99);
+    coverPixels(wide, [
+      {
+        id: 1,
+        region: { x: 990, y: 0, width: 100, height: 20 },
+        cover: hatchCover("#000000"),
+      },
+    ]);
+    const row = [];
+    for (let x = 0; x < 1000; x += 1) row.push(pixelAt(wide, x, 0)[0]);
+    expect(row.slice(0, 990).every((value) => value === 99)).toBe(true);
+    expect(row.slice(990).every((value) => value === 0 || value === 255)).toBe(
+      true,
+    );
+    // 1000 px wide: stripes of round(1000 / 200) = 5 px.
+    expect(new Set(row.slice(990, 995)).size).toBe(1);
   });
 });

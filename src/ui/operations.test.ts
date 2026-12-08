@@ -9,6 +9,7 @@ import {
   createOperationsState,
   DEFAULT_COVER,
   deleteOperation,
+  hatchCover,
   hitTestHandle,
   labelCover,
   moveOperation,
@@ -377,6 +378,31 @@ describe("covers", () => {
         labelCover("#336699", "SECRET"),
       ]);
       expect(undo(after).operations).toEqual(before.operations);
+    });
+  });
+  describe("hatch covers", () => {
+    it("changes a solid cover to a hatch of the same colour, undoably", () => {
+      const solid = twoRegions();
+      const hatched = setCover(solid, 1, hatchCover("#000000"));
+      expect(hatched).not.toBe(solid);
+      expect(hatched.operations[0]?.cover).toEqual({
+        type: "hatch",
+        color: "#000000",
+      });
+      expect(setCover(hatched, 1, hatchCover("#000000"))).toBe(hatched);
+      expect(undo(hatched).operations).toEqual(solid.operations);
+    });
+
+    it("applies one hatch to every region as a single undo step", () => {
+      const before = setCover(twoRegions(), 1, labelCover("#000000", "A"));
+      const after = setAllCovers(before, hatchCover("#336699"));
+      expect(after.operations.map((operation) => operation.cover)).toEqual([
+        hatchCover("#336699"),
+        hatchCover("#336699"),
+      ]);
+      expect(after.past).toHaveLength(before.past.length + 1);
+      expect(undo(after).operations).toEqual(before.operations);
+      expect(setAllCovers(after, hatchCover("#336699"))).toBe(after);
     });
   });
 });

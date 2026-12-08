@@ -21,6 +21,7 @@ import {
   DEFAULT_COVER,
   deleteOperation,
   type Handle,
+  hatchCover,
   labelCover,
   MIN_REGION_SIZE,
   moveOperation,
@@ -95,9 +96,14 @@ watch(selectedCover, (cover) => {
 });
 
 function currentCover(): Cover {
-  return coverType.value === "label"
-    ? labelCover(coverColor.value, coverLabel.value)
-    : solidCover(coverColor.value);
+  switch (coverType.value) {
+    case "label":
+      return labelCover(coverColor.value, coverLabel.value);
+    case "hatch":
+      return hatchCover(coverColor.value);
+    default:
+      return solidCover(coverColor.value);
+  }
 }
 
 // Boxes of a kind that is switched off leave the list; switching it on needs a new search.
