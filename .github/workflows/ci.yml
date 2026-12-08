@@ -56,3 +56,19 @@ jobs:
           path: playwright-report/
           retention-days: 7
           if-no-files-found: ignore
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build -t shotmask .
+      - name: Serve the image and check the headers
+        run: |
+          docker run -d --name shotmask -p 8080:8080 shotmask
+          for i in $(seq 1 20); do curl -sf -o /dev/null http://127.0.0.1:8080/ && break; sleep 1; done
+          curl -sfI http://127.0.0.1:8080/ | grep -i "^content-security-policy:.*'wasm-unsafe-eval'"
+          docker rm -f shotmask
