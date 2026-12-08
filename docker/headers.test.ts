@@ -46,3 +46,15 @@ describe("docker/nginx.conf", () => {
     expect(nginx).not.toMatch(/gzip_types[^;]*application\/gzip/);
   });
 });
+
+describe("the container's claim of no outbound requests", () => {
+  it("has no proxy, upstream, resolver or mirror in nginx.conf: it only serves files", () => {
+    const directives = nginx
+      .split("\n")
+      .map((line) => line.replace(/#.*/, "").trim())
+      .filter(Boolean);
+    const forbidden =
+      /^(proxy_pass|fastcgi_pass|uwsgi_pass|scgi_pass|grpc_pass|upstream|resolver|mirror|subrequest_output_buffer_size|auth_request|js_)/;
+    expect(directives.filter((line) => forbidden.test(line))).toEqual([]);
+  });
+});

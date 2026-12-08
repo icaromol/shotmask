@@ -35,12 +35,12 @@ More cover types become new backlog items; none of the five above is dropped.
 
 ## Privacy
 
-- **Everything runs in your browser.** OCR and the detection rules will run on your device (WebAssembly). Once an image is loaded, by file, drag and drop, paste or URL, it is never uploaded and nothing will be stored on a server.
+- **Everything runs in your browser.** OCR and the detection rules run on your device (WebAssembly). Once an image is loaded, by file, drag and drop, paste or URL, it is never uploaded and nothing is stored on a server.
 - **Loading by URL is a direct fetch.** Your browser requests the image from the image's own server, with no cookies and no referrer, and follows a redirect from that server if it sends one (the final address must be `https:`). There is no proxy and no shotmask server involved. That server sees the request: the URL, this site's origin and your IP address, like any link you open. Use a file for anything whose address is private. The app says this next to the field.
 - **What this changes in the CSP.** URL loading needs `connect-src 'self' https:`, so the CSP no longer stops a script in the app's own bundle from sending data to an https server. The privacy end-to-end test is the guard: it fails on any request that carries the image, and on any request in a URL load other than the one GET to the typed address (and its redirects).
-- No analytics cookies. If visits are counted on the hosted site, the text will say exactly what is counted; the image and what you did with it will not be part of it.
-- **Honest claims.** The app will only state what is tested. A network check (no request carries the image; for URL loading, the only request is the single GET of the typed address and its redirects) will be an end-to-end test.
-- **Detection is not a guarantee.** OCR makes mistakes. The app shows every box for review, tells you to check the result before sharing, and never says "100% safe".
+- No analytics cookies: the app sets no cookies at all and keeps only your language and theme choice in `localStorage`, never the image, its name or the words you type to hide (an end-to-end test checks it). If visits are counted on the hosted site, the text will say exactly what is counted; the image and what you did with it will not be part of it.
+- **Honest claims.** The app only states what is tested. The network check (no request carries the image; for URL loading, the only request is the single GET of the typed address and its redirects) is an end-to-end test, `e2e/privacy.spec.ts`, and it also covers a detection run and the cookie and storage claim.
+- **Detection is not a guarantee.** OCR makes mistakes. The app shows every box for review, puts a "Review before you share" notice next to the download button (it never blocks the download), and never says "100% safe" or promises a guarantee; a test checks the texts in both languages.
 
 ## How it works
 
@@ -53,7 +53,7 @@ image ──► ImageBitmap ──► OCR (WASM, in a worker) ──► text box
 ```
 
 - Same model as Blur My Image: the original image plus a list of operations (region + cover), rendered once at export.
-- **OCR will be loaded on demand**, only when you ask for detection, with a progress bar, outside the initial bundle and the initial JS budget. The model will be downloaded from the same domain as the app, not from a third-party CDN. The first model is a light one; accuracy is measured before deciding whether to move to a larger one.
+- **OCR is loaded on demand**, only when you ask for detection, with a progress bar, outside the initial bundle and the initial JS budget. The model is downloaded from the same domain as the app, not from a third-party CDN. The first model is a light one; accuracy is measured before deciding whether to move to a larger one.
 - **OCR languages:** English and Portuguese in the first version. More languages are new backlog items.
 - Detection rules live in a pure, tested module (regex, entropy, Luhn, CPF/CNPJ check digits), informed by mature secret scanners (gitleaks, detect-secrets) instead of rewriting what a library already has.
 - Large images follow the same canvas and `MAX_TEXTURE_SIZE` limit rule, with a warning.
