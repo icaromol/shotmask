@@ -17,7 +17,9 @@
     "preview": "vite preview",
     "size": "size-limit",
     "build:e2e": "vite build --outDir dist-e2e --emptyOutDir && vite build --config vite.e2e.config.ts",
-    "preview:e2e": "vite preview --outDir dist-e2e --port 4173 --strictPort"
+    "preview:e2e": "vite preview --outDir dist-e2e --port 4173 --strictPort",
+    "corpus:generate": "node corpus/generate.ts",
+    "measure:ocr": "node corpus/generate.ts && playwright test --config playwright.measure.config.ts"
   },
   "dependencies": {
     "re2js": "^2.10.0",

@@ -1,0 +1,35 @@
+{
+  "full": {
+    "recall": {
+      "api-key": 0.5,
+      "jwt": 0,
+      "password": 0.65,
+      "private-key": 0.85,
+      "connection-string": 0,
+      "high-entropy": 0.55,
+      "card": 0.9,
+      "email": 0.4,
+      "phone": 0.9,
+      "cpf-cnpj": 0.9,
+      "iban": 0.5,
+      "ip": 0.8
+    },
+    "precision": 0.9
+  },
+  "subset": {
+    "recall": {
+      "api-key": 0.3,
+      "jwt": 0,
+      "password": 0.75,
+      "connection-string": 0,
+      "high-entropy": 0.65,
+      "card": 0.8,
+      "email": 0.35,
+      "phone": 0.8,
+      "cpf-cnpj": 0.8,
+      "iban": 0.8,
+      "ip": 0.8
+    },
+    "precision": 0.9
+  }
+}
