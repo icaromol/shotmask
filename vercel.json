@@ -1,6 +1,20 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
+  "redirects": [
+    {
+      "source": "/(pt|pt-BR)(/.*)?",
+      "has": [{ "type": "host", "value": "shotmask.vercel.app" }],
+      "destination": "https://mask.mcpic.app/pt/",
+      "permanent": true
+    },
+    {
+      "source": "/((?!google[^/]*\\.html$).*)",
+      "has": [{ "type": "host", "value": "shotmask.vercel.app" }],
+      "destination": "https://mask.mcpic.app/$1",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
