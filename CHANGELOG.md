@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.11.0](https://github.com/icaromol/shotmask/compare/v0.10.0...v0.11.0) (2026-12-28)
+
+
+### Features
+
+* **export:** add a review-before-sharing notice and test the privacy claims ([#43](https://github.com/icaromol/shotmask/issues/43)) ([28a5d56](https://github.com/icaromol/shotmask/commit/28a5d56cf882a64f44b673a46167b7036eb4b4dc))
+* **ocr:** add a fake-secret corpus and OCR accuracy measurement ([#42](https://github.com/icaromol/shotmask/issues/42)) ([de6c4e9](https://github.com/icaromol/shotmask/commit/de6c4e9e01a359c2f87d15cf3902e7425c33ef02))
+* **redirect:** send shotmask.vercel.app traffic to mask.mcpic.app ([#49](https://github.com/icaromol/shotmask/issues/49)) ([848f9af](https://github.com/icaromol/shotmask/commit/848f9af145ca8da19f6f5c7bf28139ae92038831))
+
 ## [0.10.0](https://github.com/icaromol/shotmask/compare/v0.9.0...v0.10.0) (2026-12-08)
 
 
